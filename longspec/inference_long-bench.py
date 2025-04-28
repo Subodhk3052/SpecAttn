@@ -109,6 +109,8 @@ if __name__ == "__main__":
     if args.model_name == "llama8b":
         config.pad_token_id = 128001
         config.eos_token_id = 128009
+        tokenizer.pad_token_id = config.pad_token_id
+        tokenizer.pad_token = tokenizer.convert_ids_to_tokens(tokenizer.pad_token_id)
     llama_glide = LlamaGlide(config, target_model_name, draft_model_name)
     
     meta_prompts = []
