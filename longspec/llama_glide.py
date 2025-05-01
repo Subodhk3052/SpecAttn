@@ -688,7 +688,6 @@ class LlamaGlide(LlamaForCausalLM):
                     position_ids = draft_cache_lens[:, None]
                     position_embeddings = self.model.rotary_emb(hidden_states, position_ids)
 
-                breakpoint()
                 hidden_states = self.glide(
                     hidden_states=hidden_states, 
                     position_embeddings=position_embeddings, 

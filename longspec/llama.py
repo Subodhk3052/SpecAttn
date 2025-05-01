@@ -127,7 +127,7 @@ class LlamaAttention(nn.Module):
         elif exec_type == "magicdec_decoding":
             y = self.fix_stream_spec(hidden_states, position_embeddings, cache_lens)
         elif exec_type == "specattn_decoding":
-            y = self.specattn_decoding(hidden_states, kv_mask, position_embeddings, cache_lens)
+            y = self.specattn_decoding(hidden_states, position_embeddings, cache_lens, kv_mask=kv_mask)
         else:
             raise ValueError(f"Unknown inference_type: {exec_type}")
         return y, kv_cache
@@ -477,8 +477,9 @@ class LlamaAttention(nn.Module):
         attn_output = self.o_proj(attn_output)
 
         return attn_output
-    
-    def torch_attention_impl(query_states, K_Cache, V_Cache, key_states, value_states, 
+
+
+    def torch_attention_impl(self, query_states, K_Cache, V_Cache, key_states, value_states, 
                             causal=True, cache_seqlens=None, attention_mask=None):
         """
         A naive implementation of flash attention with KV cache, with custom mask support.
@@ -507,9 +508,9 @@ class LlamaAttention(nn.Module):
                 V_Cache[b, cache_len:cache_len+seq_len] = value_states[b]
             
             # Use the combined keys and values for attention
-            keys_for_attn = K_Cache
-            values_for_attn = V_Cache
-            total_seq_len = K_Cache.size(1)  # Total sequence length including cache
+            keys_for_attn = K_Cache[:, :cache_len+seq_len]
+            values_for_attn = V_Cache[:, :cache_len+seq_len]
+            total_seq_len = keys_for_attn.size(1)  # Total sequence length including cache
         else:
             # If no cache lengths provided, just concatenate the new states
             keys_for_attn = torch.cat([K_Cache, key_states], dim=1)
@@ -538,41 +539,30 @@ class LlamaAttention(nn.Module):
         if attention_mask is not None:
             # Make sure attention_mask has the right shape for broadcasting
             # If mask is [batch_size, seq_len, total_seq_len], reshape to [batch_size, 1, seq_len, total_seq_len]
-            if attention_mask.dim() == 3:
-                attention_mask = attention_mask.unsqueeze(1)
-                
+            if attention_mask.dim() == 2:
+                # need this for creating attention of the last token 
+                attn_shape = attention_mask.shape
+                new_attention_mask = attention_mask.new_zeros((attn_shape[0]+1, attn_shape[1] + 1))
+                new_attention_mask[:-1, :-1] = attention_mask
+                new_attention_mask[-1] = 1
+                attention_mask = new_attention_mask
+                attention_mask = attention_mask.unsqueeze(0).unsqueeze(0)
+            else:
+                raise ValueError("attention_mask must be of shape [seq_len, total_seq_len]")
             # Apply the mask - typically 0s are masked positions (converted to -inf)
             # and 1s are positions to attend to
-            attention_scores = attention_scores + (1 - attention_mask) * -10000.0
+            try:
+                attention_scores = attention_scores.masked_fill(~attention_mask, float('-inf'))
+            except Exception as e:
+                raise ValueError("Error applying attention mask: " + str(e))
         
         # Apply causal mask if needed (after custom mask)
         if causal:
             # In causal attention, each token can only attend to itself and previous tokens
-            if cache_seqlens is not None:
-                # For each batch, determine the starting position in the attention matrix
-                for b in range(batch_size):
-                    cache_len = cache_seqlens[b]
-                    # Create causal mask for this batch
-                    causal_mask = torch.ones(seq_len, total_seq_len, device=query_states.device)
-                    # Create the actual triangular mask for new tokens
-                    seq_mask = torch.triu(
-                        torch.ones(seq_len, seq_len, device=query_states.device), 
-                        diagonal=1
-                    )
-                    # Place the mask correctly based on cache position
-                    causal_mask[:, cache_len:cache_len+seq_len] = seq_mask
-                    
-                    # Apply mask to this batch
-                    mask = causal_mask.bool()
-                    attention_scores[b, :, :, mask] = float('-inf')
-            else:
-                # Simple case: create a causal mask for the entire sequence
-                mask = torch.triu(
-                    torch.ones(seq_len, total_seq_len, device=query_states.device), 
-                    diagonal=1
-                ).bool()
-                # Apply mask (broadcasting will handle batch and heads dimensions)
-                attention_scores = attention_scores.masked_fill(mask.unsqueeze(0).unsqueeze(0), float('-inf'))
+            causal_mask = torch.tril(attention_scores.new_ones(attention_scores.shape[-2], attention_scores.shape[-1]), 
+                                     diagonal=attention_scores.shape[-1]-attention_scores.shape[-2]).bool().unsqueeze(0).unsqueeze(0)
+            
+            attention_scores = attention_scores.masked_fill(~causal_mask, float('-inf'))
         
         # Apply softmax to get attention weights
         attention_weights = F.softmax(attention_scores, dim=-1)
@@ -631,7 +621,7 @@ class LlamaDecoderLayer(nn.Module):
             exec_type=exec_type,
             tree_mask=tree_mask,
             induction_head=induction_head,
-            attention_mask=kv_mask,
+            kv_mask=kv_mask,
         )
         hidden_states = residual + hidden_states
 
@@ -701,7 +691,7 @@ class LlamaModel(LlamaPreTrainedModel):
     def set_input_embeddings(self, value):
         self.embed_tokens = value
 
-    def get_custom_mask(self, draft_attn, top_p=0.9):
+    def get_custom_mask(self, draft_attn, top_p=0.95, strategy="keep_prev"):
         """
         Create a custom attention mask using nucleus sampling (top-p).
         
@@ -715,6 +705,7 @@ class LlamaModel(LlamaPreTrainedModel):
                         positions to keep and False indicates positions to mask out
         """
         # Initialize mask with all False (all masked out initially)
+        draft_attn = draft_attn.mean(dim=1).squeeze()
         attention_mask = torch.zeros_like(draft_attn, dtype=torch.bool)
         
         # Get number of queries and total sequence length
@@ -744,7 +735,11 @@ class LlamaModel(LlamaPreTrainedModel):
             
             # Set mask to True for selected tokens
             attention_mask[i, selected_indices] = True
-        
+        if strategy == "keep_prev":
+            # Keep the previous tokens in the mask
+            temp_lt1 = torch.tril(torch.ones_like(attention_mask), diagonal=attention_mask.shape[1]-attention_mask.shape[0])
+            temp_lt2 = ~torch.tril(torch.ones_like(attention_mask), diagonal=max(attention_mask.shape[1]-attention_mask.shape[0] - 3, 0))
+            attention_mask = attention_mask | (temp_lt1 & temp_lt2)
         return attention_mask
         
     def forward(
@@ -759,6 +754,7 @@ class LlamaModel(LlamaPreTrainedModel):
         tree_mask=None,
         induction_head=False,
         draft_attn=None,
+        top_p=0.9
     ) -> Union[Tuple, BaseModelOutputWithPast]:
         if position_ids is None:
             if tree_mask is None:
@@ -775,8 +771,11 @@ class LlamaModel(LlamaPreTrainedModel):
         # create position embeddings to be shared across the decoder layers
         if position_embeddings is None:
             position_embeddings = self.rotary_emb(hidden_states, position_ids)
-
         for idx, decoder_layer in enumerate(self.layers):
+            kv_mask = None
+            if draft_attn is not None and exec_type == "specattn_decoding" and idx != len(self.layers) - 1:
+                kv_mask = self.get_custom_mask(draft_attn[self.layer_mapping[idx]], top_p=top_p)
+                # Sensei change it
             layer_outputs = decoder_layer(
                 hidden_states,
                 position_embeddings,
@@ -785,7 +784,7 @@ class LlamaModel(LlamaPreTrainedModel):
                 exec_type,
                 tree_mask,
                 induction_head,
-                kv_mask=self.get_custom_mask(draft_attn[self.layer_mapping[idx]]) if draft_attn is not None else None,
+                kv_mask=kv_mask,
             )
 
             hidden_states = layer_outputs[0]

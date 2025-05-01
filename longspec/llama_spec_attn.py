@@ -24,12 +24,13 @@ class CausalLMOutputWithPast(ModelOutput):
     loss: Optional[torch.FloatTensor] = None
 
 class LlamaSpecAttn(LlamaForCausalLM):
-    def __init__(self, config, target_model_path, draft_model_path, mapping_path):
+    def __init__(self, config, target_model_path, draft_model_path, mapping_path, top_p=0.9):
         super().__init__(config)
         model = LlamaForCausalLM.from_pretrained(target_model_path, torch_dtype=torch.float16, device_map="auto")
         
         self.model = model.model
         self.lm_head = model.lm_head
+        self.top_p = top_p
         self.draft_model = AutoModelForCausalLM.from_pretrained(
             draft_model_path,
             torch_dtype=self.dtype,
@@ -46,7 +47,10 @@ class LlamaSpecAttn(LlamaForCausalLM):
 
         for param in self.draft_model.model.parameters():
             param.requires_grad = True
+        self.load_best_mapping(mapping_path)
+        self.draft_model.eval()
         self.post_init()
+        
         
     def load_best_mapping(self, mapping_file):
         """
@@ -202,19 +206,19 @@ class LlamaSpecAttn(LlamaForCausalLM):
         # autoregressive decoding
         for out_index in range(1, max_gen_len):
             # speculative decoding
+            first_zero_idx = (output_ids == 0).nonzero(as_tuple=False)[0, 1]  
+            temp_input_ids = torch.cat([input_ids, output_ids[:, :first_zero_idx]], dim=1)   
+            
             for spec_steps in range(0, gamma):
-                
                 # we should use draft_cache_lens for indexing hidden_states and output_ids, even position_ids.
                 # spec_steps is only used for checking different conditions.
                 # to avoid any confusion.
 
                 # cache lens is exactly the length of kv cache, so, it will also be the first one of position_ids.
                 if double_flag:
-                    curr_inputs = torch.cat([input_ids, next_spec_start_token[:, 0:2], spec_buffer[:, 1:spec_steps+1]], dim=1)
+                    curr_inputs = torch.cat([temp_input_ids, spec_buffer[:, 1:spec_steps+1]], dim=1)
                 else:
-                    curr_inputs = torch.cat([input_ids, next_spec_start_token[:, 0:1], spec_buffer[:, 1:spec_steps+1]], dim=1)
-                
-                curr_inputs = torch.cat(curr_inputs, dim=1) 
+                    curr_inputs = torch.cat([temp_input_ids, spec_buffer[:, 1:spec_steps+1]], dim=1)
 
                 draft_outputs = self.draft_model(input_ids=curr_inputs)
                 draft_attentions = draft_outputs.attentions
@@ -230,8 +234,9 @@ class LlamaSpecAttn(LlamaForCausalLM):
                     current_logp = F.log_softmax(draft_logits[:, -1, :], dim=-1)
                     spec_buffer[:, spec_steps + 1] = current_logp.argmax(dim=-1).view(-1,)
                     spec_logits[:, spec_steps + 1, :] = current_logp
-
-            hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attn=draft_attentions).last_hidden_state
+            
+            draft_attentions = [draft_attentions[i][:, :, -gamma:, :] for i in range(len(draft_attentions))]
+            hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attn=draft_attentions, top_p=self.top_p).last_hidden_state
             llm_verify_logits = self.lm_head(hidden_states[:, -gamma - 1:, :])
             llm_verify_output = llm_verify_logits.argmax(dim=-1)
 
