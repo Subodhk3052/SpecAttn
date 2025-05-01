@@ -1,0 +1,14 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.79s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.19s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.28s/it]
+/zfsauton2/home/hshah2/miniconda/envs/mlsys/lib/python3.9/site-packages/transformers/generation/configuration_utils.py:820: UserWarning: `return_dict_in_generate` is NOT set to `True`, but `output_attentions` is. When `return_dict_in_generate` is not `True`, `output_attentions` is ignored.
+  warnings.warn(
+`torch.nn.functional.scaled_dot_product_attention` does not support `output_attentions=True`. Falling back to eager attention. This warning can be removed using the argument `attn_implementation="eager"` when loading the model.
+Traceback (most recent call last):
+  File "/zfsauton2/home/hshah2/mini_projects/attention_analysis/specAttn/LongSpec/longspec/llama_spec_bench.py", line 337, in <module>
+    avg_kv_reduction = np.mean(agg["kv_reduction"])
+  File "/zfsauton2/home/hshah2/miniconda/envs/mlsys/lib/python3.9/site-packages/numpy/_core/fromnumeric.py", line 3596, in mean
+    return _methods._mean(a, axis=axis, dtype=dtype,
+  File "/zfsauton2/home/hshah2/miniconda/envs/mlsys/lib/python3.9/site-packages/numpy/_core/_methods.py", line 111, in _mean
+    arr = asanyarray(a)
+  File "/zfsauton2/home/hshah2/miniconda/envs/mlsys/lib/python3.9/site-packages/torch/_tensor.py", line 1194, in __array__
+    return self.numpy()
+TypeError: can't convert cuda:0 device type tensor to numpy. Use Tensor.cpu() to copy the tensor to host memory first.

@@ -200,6 +200,8 @@ class LlamaSpecAttn(LlamaForCausalLM):
 
         torch.cuda.synchronize()
         start_time = time.time()
+        num_kv_done = 0
+        max_num_kv = 0
         # record_time = time.time()
         # autoregressive decoding
         for out_index in range(1, max_gen_len):
@@ -234,7 +236,11 @@ class LlamaSpecAttn(LlamaForCausalLM):
                     spec_logits[:, spec_steps + 1, :] = current_logp
             
             draft_attentions = [draft_attentions[i][:, :, -gamma:, :] for i in range(len(draft_attentions))]
-            hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attn=draft_attentions, top_p=top_p).last_hidden_state
+            temp_hidden_states, temp_num_kv_done, temp_max_num_kv = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attn=draft_attentions, top_p=top_p, return_kv_reduction=True)
+            hidden_states = temp_hidden_states.last_hidden_state
+            num_kv_done += temp_num_kv_done
+            max_num_kv += temp_max_num_kv
+            
             llm_verify_logits = self.lm_head(hidden_states[:, -gamma - 1:, :])
             llm_verify_output = llm_verify_logits.argmax(dim=-1)
 
@@ -297,4 +303,4 @@ class LlamaSpecAttn(LlamaForCausalLM):
         torch.cuda.synchronize()
         end_time = time.time()
         elapsed_time = end_time - start_time
-        return output_ids, count, num, elapsed_time, spec_mask
+        return output_ids, count, num, elapsed_time, spec_mask, (1-num_kv_done/max_num_kv).item()

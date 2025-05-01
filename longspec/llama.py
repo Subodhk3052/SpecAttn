@@ -577,6 +577,85 @@ class LlamaAttention(nn.Module):
         
         return attn_output
 
+    def sparse_flash_attention(
+        self,
+        query_states: torch.Tensor,
+        K_Cache: torch.Tensor,
+        V_Cache: torch.Tensor,
+        key_states: torch.Tensor,
+        value_states: torch.Tensor,
+        causal: bool = True,
+        cache_seqlens: list[int] = None,
+        attention_mask: torch.Tensor= None,
+        workspace_size: int = 128 * 1024 * 1024
+    ) -> torch.Tensor:
+        """
+        Sparse FlashInfer attention for batch size 1, block size 1×1, float16 inputs.
+        """
+        # Enforce float16 inputs
+        assert query_states.dtype == torch.float16, f"query_states must be float16, got {query_states.dtype}"
+        assert K_Cache.dtype == torch.float16 and V_Cache.dtype == torch.float16, "KV caches must be float16"
+
+        B, L_q, H, D = query_states.shape
+        assert B == 1, f"Batch size must be 1, got {B}"
+
+        if cache_seqlens is None:
+            cache_seqlens = [K_Cache.size(1)] * B
+
+        outputs: list[torch.Tensor] = []
+        device = query_states.device
+
+        for b in range(B):
+            off = cache_seqlens[b]
+
+            # Update KV cache in place
+            K_Cache[b, off: off + L_q] = key_states[b]
+            V_Cache[b, off: off + L_q] = value_states[b]
+
+            # Build full KV
+            k_full = torch.cat([K_Cache[b], key_states[b]], dim=0)  # [L_k, H, D]
+            v_full = torch.cat([V_Cache[b], value_states[b]], dim=0)
+            L_k = k_full.size(0)
+
+            # Token-level mask (causal + optional attention)
+            idx_j = torch.arange(L_k, device=device).unsqueeze(0)  # [1, L_k]
+            pos_i = torch.arange(L_q, device=device).unsqueeze(1)  # [L_q, 1]
+            allow_causal = idx_j <= (off + pos_i)                # [L_q, L_k]
+            if attention_mask is not None:
+                cm = attention_mask[b] if attention_mask.dim() == 3 else attention_mask
+                allow = allow_causal & cm.to(torch.bool)
+            else:
+                allow = allow_causal
+
+            # CSR-style indices for block size 1×1
+            indptr = [0]
+            indices = []
+            for i in range(L_q):
+                cols = torch.nonzero(allow[i], as_tuple=True)[0].tolist()
+                indices.extend(cols)
+                indptr.append(len(indices))
+            indptr_tensor = torch.tensor(indptr, dtype=torch.int32, device=device)
+            indices_tensor = torch.tensor(indices, dtype=torch.int32, device=device)
+
+            # Plan & run
+            workspace = torch.empty(workspace_size, dtype=torch.uint8, device=device)
+            bsr = BlockSparseAttentionWrapper(workspace)
+            bsr.plan(
+                indptr_tensor,
+                indices_tensor,
+                M=L_q,
+                N=L_k,
+                R=1,
+                C=1,
+                num_qo_heads=H,
+                num_kv_heads=H,
+                head_dim=D
+            )
+            out_run = bsr.run(query_states[b], k_full, v_full)  # [L_q, H, D]
+            outputs.append(out_run)
+
+        return torch.stack(outputs, dim=0)
+
 LLAMA_ATTENTION_CLASSES = {
     "eager": LlamaAttention,
     "flash_attention_2": LlamaAttention,
@@ -754,7 +833,9 @@ class LlamaModel(LlamaPreTrainedModel):
         tree_mask=None,
         induction_head=False,
         draft_attn=None,
-        top_p=0.9
+        top_p=0.9,
+        return_kv_reduction=False
+        
     ) -> Union[Tuple, BaseModelOutputWithPast]:
         if position_ids is None:
             if tree_mask is None:
@@ -767,14 +848,19 @@ class LlamaModel(LlamaPreTrainedModel):
             inputs_embeds = self.embed_tokens(input_ids)
 
         hidden_states = inputs_embeds
-
+        num_kv_done = 0
+        max_num_kv = 0
         # create position embeddings to be shared across the decoder layers
         if position_embeddings is None:
             position_embeddings = self.rotary_emb(hidden_states, position_ids)
         for idx, decoder_layer in enumerate(self.layers):
             kv_mask = None
-            if draft_attn is not None and exec_type == "specattn_decoding" and idx != len(self.layers) - 1:
+            if draft_attn is not None and exec_type == "specattn_decoding":
                 kv_mask = self.get_custom_mask(draft_attn[self.layer_mapping[idx]], top_p=top_p)
+            if return_kv_reduction:
+                num_q, num_k = kv_mask.shape
+                num_kv_done += kv_mask.sum()
+                max_num_kv += num_q * num_k - (num_q * (num_q + 1) // 2)
                 # Sensei change it
             layer_outputs = decoder_layer(
                 hidden_states,
@@ -796,7 +882,14 @@ class LlamaModel(LlamaPreTrainedModel):
         else:
             kv_cache = None
         # add hidden states from the last decoder layer
-
+        if return_kv_reduction:
+            return BaseModelOutputWithPast(
+                last_hidden_state=hidden_states,
+                past_key_values=kv_cache,
+                hidden_states=None,
+                attentions=None,
+            ), num_kv_done, max_num_kv
+            
         return BaseModelOutputWithPast(
             last_hidden_state=hidden_states,
             past_key_values=kv_cache,

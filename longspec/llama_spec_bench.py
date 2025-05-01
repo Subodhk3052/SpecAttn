@@ -193,7 +193,7 @@ if __name__ == "__main__":
                 "time": vanilla_time,
                 "tokens_per_sec": vanilla_tokens_per_sec,
                 "accuracy": 1.0,  # Reference accuracy
-                "kv_reduction": 1.0  # No reduction for vanilla
+                "kv_reduction": 0.0  # No reduction for vanilla
             }
             
             # Add to prompt table
@@ -233,28 +233,30 @@ if __name__ == "__main__":
             ])
             
             # Run specattn
-            try:
+            # try:
                 # Try to unpack kv_reduction if it's returned
-                spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_generate(
-                    meta_prompt["input_ids"], 
-                    prompt_length=meta_prompt["length"], 
-                    max_gen_len=args.max_gen_len, 
-                    gamma=args.gamma,
-                    temperature=args.temperature,
-                    top_p=args.top_p
-                )
-            except ValueError:
-                # If kv_reduction isn't returned, proceed without it
-                spec_output_ids, spec_count, spec_num, spec_time, spec_mask = llama_spec.spec_generate(
-                    meta_prompt["input_ids"], 
-                    prompt_length=meta_prompt["length"], 
-                    max_gen_len=args.max_gen_len, 
-                    gamma=args.gamma,
-                    temperature=args.temperature,
-                    top_p=args.top_p
-                )
-                kv_reduction = 0.0  # Default value
-            
+                
+            spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_generate(
+                meta_prompt["input_ids"], 
+                prompt_length=meta_prompt["length"], 
+                max_gen_len=args.max_gen_len, 
+                gamma=args.gamma,
+                temperature=args.temperature,
+                top_p=args.top_p
+            )
+                
+            # except ValueError:
+            #     breakpoint()
+            #     # If kv_reduction isn't returned, proceed without it
+            #     spec_output_ids, spec_count, spec_num, spec_time, spec_mask = llama_spec.spec_generate(
+            #         meta_prompt["input_ids"], 
+            #         prompt_length=meta_prompt["length"], 
+            #         max_gen_len=args.max_gen_len, 
+            #         gamma=args.gamma,
+            #         temperature=args.temperature,
+            #         top_p=args.top_p
+            #     )
+            #     kv_reduction = 0.0  # Default value
             # Compute actual non-zero tokens in output
             spec_non_zero = (spec_output_ids[0] != 0).sum().item()
             spec_tokens_per_sec = spec_non_zero / spec_time

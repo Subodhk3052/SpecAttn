@@ -20,6 +20,7 @@ Buy Contract.")
 SpecAttn output:
 Buy Contracting," p. 1.)<unk><unk><unk>
 Accuracy vs Vanilla: 0.4000
+KV Reduction: 0.2703
 
 
 Prompt 1:
@@ -31,6 +32,7 @@ The Air Force and the Navy have primary roles and
 SpecAttn output:
 The Air Force and the Navy have primary roles in<unk><unk><unk><unk>
 Accuracy vs Vanilla: 0.9000
+KV Reduction: 0.2296
 
 
 Prompt 2:
@@ -42,6 +44,7 @@ enforcing the Lacey Act, which prohib
 SpecAttn output:
 enforcing the Lacey Act, which prohib<unk><unk><unk><unk>
 Accuracy vs Vanilla: 1.0000
+KV Reduction: 0.1988
 
 
 Prompt 3:
@@ -53,6 +56,7 @@ of the risks of cross-border data flows
 SpecAttn output:
 of the risks of cross-border data flows.<unk><unk><unk>
 Accuracy vs Vanilla: 1.0000
+KV Reduction: 0.1908
 
 
 Prompt 4:
@@ -64,6 +68,7 @@ airports to meet the needs of the growing jet
 SpecAttn output:
 airports to meet the needs of the growing jet<unk><unk><unk><unk>
 Accuracy vs Vanilla: 1.0000
+KV Reduction: 0.1957
 
 
 Prompt 5:
@@ -75,6 +80,7 @@ Vanilla torch output:
 SpecAttn output:
 , design, and construction management are to be included in the total<unk>
 Accuracy vs Vanilla: 1.0000
+KV Reduction: 0.2304
 
 
 Prompt 6:
@@ -84,8 +90,9 @@ sample of audits for review. The OIG
 Vanilla torch output:
 sample of audits for review. The OIG
 SpecAttn output:
-sample of audits for review. The OIG’<unk><unk><unk>
-Accuracy vs Vanilla: 1.0000
+sample of schools to review. The OIG’<unk><unk><unk><unk>
+Accuracy vs Vanilla: 0.2000
+KV Reduction: 0.2292
 
 
 Prompt 7:
@@ -97,6 +104,7 @@ agency reported that the intrusion had affected the
 SpecAttn output:
 agency reported that the intrusion had affected the<unk><unk><unk><unk>
 Accuracy vs Vanilla: 1.0000
+KV Reduction: 0.2152
 
 
 Prompt 8:
@@ -108,6 +116,7 @@ million in ESF assistance to the West Bank and
 SpecAttn output:
 million in ESF assistance to the West Bank and Gaza.<unk>
 Accuracy vs Vanilla: 1.0000
+KV Reduction: 0.1995
 
 
 Prompt 9:
@@ -119,54 +128,55 @@ in the 1990s to assist
 SpecAttn output:
 in the 1990s to increase<unk><unk><unk><unk>
 Accuracy vs Vanilla: 0.9000
+KV Reduction: 0.2200
 
 
 Aggregate Metrics:
 +---------------+--------------+----------------+------------+---------------------+--------------+
 |     Method    | Total Tokens | Total Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction |
 +---------------+--------------+----------------+------------+---------------------+--------------+
-|    vanilla    |     100      |     3.5495     |   28.17    |        1.0000       |    1.0000    |
-| vanilla_torch |     100      |     3.5051     |   28.53    |        1.0000       |    0.0000    |
-|    specattn   |     109      |     4.0131     |   27.16    |        0.9200       |    0.0000    |
+|    vanilla    |     100      |     3.5118     |   28.48    |        1.0000       |    0.0000    |
+| vanilla_torch |     100      |     3.4741     |   28.78    |        1.0000       |    0.0000    |
+|    specattn   |     108      |     4.0135     |   26.91    |        0.8400       |    0.2180    |
 +---------------+--------------+----------------+------------+---------------------+--------------+
 
 Per-Prompt Results:
 +-----------+---------------+--------+----------+------------+---------------------+--------------+
 | Prompt ID |     Method    | Tokens | Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction |
 +-----------+---------------+--------+----------+------------+---------------------+--------------+
-|     0     |    vanilla    |   10   |  0.3886  |   25.73    |        1.0000       |    1.0000    |
-|     0     | vanilla_torch |   10   |  0.3538  |   28.26    |        1.0000       |    1.0000    |
-|     0     |    specattn   |   11   |  0.3367  |   32.67    |        0.4000       |     N/A      |
-|     1     |    vanilla    |   10   |  0.3595  |   27.82    |        1.0000       |    1.0000    |
-|     1     | vanilla_torch |   10   |  0.3557  |   28.11    |        1.0000       |    1.0000    |
-|     1     |    specattn   |   10   |  0.5487  |   18.22    |        0.9000       |     N/A      |
-|     2     |    vanilla    |   10   |  0.3529  |   28.34    |        1.0000       |    1.0000    |
-|     2     | vanilla_torch |   10   |  0.3497  |   28.60    |        1.0000       |    1.0000    |
-|     2     |    specattn   |   10   |  0.4382  |   22.82    |        1.0000       |     N/A      |
-|     3     |    vanilla    |   10   |  0.3511  |   28.48    |        1.0000       |    1.0000    |
-|     3     | vanilla_torch |   10   |  0.3521  |   28.40    |        1.0000       |    1.0000    |
-|     3     |    specattn   |   11   |  0.2158  |   50.98    |        1.0000       |     N/A      |
-|     4     |    vanilla    |   10   |  0.3543  |   28.22    |        1.0000       |    1.0000    |
-|     4     | vanilla_torch |   10   |  0.3517  |   28.44    |        1.0000       |    1.0000    |
-|     4     |    specattn   |   10   |  0.4325  |   23.12    |        1.0000       |     N/A      |
-|     5     |    vanilla    |   10   |  0.3535  |   28.29    |        1.0000       |    1.0000    |
-|     5     | vanilla_torch |   10   |  0.3539  |   28.26    |        1.0000       |    1.0000    |
-|     5     |    specattn   |   13   |  0.4358  |   29.83    |        1.0000       |     N/A      |
-|     6     |    vanilla    |   10   |  0.3546  |   28.20    |        1.0000       |    1.0000    |
-|     6     | vanilla_torch |   10   |  0.3539  |   28.26    |        1.0000       |    1.0000    |
-|     6     |    specattn   |   11   |  0.4303  |   25.57    |        1.0000       |     N/A      |
-|     7     |    vanilla    |   10   |  0.3458  |   28.92    |        1.0000       |    1.0000    |
-|     7     | vanilla_torch |   10   |  0.3460  |   28.90    |        1.0000       |    1.0000    |
-|     7     |    specattn   |   10   |  0.3271  |   30.57    |        1.0000       |     N/A      |
-|     8     |    vanilla    |   10   |  0.3431  |   29.14    |        1.0000       |    1.0000    |
-|     8     | vanilla_torch |   10   |  0.3429  |   29.17    |        1.0000       |    1.0000    |
-|     8     |    specattn   |   13   |  0.4252  |   30.58    |        1.0000       |     N/A      |
-|     9     |    vanilla    |   10   |  0.3460  |   28.90    |        1.0000       |    1.0000    |
-|     9     | vanilla_torch |   10   |  0.3455  |   28.94    |        1.0000       |    1.0000    |
-|     9     |    specattn   |   10   |  0.4228  |   23.65    |        0.9000       |     N/A      |
+|     0     |    vanilla    |   10   |  0.3838  |   26.05    |        1.0000       |    1.0000    |
+|     0     | vanilla_torch |   10   |  0.3469  |   28.82    |        1.0000       |    1.0000    |
+|     0     |    specattn   |   11   |  0.3842  |   28.63    |        0.4000       |    0.2703    |
+|     1     |    vanilla    |   10   |  0.3493  |   28.63    |        1.0000       |    1.0000    |
+|     1     | vanilla_torch |   10   |  0.3469  |   28.82    |        1.0000       |    1.0000    |
+|     1     |    specattn   |   10   |  0.5558  |   17.99    |        0.9000       |    0.2296    |
+|     2     |    vanilla    |   10   |  0.3456  |   28.94    |        1.0000       |    1.0000    |
+|     2     | vanilla_torch |   10   |  0.3450  |   28.99    |        1.0000       |    1.0000    |
+|     2     |    specattn   |   10   |  0.4447  |   22.49    |        1.0000       |    0.1988    |
+|     3     |    vanilla    |   10   |  0.3468  |   28.84    |        1.0000       |    1.0000    |
+|     3     | vanilla_torch |   10   |  0.3487  |   28.67    |        1.0000       |    1.0000    |
+|     3     |    specattn   |   11   |  0.2210  |   49.77    |        1.0000       |    0.1908    |
+|     4     |    vanilla    |   10   |  0.3478  |   28.75    |        1.0000       |    1.0000    |
+|     4     | vanilla_torch |   10   |  0.3461  |   28.89    |        1.0000       |    1.0000    |
+|     4     |    specattn   |   10   |  0.4349  |   22.99    |        1.0000       |    0.1957    |
+|     5     |    vanilla    |   10   |  0.3472  |   28.80    |        1.0000       |    1.0000    |
+|     5     | vanilla_torch |   10   |  0.3493  |   28.63    |        1.0000       |    1.0000    |
+|     5     |    specattn   |   13   |  0.4384  |   29.65    |        1.0000       |    0.2304    |
+|     6     |    vanilla    |   10   |  0.3483  |   28.71    |        1.0000       |    1.0000    |
+|     6     | vanilla_torch |   10   |  0.3466  |   28.85    |        1.0000       |    1.0000    |
+|     6     |    specattn   |   10   |  0.3272  |   30.56    |        0.2000       |    0.2292    |
+|     7     |    vanilla    |   10   |  0.3484  |   28.70    |        1.0000       |    1.0000    |
+|     7     | vanilla_torch |   10   |  0.3478  |   28.75    |        1.0000       |    1.0000    |
+|     7     |    specattn   |   10   |  0.3281  |   30.48    |        1.0000       |    0.2152    |
+|     8     |    vanilla    |   10   |  0.3472  |   28.80    |        1.0000       |    1.0000    |
+|     8     | vanilla_torch |   10   |  0.3496  |   28.60    |        1.0000       |    1.0000    |
+|     8     |    specattn   |   13   |  0.4385  |   29.65    |        1.0000       |    0.1995    |
+|     9     |    vanilla    |   10   |  0.3474  |   28.79    |        1.0000       |    1.0000    |
+|     9     | vanilla_torch |   10   |  0.3471  |   28.81    |        1.0000       |    1.0000    |
+|     9     |    specattn   |   10   |  0.4407  |   22.69    |        0.9000       |    0.2200    |
 +-----------+---------------+--------+----------+------------+---------------------+--------------+
 
 Conclusion:
-SpecAttn provides a 0.96x speedup over vanilla with 0.9200 accuracy.
-Average KV reduction: 0.0000
+SpecAttn provides a 0.94x speedup over vanilla with 0.8400 accuracy.
+Average KV reduction: 0.2180
 Gamma value: 4, Temperature: 0.0, Top_p: 0.99

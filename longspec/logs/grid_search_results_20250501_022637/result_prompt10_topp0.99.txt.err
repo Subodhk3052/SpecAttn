@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/zfsauton2/home/hshah2/mini_projects/attention_analysis/specAttn/LongSpec/longspec/llama_spec_bench.py", line 1, in <module>
+    from llama_glide import LlamaGlide
+  File "/zfsauton2/home/hshah2/mini_projects/attention_analysis/specAttn/LongSpec/longspec/llama_glide.py", line 8, in <module>
+    from llama import LlamaForCausalLM, LlamaRotaryEmbedding, LlamaRMSNorm, LlamaMLP, apply_rotary_pos_emb
+  File "/zfsauton2/home/hshah2/mini_projects/attention_analysis/specAttn/LongSpec/longspec/llama.py", line 55, in <module>
+    class LlamaAttention(nn.Module):
+  File "/zfsauton2/home/hshah2/mini_projects/attention_analysis/specAttn/LongSpec/longspec/llama.py", line 587, in LlamaAttention
+    cache_seqlens: list[int] | None = None,
+TypeError: unsupported operand type(s) for |: 'types.GenericAlias' and 'NoneType'
