@@ -10,7 +10,7 @@ PROMPT_LENGTHS=(10)
 TOP_P_VALUES=(0.99)
 # Path to the mapping file
 # MAPPING_FILE="/zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-68m_Llama-2-7b-hf/monotonic_best_mapping.json"
-MAPPING_FILE="/zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-160m_Llama-2-7b-hf/monotonic_best_mapping.json"
+MAPPING_FILE="../monotonic_best_mapping.json"
 # Task name
 TASK="gov_report"
 
