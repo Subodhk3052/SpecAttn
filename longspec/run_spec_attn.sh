@@ -1,13 +1,13 @@
 #!/bin/bash
 
 # Path to LongBench dataset
-LONG_BENCH_PATH=/home/scratch/hshah2/longbench
+LONG_BENCH_PATH=../
 
 # Grid search parameters
 # PROMPT_LENGTHS=(10 100 1000)
 # TOP_P_VALUES=(0.8 0.85 0.9 0.95)
-PROMPT_LENGTHS=(10)
-TOP_P_VALUES=(0.99)
+PROMPT_LENGTHS=(1000)
+TOP_P_VALUES=(0.80 0.9 0.99)
 # Path to the mapping file
 # MAPPING_FILE="/zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-68m_Llama-2-7b-hf/monotonic_best_mapping.json"
 MAPPING_FILE="../monotonic_best_mapping.json"
@@ -42,11 +42,12 @@ for PROMPT_LENGTH in "${PROMPT_LENGTHS[@]}"; do
         
         # Run the command and capture both stdout and stderr
         {
-            CUDA_VISIBLE_DEVICES=2 python llama_spec_bench.py \
+            CUDA_VISIBLE_DEVICES=0 python llama_spec_bench.py \
                 --model_name llamaspec \
                 --task $TASK \
                 --data_path_prefix $LONG_BENCH_PATH \
-                --test_length 10 \
+                --prompt_len $PROMPT_LENGTH \
+                --test_length 5 \
                 --max_gen_len $PROMPT_LENGTH \
                 --temperature 0 \
                 --mapping_file $MAPPING_FILE \

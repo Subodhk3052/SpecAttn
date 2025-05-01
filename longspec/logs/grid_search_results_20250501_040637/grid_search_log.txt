@@ -1,0 +1,18 @@
+Starting grid search at Thu May  1 04:06:37 AM EDT 2025
+Parameters:
+- Prompt lengths: 10
+- Top-p values: 0.99
+- Task: gov_report
+- Results directory: logs/grid_search_results_20250501_040637
+- Mapping file: ../monotonic_best_mapping.json
+
+
+=======================================
+Running with prompt_length=10, top_p=0.99
+Started at: Thu May  1 04:06:37 AM EDT 2025
+Finished at: Thu May  1 04:07:23 AM EDT 2025
+Results saved to: logs/grid_search_results_20250501_040637/result_prompt10_topp0.99.txt
+
+
+Grid search completed at Thu May  1 04:07:25 AM EDT 2025
+All results saved to logs/grid_search_results_20250501_040637

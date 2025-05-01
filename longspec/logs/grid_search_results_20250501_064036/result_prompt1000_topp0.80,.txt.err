@@ -1,0 +1,9 @@
+usage: llama_spec_bench.py [-h] [--model_name MODEL_NAME]
+                           [--task {gov_report,qmsum,multi_news,lcc,repobench-p}]
+                           [--data_path_prefix DATA_PATH_PREFIX]
+                           [--test_length TEST_LENGTH]
+                           [--prompt_len PROMPT_LEN]
+                           [--max_gen_len MAX_GEN_LEN]
+                           [--temperature TEMPERATURE] [--top_p TOP_P]
+                           [--gamma GAMMA] [--mapping_file MAPPING_FILE]
+llama_spec_bench.py: error: argument --top_p: invalid float value: '0.80,'

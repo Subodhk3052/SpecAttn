@@ -1,0 +1,26 @@
+Starting grid search at Thu May  1 06:40:36 AM EDT 2025
+Parameters:
+- Prompt lengths: 1000
+- Top-p values: 0.80, 0.9, 0.99
+- Task: gov_report
+- Results directory: logs/grid_search_results_20250501_064036
+- Mapping file: ../monotonic_best_mapping.json
+
+
+=======================================
+Running with prompt_length=1000, top_p=0.80,
+Started at: Thu May  1 06:40:36 AM EDT 2025
+Finished at: Thu May  1 06:40:39 AM EDT 2025
+Results saved to: logs/grid_search_results_20250501_064036/result_prompt1000_topp0.80,.txt
+
+
+=======================================
+Running with prompt_length=1000, top_p=0.9,
+Started at: Thu May  1 06:40:41 AM EDT 2025
+Finished at: Thu May  1 06:40:43 AM EDT 2025
+Results saved to: logs/grid_search_results_20250501_064036/result_prompt1000_topp0.9,.txt
+
+
+=======================================
+Running with prompt_length=1000, top_p=0.99
+Started at: Thu May  1 06:40:45 AM EDT 2025
