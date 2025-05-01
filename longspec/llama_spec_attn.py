@@ -171,7 +171,7 @@ class LlamaSpecAttn(LlamaForCausalLM):
 
         return output_ids, num, elapsed_time
 
-    def spec_generate(self, input_ids, prompt_length, gamma=4, max_gen_len=64, eos_id=151645, temperature=0.0):
+    def spec_generate(self, input_ids, prompt_length, gamma=4, max_gen_len=64, eos_id=151645, temperature=0.0, top_p=0.9):  
         assert input_ids != None, "please give the input"
         bsz = input_ids.size(0)
         output_ids = input_ids.new_zeros((bsz, max_gen_len + gamma))
@@ -190,8 +190,6 @@ class LlamaSpecAttn(LlamaForCausalLM):
         spec_buffer[:, 0] = output_ids[:, 0]
         spec_logits = output_ids.new_zeros((bsz, gamma + 1, self.vocab_size), dtype=torch.float32)
         spec_logits[:, 0] = logits
-
-        # draft_prefill
 
         # spec tokens
         double_flag = False
@@ -236,7 +234,7 @@ class LlamaSpecAttn(LlamaForCausalLM):
                     spec_logits[:, spec_steps + 1, :] = current_logp
             
             draft_attentions = [draft_attentions[i][:, :, -gamma:, :] for i in range(len(draft_attentions))]
-            hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attn=draft_attentions, top_p=self.top_p).last_hidden_state
+            hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attn=draft_attentions, top_p=top_p).last_hidden_state
             llm_verify_logits = self.lm_head(hidden_states[:, -gamma - 1:, :])
             llm_verify_output = llm_verify_logits.argmax(dim=-1)
 

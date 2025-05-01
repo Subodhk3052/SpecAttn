@@ -5,11 +5,8 @@ import torch
 import os
 import json
 import argparse
-
-
 import time
 import numpy as np
-from transformers import AutoConfig, AutoTokenizer
 from collections import defaultdict
 import pandas as pd
 from prettytable import PrettyTable
@@ -48,52 +45,15 @@ dataset2prompt = {
 }
 
 model_names = {
-    "vicuna7b": {
-        "target": "lmsys/vicuna-7b-v1.5-16k",
-        "draft": "sail/longspec-vicuna-7b-v1.5-16k"
-    },
-    "vicuna13b": {
-        "target": "lmsys/vicuna-13b-v1.5-16k",
-        "draft": "sail/longspec-vicuna-13b-v1.5-16k"
-    },
-    "longchat7b": {
-        "target": "lmsys/longchat-7b-v1.5-32k",
-        "draft": "sail/longspec-longchat-7b-v1.5-32k"
-    },
-    "longchat13b": {
-        "target": "lmsys/longchat-13b-16k",
-        "draft": "sail/longspec-longchat-13b-16k"
-    },
-    "llama8b": {
-        "target": "gradientai/Llama-3-8B-Instruct-262k",
-        "draft": "sail/longspec-Llama-3-8B-Instruct-262k"
-    },
-    "opt": {
-        "draft": "facebook/opt-350m",
-        "target": "facebook/opt-6.7b"
-    },
     "llamaspec": {
-        "draft": "JackFram/llama-68m",
+        "draft": "JackFram/llama-160m",
         "target": "meta-llama/Llama-2-7b-hf"
     },
 }
 
 def calculate_accuracy(spec_output_ids, vanilla_output_ids):
     """Calculate accuracy between spec_attn and vanilla outputs, ignoring padding zeros."""
-    # Find the maximum index of non-zero values in both arrays
-    # spec_non_zero = (spec_output_ids != 0).nonzero()
-    # vanilla_non_zero = (vanilla_output_ids != 0).nonzero()
-    
-    # if len(spec_non_zero[0]) == 0 or len(vanilla_non_zero[0]) == 0:
-    #     return 0.0
-    
-    # spec_max_idx = spec_non_zero[0].max().item()
-    # vanilla_max_idx = vanilla_non_zero[0].max().item()
-    
-    # # Use the minimum of the two max indices to compare only valid tokens
-    # max_idx = min(spec_max_idx, vanilla_max_idx)
-    
-    # Compare only non-zero tokens up to max_idx
+    # Compare only non-zero tokens up to the length of vanilla output
     correct = (spec_output_ids[:vanilla_output_ids.numel()] == vanilla_output_ids).sum().item()
     total = vanilla_output_ids.numel()
     
@@ -103,12 +63,12 @@ def calculate_accuracy(spec_output_ids, vanilla_output_ids):
 def get_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model_name", default="vicuna7b", type=str)
-    parser.add_argument("--method", type=str, default="compare_all")
     parser.add_argument("--task", default="lcc", type=str, choices=[
         "gov_report", "qmsum", "multi_news", "lcc", "repobench-p"
     ])
     parser.add_argument("--data_path_prefix", type=str)
-    parser.add_argument("--test_length", default=30, type=int)
+    parser.add_argument("--test_length", default=10, type=int)
+    parser.add_argument("--prompt_len", default=256, type=int)
     parser.add_argument("--max_gen_len", default=10, type=int)
     parser.add_argument("--temperature", default=0.0, type=float)
     parser.add_argument("--top_p", default=0.9, type=float)
@@ -122,17 +82,19 @@ def get_args():
 if __name__ == "__main__":
     args = get_args()
 
-    log_path = "./long-bench_results"
-    if not os.path.exists(log_path):
-        os.makedirs(log_path)
+    # Create directory structure based on models and parameters
+    draft_model_short = model_names[args.model_name]["draft"].split('/')[-1]
+    target_model_short = model_names[args.model_name]["target"].split('/')[-1]
     
-    # Update log file name to include model details
-    log_file_base = f"output_{args.task}_{args.model_name}"
-    log_file = os.path.join(log_path, f"{log_file_base}.txt")
-
-    record_path = f"{log_path}/{args.task}"
-    if not os.path.exists(record_path):
-        os.makedirs(record_path)
+    # Base results directory
+    results_base = f"results_{target_model_short}_{draft_model_short}"
+    
+    # Parameter-specific subdirectory
+    param_subdir = f"top_p_{args.top_p}_prompt_len_{args.prompt_len}"
+    
+    # Full path for this run
+    results_dir = os.path.join(results_base, param_subdir)
+    os.makedirs(results_dir, exist_ok=True)
 
     prompt_format = dataset2prompt[args.task]
 
@@ -156,17 +118,8 @@ if __name__ == "__main__":
     tokenizer.pad_token_id = tokenizer.eos_token_id
     config.pad_token_id = tokenizer.pad_token_id
     config.eos_token_id = tokenizer.eos_token_id
-    
-    # Create all model variants at once
-    if args.method == "compare_all":
-        llama_spec = LlamaSpecAttn(config, target_model_name, draft_model_name, args.mapping_file, args.top_p)
-        llama_glide = LlamaGlide(config, target_model_name, draft_model_name)
-    elif args.method == "specattn":
-        llama_spec = LlamaSpecAttn(config, target_model_name, draft_model_name, args.mapping_file)
-        llama_glide = None
-    else:
-        llama_spec = None
-        llama_glide = LlamaGlide(config, target_model_name, draft_model_name)
+
+    llama_spec = LlamaSpecAttn(config, target_model_name, draft_model_name, args.mapping_file)
     
     meta_prompts = []
     data_path = os.path.join(args.data_path_prefix, f"{args.task}.jsonl")
@@ -175,14 +128,14 @@ if __name__ == "__main__":
         prompt = prompt_format.format(**raw_data)
         words = prompt.split()
 
-        # Take only the first 500 words (if there are that many)
-        trimmed_prompt = ' '.join(words[:500])
+        # Take only the first N words (if there are that many)
+        trimmed_prompt = ' '.join(words[:args.prompt_len])
+        # Add the prompt to the list
         a = tokenizer(trimmed_prompt, return_tensors="pt", padding=True, padding_side="right")
         a_cuda = a['input_ids'].cuda()
         len_cuda = a['attention_mask'].sum(dim=-1).cuda()
         meta_prompts.append({
             "prompt": trimmed_prompt,
-            # "prompt": ,
             "length": a['attention_mask'].sum(dim=-1).cuda(),
             "input_ids": a_cuda,
             "task": args.task,
@@ -193,27 +146,31 @@ if __name__ == "__main__":
     # Create results storage
     results = []
     
-    # Create output file
-    output_file = f"{log_path}/{args.task}_{draft_model_name.split('/')[-1]}_{target_model_name.split('/')[-1]}_comparison.txt"
+    # Create output files
+    detailed_file = os.path.join(results_dir, f"{args.task}_detailed.txt")
+    summary_file = os.path.join(results_dir, f"{args.task}_summary.txt")
     
-    with open(output_file, 'w') as f_out, torch.inference_mode():
+    with open(detailed_file, 'w') as f_detail, open(summary_file, 'w') as f_summary, torch.inference_mode():
         # Header information
         header = f"Comparison of models: {args.model_name}\n"
         header += f"Draft model: {draft_model_name}\n"
         header += f"Target model: {target_model_name}\n"
         header += f"Task: {args.task}\n"
         header += f"Temperature: {args.temperature}\n"
+        header += f"Top_p: {args.top_p}\n"
+        header += f"Prompt length: {args.prompt_len}\n"
         header += f"Gamma (for specattn): {args.gamma}\n\n"
         
         print(header)
-        f_out.write(header)
+        f_detail.write(header)
+        f_summary.write(header)
         
         # Create tables for metrics and per-prompt results
         metrics_table = PrettyTable()
-        metrics_table.field_names = ["Method", "Total Tokens", "Total Time (s)", "Tokens/sec", "Accuracy vs Vanilla"]
+        metrics_table.field_names = ["Method", "Total Tokens", "Total Time (s)", "Tokens/sec", "Accuracy vs Vanilla", "KV Reduction"]
         
         prompt_table = PrettyTable()
-        prompt_table.field_names = ["Prompt ID", "Method", "Tokens", "Time (s)", "Tokens/sec", "Accuracy vs Vanilla"]
+        prompt_table.field_names = ["Prompt ID", "Method", "Tokens", "Time (s)", "Tokens/sec", "Accuracy vs Vanilla", "KV Reduction"]
         
         # Process each prompt
         for i in range(args.test_length):
@@ -226,20 +183,23 @@ if __name__ == "__main__":
                 prompt_length=meta_prompt["length"], 
                 max_gen_len=args.max_gen_len
             )
-            vanilla_tokens_per_sec = vanilla_num / vanilla_time
+            # Compute actual non-zero tokens in output
+            vanilla_non_zero = (vanilla_output_ids[0] != 0).sum().item()
+            vanilla_tokens_per_sec = vanilla_non_zero / vanilla_time
             
             prompt_results["vanilla"] = {
                 "output_ids": vanilla_output_ids[0].cpu(),  # Store for accuracy comparison
-                "tokens": vanilla_num,
+                "tokens": vanilla_non_zero,
                 "time": vanilla_time,
                 "tokens_per_sec": vanilla_tokens_per_sec,
-                "accuracy": 1.0  # Reference accuracy
+                "accuracy": 1.0,  # Reference accuracy
+                "kv_reduction": 1.0  # No reduction for vanilla
             }
             
             # Add to prompt table
             prompt_table.add_row([
-                i, "vanilla", vanilla_num, f"{vanilla_time:.4f}", 
-                f"{vanilla_tokens_per_sec:.2f}", "1.0000"
+                i, "vanilla", vanilla_non_zero, f"{vanilla_time:.4f}", 
+                f"{vanilla_tokens_per_sec:.2f}", "1.0000", "1.0000"
             ])
             
             # Run vanilla_torch (may be redundant but keeping for completeness)
@@ -248,31 +208,56 @@ if __name__ == "__main__":
                 prompt_length=meta_prompt["length"], 
                 max_gen_len=args.max_gen_len
             )
-            vanilla_torch_tokens_per_sec = vanilla_torch_num / vanilla_torch_time
+            # Compute actual non-zero tokens in output
+            vanilla_torch_non_zero = (vanilla_torch_output_ids[0] != 0).sum().item()
+            vanilla_torch_tokens_per_sec = vanilla_torch_non_zero / vanilla_torch_time
             
+            # Calculate accuracy compared to vanilla (should be 1.0 or very close)
+            vanilla_torch_accuracy = calculate_accuracy(
+                vanilla_torch_output_ids[0].cpu(), vanilla_output_ids[0].cpu()
+            )
             
             prompt_results["vanilla_torch"] = {
                 "output_ids": vanilla_torch_output_ids[0].cpu(),
-                "tokens": vanilla_torch_num,
+                "tokens": vanilla_torch_non_zero,
                 "time": vanilla_torch_time,
                 "tokens_per_sec": vanilla_torch_tokens_per_sec,
+                "accuracy": vanilla_torch_accuracy,
+                "kv_reduction": 0  # No reduction for vanilla_torch
             }
             
             # Add to prompt table
             prompt_table.add_row([
-                i, "vanilla_torch", vanilla_torch_num, f"{vanilla_torch_time:.4f}", 
-                f"{vanilla_torch_tokens_per_sec:.2f}", "N/A"
+                i, "vanilla_torch", vanilla_torch_non_zero, f"{vanilla_torch_time:.4f}", 
+                f"{vanilla_torch_tokens_per_sec:.2f}", f"{vanilla_torch_accuracy:.4f}", "1.0000"
             ])
             
             # Run specattn
-            spec_output_ids, spec_count, spec_num, spec_time, spec_mask = llama_spec.spec_generate(
-                meta_prompt["input_ids"], 
-                prompt_length=meta_prompt["length"], 
-                max_gen_len=args.max_gen_len, 
-                gamma=args.gamma,
-                temperature=args.temperature,
-            )
-            spec_tokens_per_sec = spec_num / spec_time
+            try:
+                # Try to unpack kv_reduction if it's returned
+                spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_generate(
+                    meta_prompt["input_ids"], 
+                    prompt_length=meta_prompt["length"], 
+                    max_gen_len=args.max_gen_len, 
+                    gamma=args.gamma,
+                    temperature=args.temperature,
+                    top_p=args.top_p
+                )
+            except ValueError:
+                # If kv_reduction isn't returned, proceed without it
+                spec_output_ids, spec_count, spec_num, spec_time, spec_mask = llama_spec.spec_generate(
+                    meta_prompt["input_ids"], 
+                    prompt_length=meta_prompt["length"], 
+                    max_gen_len=args.max_gen_len, 
+                    gamma=args.gamma,
+                    temperature=args.temperature,
+                    top_p=args.top_p
+                )
+                kv_reduction = 0.0  # Default value
+            
+            # Compute actual non-zero tokens in output
+            spec_non_zero = (spec_output_ids[0] != 0).sum().item()
+            spec_tokens_per_sec = spec_non_zero / spec_time
             
             # Calculate accuracy compared to vanilla
             spec_accuracy = calculate_accuracy(
@@ -281,42 +266,56 @@ if __name__ == "__main__":
             
             prompt_results["specattn"] = {
                 "output_ids": spec_output_ids[0].cpu(),
-                "tokens": spec_num,
+                "tokens": spec_non_zero,
                 "count": spec_count,
                 "time": spec_time,
                 "tokens_per_sec": spec_tokens_per_sec,
-                "accuracy": spec_accuracy
+                "accuracy": spec_accuracy,
+                "kv_reduction": kv_reduction if kv_reduction else 0.0
             }
             
             # Add to prompt table
             prompt_table.add_row([
-                i, "specattn", spec_num, f"{spec_time:.4f}", 
-                f"{spec_tokens_per_sec:.2f}", f"{spec_accuracy:.4f}"
+                i, "specattn", spec_non_zero, f"{spec_time:.4f}", 
+                f"{spec_tokens_per_sec:.2f}", f"{spec_accuracy:.4f}", 
+                f"{kv_reduction:.4f}" if kv_reduction else "N/A"
             ])
             
             # Log the decoded outputs
             prompt_info = f"\n\nPrompt {i}:\n{meta_prompt['prompt']}\n"
             print(prompt_info)
-            f_out.write(prompt_info)
+            f_detail.write(prompt_info)
             
             vanilla_output = f"Vanilla output:\n{tokenizer.decode(vanilla_output_ids[0])}\n"
             print(vanilla_output)
-            f_out.write(vanilla_output)
+            f_detail.write(vanilla_output)
             
             vanilla_torch_output = f"Vanilla torch output:\n{tokenizer.decode(vanilla_torch_output_ids[0])}\n"
             print(vanilla_torch_output)
-            f_out.write(vanilla_torch_output)
+            f_detail.write(vanilla_torch_output)
             
             spec_output = f"SpecAttn output:\n{tokenizer.decode(spec_output_ids[0])}\n"
             print(spec_output)
-            f_out.write(spec_output)
-            print("Accuracy vs Vanilla:", spec_accuracy)
+            f_detail.write(spec_output)
+            
+            print(f"Accuracy vs Vanilla: {spec_accuracy:.4f}")
+            f_detail.write(f"Accuracy vs Vanilla: {spec_accuracy:.4f}\n")
+            
+            if kv_reduction:
+                print(f"KV Reduction: {kv_reduction:.4f}")
+                f_detail.write(f"KV Reduction: {kv_reduction:.4f}\n")
+            
             # Store the prompt results
             results.append(prompt_results)
             
         # Calculate aggregate metrics
         methods = ["vanilla", "vanilla_torch", "specattn"]
-        aggregates = defaultdict(lambda: {"tokens": 0, "time": 0, "accuracy": []})
+        aggregates = defaultdict(lambda: {
+            "tokens": 0, 
+            "time": 0, 
+            "accuracy": [], 
+            "kv_reduction": []
+        })
         
         for prompt_result in results:
             for method in methods:
@@ -324,18 +323,21 @@ if __name__ == "__main__":
                 aggregates[method]["tokens"] += method_result["tokens"]
                 aggregates[method]["time"] += method_result["time"]
                 aggregates[method]["accuracy"].append(method_result["accuracy"])
+                aggregates[method]["kv_reduction"].append(method_result["kv_reduction"])
         
         # Add aggregates to metrics table
         for method in methods:
             agg = aggregates[method]
             total_tokens = agg["tokens"]
             total_time = agg["time"]
-            tokens_per_sec = total_tokens / total_time
+            tokens_per_sec = total_tokens / total_time if total_time > 0 else 0
             avg_accuracy = np.mean(agg["accuracy"])
+            avg_kv_reduction = np.mean(agg["kv_reduction"])
             
             metrics_table.add_row([
                 method, total_tokens, f"{total_time:.4f}", 
-                f"{tokens_per_sec:.2f}", f"{avg_accuracy:.4f}"
+                f"{tokens_per_sec:.2f}", f"{avg_accuracy:.4f}",
+                f"{avg_kv_reduction:.4f}"
             ])
         
         # Print and save summary tables
@@ -345,21 +347,61 @@ if __name__ == "__main__":
         summary += prompt_table.get_string()
         
         print(summary)
-        f_out.write(summary)
+        f_detail.write(summary)
+        f_summary.write(summary)
         
         # Final summary
         conclusion = "\n\nConclusion:\n"
-        spec_speedup = aggregates["specattn"]["tokens"] / aggregates["specattn"]["time"] / (aggregates["vanilla"]["tokens"] / aggregates["vanilla"]["time"])
+        spec_speedup = aggregates["specattn"]["tokens"] / aggregates["specattn"]["time"] / (aggregates["vanilla"]["tokens"] / aggregates["vanilla"]["time"]) if aggregates["vanilla"]["time"] > 0 and aggregates["specattn"]["time"] > 0 else 0
         spec_accuracy = np.mean(aggregates["specattn"]["accuracy"])
+        spec_kv_red = np.mean(aggregates["specattn"]["kv_reduction"])
         
         conclusion += f"SpecAttn provides a {spec_speedup:.2f}x speedup over vanilla with {spec_accuracy:.4f} accuracy.\n"
-        conclusion += f"Gamma value: {args.gamma}, Temperature: {args.temperature}\n"
+        conclusion += f"Average KV reduction: {spec_kv_red:.4f}\n"
+        conclusion += f"Gamma value: {args.gamma}, Temperature: {args.temperature}, Top_p: {args.top_p}\n"
         
         print(conclusion)
-        f_out.write(conclusion)
+        f_detail.write(conclusion)
+        f_summary.write(conclusion)
     
-    print(f"\nResults saved to {output_file}")
+    # Save CSV files with detailed metrics
+    csv_detailed = os.path.join(results_dir, f"{args.task}_detailed_metrics.csv")
+    csv_summary = os.path.join(results_dir, f"{args.task}_summary_metrics.csv")
     
-    # You can add this if you want to debug the results
-    # breakpoint()
-
+    # Detailed CSV with per-prompt metrics
+    detailed_data = []
+    for idx, result in enumerate(results):
+        for method in methods:
+            detailed_data.append({
+                'prompt_id': idx,
+                'method': method,
+                'tokens': result[method]['tokens'],
+                'time': result[method]['time'],
+                'tokens_per_sec': result[method]['tokens_per_sec'],
+                'accuracy': result[method]['accuracy'],
+                'kv_reduction': result[method]['kv_reduction']
+            })
+    
+    df_detailed = pd.DataFrame(detailed_data)
+    df_detailed.to_csv(csv_detailed, index=False)
+    
+    # Summary CSV with aggregate metrics
+    summary_data = []
+    for method in methods:
+        summary_data.append({
+            'method': method,
+            'total_tokens': aggregates[method]['tokens'],
+            'total_time': aggregates[method]['time'],
+            'tokens_per_sec': aggregates[method]['tokens'] / aggregates[method]['time'] if aggregates[method]['time'] > 0 else 0,
+            'avg_accuracy': np.mean(aggregates[method]['accuracy']),
+            'avg_kv_reduction': np.mean(aggregates[method]['kv_reduction']),
+        })
+    
+    df_summary = pd.DataFrame(summary_data)
+    df_summary.to_csv(csv_summary, index=False)
+    
+    print(f"\nResults saved to:")
+    print(f"  - Detailed file: {detailed_file}")
+    print(f"  - Summary file: {summary_file}")
+    print(f"  - Detailed CSV: {csv_detailed}")
+    print(f"  - Summary CSV: {csv_summary}")

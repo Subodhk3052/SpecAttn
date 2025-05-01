@@ -1,12 +1,66 @@
+#!/bin/bash
+
+# Path to LongBench dataset
 LONG_BENCH_PATH=/home/scratch/hshah2/longbench
 
-CUDA_VISIBLE_DEVICES=2 python llama_spec_bench.py\
-    --model_name llamaspec\
-    --method specattn\
-    --task gov_report\
-    --data_path_prefix $LONG_BENCH_PATH\
-    --test_length 10\
-    --max_gen_len 10\
-    --temperature 0\
-    --mapping_file /zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-68m_Llama-2-7b-hf/monotonic_best_mapping.json\
-    --top_p 0.9
+# Grid search parameters
+# PROMPT_LENGTHS=(10 100 1000)
+# TOP_P_VALUES=(0.8 0.85 0.9 0.95)
+PROMPT_LENGTHS=(10)
+TOP_P_VALUES=(0.99)
+# Path to the mapping file
+# MAPPING_FILE="/zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-68m_Llama-2-7b-hf/monotonic_best_mapping.json"
+MAPPING_FILE="/zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-160m_Llama-2-7b-hf/monotonic_best_mapping.json"
+# Task name
+TASK="gov_report"
+
+# Create a results directory with timestamp
+TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+RESULTS_DIR="logs/grid_search_results_${TIMESTAMP}"
+mkdir -p $RESULTS_DIR
+
+# Log file for the grid search
+LOG_FILE="${RESULTS_DIR}/grid_search_log.txt"
+
+echo "Starting grid search at $(date)" | tee -a $LOG_FILE
+echo "Parameters:" | tee -a $LOG_FILE
+echo "- Prompt lengths: ${PROMPT_LENGTHS[*]}" | tee -a $LOG_FILE
+echo "- Top-p values: ${TOP_P_VALUES[*]}" | tee -a $LOG_FILE
+echo "- Task: $TASK" | tee -a $LOG_FILE
+echo "- Results directory: $RESULTS_DIR" | tee -a $LOG_FILE
+echo "- Mapping file: $MAPPING_FILE" | tee -a $LOG_FILE
+
+# Iterate through all combinations
+for PROMPT_LENGTH in "${PROMPT_LENGTHS[@]}"; do
+    for TOP_P in "${TOP_P_VALUES[@]}"; do
+        echo -e "\n\n=======================================" | tee -a $LOG_FILE
+        echo "Running with prompt_length=$PROMPT_LENGTH, top_p=$TOP_P" | tee -a $LOG_FILE
+        echo "Started at: $(date)" | tee -a $LOG_FILE
+        
+        # Output file for this specific run
+        OUTPUT_FILE="${RESULTS_DIR}/result_prompt${PROMPT_LENGTH}_topp${TOP_P}.txt"
+        
+        # Run the command and capture both stdout and stderr
+        {
+            CUDA_VISIBLE_DEVICES=2 python llama_spec_bench.py \
+                --model_name llamaspec \
+                --task $TASK \
+                --data_path_prefix $LONG_BENCH_PATH \
+                --test_length 10 \
+                --max_gen_len $PROMPT_LENGTH \
+                --temperature 0 \
+                --mapping_file $MAPPING_FILE \
+                --top_p $TOP_P
+        } > >(tee -a $OUTPUT_FILE) 2> >(tee -a "${OUTPUT_FILE}.err" >&2)
+        
+        # Record completion
+        echo "Finished at: $(date)" | tee -a $LOG_FILE
+        echo "Results saved to: $OUTPUT_FILE" | tee -a $LOG_FILE
+        
+        # Add a small delay to prevent resource contention
+        sleep 2
+    done
+done
+
+echo -e "\n\nGrid search completed at $(date)" | tee -a $LOG_FILE
+echo "All results saved to $RESULTS_DIR" | tee -a $LOG_FILE

@@ -1,0 +1,172 @@
+Comparison of models: llamaspec
+Draft model: JackFram/llama-160m
+Target model: meta-llama/Llama-2-7b-hf
+Task: gov_report
+Temperature: 0.0
+Top_p: 0.99
+Prompt length: 256
+Gamma (for specattn): 4
+
+
+
+Prompt 0:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: This report provides background information and issues for Congress on multiyear procurement (MYP) and block buy contracting (BBC), which are special contracting mechanisms that Congress permits the Department of Defense (DOD) to use for a limited number of defense acquisition programs. Compared to the standard or default approach of annual contracting, MYP and BBC have the potential for reducing weapon procurement costs by a few or several percent. Potential issues for Congress concerning MYP and BBC include whether to use MYP and BBC in the future more frequently, less frequently, or about as frequently as they are currently used; whether to create a permanent statute to govern the use of BBC, analogous to the permanent statute that governs the use of MYP; and whether the Coast Guard should begin making use of MYP and BBC. Congress's decisions on these issues could affect defense acquisition practices, defense funding requirements, and the defense industrial base. A contract that the Air Force has for the procurement of Evolved Expendable Launch Vehicle (EELV) Launch Services (ELS) has sometimes been referred to as a block buy, but it is not an example of block buy contracting as discussed in this report. The Air Force in this instance is using the term block buy to mean something different. This report does not discuss the ELS contract. (For additional discussion, see " Terminology Alert: Block Buy Contracting vs. Block
+Vanilla output:
+Buy Contract.")
+  user You are
+Vanilla torch output:
+Buy Contract.")
+  user You are
+SpecAttn output:
+Buy Contracting," p. 1.)<unk><unk><unk>
+Accuracy vs Vanilla: 0.4000
+
+
+Prompt 1:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: The inventories of the selected Air Force and Navy fixed-wing aircraft in our review totaled 2,823 aircraft and required approximately $20 billion to operate and support in fiscal year 2016. The inventory, aircraft status, initial operational capability, and service life forecast for each of the 12 selected fixed-wing aircraft are shown in figure 1. Sustainment of fixed-wing aircraft and other weapon systems comprises the logistics and personnel services required to maintain and prolong operations, and DOD policy provides direction to service components on sustainment planning across the life cycle of the weapon system. Specifically, DOD policy requires the services to develop and implement a sustainment strategy, such as a Life-cycle Sustainment Plan, for sustaining its weapon systems. According to DOD’s policy, this strategy should be the basis for all sustainment efforts, including sustainment metrics mapped to key performance parameters and key system attributes, such as aircraft availability, to manage sustainment performance. The policy states that, after initial operating capability, programs should update the sustainment plan whenever there are major changes to its strategy for sustaining the weapon system, or every 5 years, whichever occurs first. The Air Force and the Navy also have guidance that implements the requirements of the DOD guidance. These services’ guidance include sustainment-planning requirements for life-cycle sustainment and assurance of affordability. There are a variety of DOD offices that have roles and responsibilities related to sustaining fixed-wing aircraft.
+Vanilla output:
+The Air Force and the Navy have primary roles and
+Vanilla torch output:
+The Air Force and the Navy have primary roles and
+SpecAttn output:
+The Air Force and the Navy have primary roles in<unk><unk><unk><unk>
+Accuracy vs Vanilla: 0.9000
+
+
+Prompt 2:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: As reported by the United Nations, the International Criminal Police Organization, and other organizations, wildlife trafficking networks span the globe. These organizations have attempted to measure the value of illegally traded wildlife, but available estimates are subject to uncertainty. In 2016, for example, the United Nations Environment Programme (UNEP) reported that various sources estimated the global scale of illegal wildlife trade to be from $7 billion to $23 billion annually. UNEP also estimated that the scale of wildlife crime has increased in recent years in part based on a rise in environmental crime. U.S. trade in wildlife and related products includes a variety of species, such as live reptiles, birds, and mammals, as well as elephant ivory, according to law enforcement reports and government and nongovernmental officials. FWS and NOAA data on wildlife products seized at U.S. ports provide examples of the diversity of illegally traded plants, fish, and wildlife imported into or exported from the United States. For example, from 2007 to 2016, the top 10 plant, fish, and wildlife shipments seized nationally by FWS were coral, crocodiles, conchs, deer, pythons, sea turtles, mollusks, ginseng, clams, and seahorses. During that time, FWS reported that more than one-third of the wildlife shipments it seized were confiscated while being imported from or exported to Mexico (14 percent), China (13 percent), or Canada (9 percent). FWS and NOAA law enforcement offices are responsible for
+Vanilla output:
+enforcing the Lacey Act, which prohib
+Vanilla torch output:
+enforcing the Lacey Act, which prohib
+SpecAttn output:
+enforcing the Lacey Act, which prohib<unk><unk><unk><unk>
+Accuracy vs Vanilla: 1.0000
+
+
+Prompt 3:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: Cross-border data flows underlie today's globally connected world and are essential to conducting international trade and commerce. Data flows enable companies to transmit information for online communication, track global supply chains, share research, and provide cross-border services. One study estimates that digital commerce relying on data flows drives 22% of global economic output, and that global GDP will increase by another $2 trillion by 2020 due to advances in emerging technologies. However, while cross-border data flows increase productivity and enable innovation, they also raise concerns around the security and privacy of the information being transmitted. Cross-border data flows are central to trade and trade negotiations as organizations rely on the transmission of information to use cloud services, and to send nonpersonal corporate data as well as personal data to partners, subsidiaries, and customers. U.S. policymakers are considering various policy options to address online privacy, some of which could affect cross-border data flows. For example, new consumer rights to control their personal data may impact how companies can use such data. To enable international data flows and trade, the United States has aimed to eliminate trade barriers and establish enforceable international rules and best practices that allow policymakers to achieve public policy objectives, including promoting online security and privacy. Building consensus for international rules and norms on data flows and privacy has become increasingly important as recent incidents have heightened the public's awareness
+Vanilla output:
+of the risks of cross-border data flows
+Vanilla torch output:
+of the risks of cross-border data flows
+SpecAttn output:
+of the risks of cross-border data flows.<unk><unk><unk>
+Accuracy vs Vanilla: 1.0000
+
+
+Prompt 4:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: The federal government supports the development of airport infrastructure in three different ways. First, the Airport Improvement Program (AIP) provides federal grants to airports for planning and development, mainly of capital projects related to aircraft operations such as runways and taxiways. Second, Congress has authorized airports to assess a local passenger facility charge (PFC) on each boarding passenger, subject to specific federal approval. PFC revenues can be used for a broader range of projects than AIP funds, including "landside" projects such as passenger terminals and ground access improvements. Third, federal law grants investors preferential income tax treatment on interest income from bonds issued by state and local governments for airport improvements (subject to compliance with federal rules). Airports may also draw on state and local funds and on operating revenues, such as lease payments and landing fees. A federal role in airport infrastructure first developed during World War II. Prior to the war, airports were a local or private responsibility, with federal support limited to the tax exclusion of municipal bond interest. National defense needs led to the first major federal support for airport construction. After the war, the Federal Airport Act of 1946 (P.L. 79-377) continued federal a id, although at lower levels than during the war years. Initially, much of this spending supported conversion of military airports to civilian use. In the 1960s, substantial funding also was used to upgrade
+Vanilla output:
+airports to meet the needs of the growing jet
+Vanilla torch output:
+airports to meet the needs of the growing jet
+SpecAttn output:
+airports to meet the needs of the growing jet<unk><unk><unk><unk>
+Accuracy vs Vanilla: 1.0000
+
+
+Prompt 5:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: DOD’s MILCON appropriations are used to fund the acquisition, construction, installation, and equipping of temporary or permanent public works, military installations, facilities, and real property needed to support U.S. military forces in the United States and overseas. As with other DOD activities, no funds may be appropriated in any fiscal year or obligated or expended for MILCON activities unless such funds have been specifically authorized by law. Each year, the National Defense Authorization Act authorizes amounts to be appropriated in each of the 18 programmatic MILCON appropriations accounts. Individual or conference committee reports accompanying each fiscal year’s National Defense Authorization Act provide specific congressional direction on authorized funding levels designated for specific construction projects supported by the various MILCON accounts. Similarly, conference committee reports or explanatory statements accompanying each fiscal year’s appropriations acts establish appropriated funding levels for MILCON projects. The process through which the active component requests funding for construction projects is supported by DOD’s Form 1391 Military Construction Project Data (Form 1391). The Form 1391 is to be used to support each project proposed for inclusion in the MILCON appropriations request submitted concurrently with all other DOD appropriations requests annually. The forms are to be used for both new projects as well as urgent unforeseen projects. The Form 1391 describes the scope, total project costs, and estimates of specific project elements. Costs associated with other project elements such as contingency
+Vanilla output:
+, design, and construction management are to be included
+Vanilla torch output:
+, design, and construction management are to be included
+SpecAttn output:
+, design, and construction management are to be included in the total<unk>
+Accuracy vs Vanilla: 1.0000
+
+
+Prompt 6:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: To participate in federal student aid programs, postsecondary schools must be 1) certified by Education as eligible to participate in federal student aid programs, 2) accredited by a recognized accrediting agency— generally nongovernmental, nonprofit entities—and 3) authorized by the state in which the school is physically located. (See table 1.) FSA is responsible for ensuring that schools with access to federal student aid are eligible and capable of properly administering federal student aid funds, according to standards established by Education and authorized by the Higher Education Act. These standards include requirements for schools related to communication, personnel, policies, procedures and reporting, and adequate checks and balances in a system of internal controls, among others. FSA is also responsible for conducting ongoing financial oversight of schools that receive federal student aid. This includes reviewing annual financial statement audits to assess a school’s financial responsibility and providing additional oversight to schools that do not meet financial responsibility standards outlined in the Higher Education Act. Schools that participate in federal student aid programs generally are required to submit annual compliance audits. The compliance audit provides information that FSA can use to assess the school’s administration of federal student aid programs and to identify schools that require additional oversight because they do not fully comply with federal student aid administrative requirements. The OIG is required to assess the quality of school compliance audits and selects a
+Vanilla output:
+sample of audits for review. The OIG
+Vanilla torch output:
+sample of audits for review. The OIG
+SpecAttn output:
+sample of audits for review. The OIG’<unk><unk><unk>
+Accuracy vs Vanilla: 1.0000
+
+
+Prompt 7:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: Cybersecurity incidents continue to impact federal entities and the information they maintain. According to OMB’s 2018 annual FISMA report to Congress, agencies reported 35,277 information security incidents to DHS’s U.S. Computer Emergency Readiness Team (US-CERT) in fiscal year 2017. As shown in figure 1, these incidents involved threat vectors, such as web-based attacks, phishing attacks, and the loss or theft of computer equipment, among others. These incidents and others like them can pose a serious challenge to economic, national, and personal privacy and security. The following examples highlight the impact of such incidents: In March 2018, the Department of Justice reported that it had indicted nine Iranians for conducting a massive cybersecurity theft campaign on behalf of the Islamic Revolutionary Guard Corps. According to the department, the Iranians allegedly stole more than 31 terabytes of documents and data from more than 140 American universities, 30 U.S. companies, and 5 federal government agencies, among other entities. In March 2018, a joint alert from DHS and the Federal Bureau of Investigation stated that, since at least March 2016, Russian government actors had targeted U.S. government entities and critical infrastructure sectors, including the energy, nuclear, water, aviation, and critical manufacturing sectors. In June 2015, the Office of Personnel Management reported that an intrusion into its systems had affected the personnel records of about 4.2 million current and former federal employees. Then, in July 2015, the
+Vanilla output:
+agency reported that the intrusion had affected the
+Vanilla torch output:
+agency reported that the intrusion had affected the
+SpecAttn output:
+agency reported that the intrusion had affected the<unk><unk><unk><unk>
+Accuracy vs Vanilla: 1.0000
+
+
+Prompt 8:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: Since 1993, USAID has obligated more than $5 billion in bilateral assistance to the Palestinians in the West Bank and Gaza, primarily using funds appropriated through the ESF. According to State officials, through the ESF, USAID provides project assistance and debt relief payments to PA creditors. USAID, with overall foreign policy guidance from State, implements most ESF programs, including programs related to private sector development, health, water and road infrastructure, local governance, civil society, rule of law, education, and youth development. According to USAID officials, this assistance to the West Bank and Gaza contributes to building a more democratic, stable, prosperous, and secure Palestinian society—a goal that USAID described as being in the interest of the Palestinians, the United States, and Israel. Figure 1 shows the location of the West Bank and Gaza relative to surrounding countries. USAID assistance to the West Bank and Gaza is conducted under antiterrorism policies and procedures outlined in an administrative policy document known as Mission Order 21. The stated purpose of the mission order, as amended, is to describe policies and procedures to ensure that the mission’s program assistance does not inadvertently provide support to entities or individuals associated with terrorism. We have previously reported on the status of ESF assistance to the Palestinians and USAID’s antiterrorism policies and procedures in the West Bank and Gaza. As of March 31, 2018, USAID had obligated about $544.1
+Vanilla output:
+million in ESF assistance to the West Bank and
+Vanilla torch output:
+million in ESF assistance to the West Bank and
+SpecAttn output:
+million in ESF assistance to the West Bank and Gaza.<unk>
+Accuracy vs Vanilla: 1.0000
+
+
+Prompt 9:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: Congressional interest in small business access to capital has increased in recent years because of concerns that small businesses might be prevented from accessing sufficient capital to enable them to start, continue, or expand operations and create jobs. Small businesses have played an important role in net job growth during previous economic recoveries, particularly in the construction, housing, and retail sectors. For example, after the eight-month recession that began in July 1990 and ended in March 1991, small businesses (defined for this purpose as having fewer than 500 employees) increased their net employment in the first year after the recession, whereas larger businesses continued to experience declines in employment. During the most recent recession (December 2007-June 2009), small businesses accounted for almost 60% of net job losses. From the end of the recession through the end of FY2012, small businesses accounted for about 63% of net new jobs, close to their historical average share of net new job creation. Since then, small businesses have added about 65% of net new jobs. Some have argued that the federal government should provide additional resources to assist small businesses. Others worry about the long-term adverse economic effects of spending programs that increase the federal deficit. They advocate business tax reduction, reform of financial credit market regulation, and federal fiscal restraint as the best means to assist small businesses and create jobs. Several laws were enacted
+Vanilla output:
+in the 1990s to assist
+Vanilla torch output:
+in the 1990s to assist
+SpecAttn output:
+in the 1990s to increase<unk><unk><unk><unk>
+Accuracy vs Vanilla: 0.9000
+
+
+Aggregate Metrics:
++---------------+--------------+----------------+------------+---------------------+--------------+
+|     Method    | Total Tokens | Total Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction |
++---------------+--------------+----------------+------------+---------------------+--------------+
+|    vanilla    |     100      |     3.5495     |   28.17    |        1.0000       |    1.0000    |
+| vanilla_torch |     100      |     3.5051     |   28.53    |        1.0000       |    0.0000    |
+|    specattn   |     109      |     4.0131     |   27.16    |        0.9200       |    0.0000    |
++---------------+--------------+----------------+------------+---------------------+--------------+
+
+Per-Prompt Results:
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+| Prompt ID |     Method    | Tokens | Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction |
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+|     0     |    vanilla    |   10   |  0.3886  |   25.73    |        1.0000       |    1.0000    |
+|     0     | vanilla_torch |   10   |  0.3538  |   28.26    |        1.0000       |    1.0000    |
+|     0     |    specattn   |   11   |  0.3367  |   32.67    |        0.4000       |     N/A      |
+|     1     |    vanilla    |   10   |  0.3595  |   27.82    |        1.0000       |    1.0000    |
+|     1     | vanilla_torch |   10   |  0.3557  |   28.11    |        1.0000       |    1.0000    |
+|     1     |    specattn   |   10   |  0.5487  |   18.22    |        0.9000       |     N/A      |
+|     2     |    vanilla    |   10   |  0.3529  |   28.34    |        1.0000       |    1.0000    |
+|     2     | vanilla_torch |   10   |  0.3497  |   28.60    |        1.0000       |    1.0000    |
+|     2     |    specattn   |   10   |  0.4382  |   22.82    |        1.0000       |     N/A      |
+|     3     |    vanilla    |   10   |  0.3511  |   28.48    |        1.0000       |    1.0000    |
+|     3     | vanilla_torch |   10   |  0.3521  |   28.40    |        1.0000       |    1.0000    |
+|     3     |    specattn   |   11   |  0.2158  |   50.98    |        1.0000       |     N/A      |
+|     4     |    vanilla    |   10   |  0.3543  |   28.22    |        1.0000       |    1.0000    |
+|     4     | vanilla_torch |   10   |  0.3517  |   28.44    |        1.0000       |    1.0000    |
+|     4     |    specattn   |   10   |  0.4325  |   23.12    |        1.0000       |     N/A      |
+|     5     |    vanilla    |   10   |  0.3535  |   28.29    |        1.0000       |    1.0000    |
+|     5     | vanilla_torch |   10   |  0.3539  |   28.26    |        1.0000       |    1.0000    |
+|     5     |    specattn   |   13   |  0.4358  |   29.83    |        1.0000       |     N/A      |
+|     6     |    vanilla    |   10   |  0.3546  |   28.20    |        1.0000       |    1.0000    |
+|     6     | vanilla_torch |   10   |  0.3539  |   28.26    |        1.0000       |    1.0000    |
+|     6     |    specattn   |   11   |  0.4303  |   25.57    |        1.0000       |     N/A      |
+|     7     |    vanilla    |   10   |  0.3458  |   28.92    |        1.0000       |    1.0000    |
+|     7     | vanilla_torch |   10   |  0.3460  |   28.90    |        1.0000       |    1.0000    |
+|     7     |    specattn   |   10   |  0.3271  |   30.57    |        1.0000       |     N/A      |
+|     8     |    vanilla    |   10   |  0.3431  |   29.14    |        1.0000       |    1.0000    |
+|     8     | vanilla_torch |   10   |  0.3429  |   29.17    |        1.0000       |    1.0000    |
+|     8     |    specattn   |   13   |  0.4252  |   30.58    |        1.0000       |     N/A      |
+|     9     |    vanilla    |   10   |  0.3460  |   28.90    |        1.0000       |    1.0000    |
+|     9     | vanilla_torch |   10   |  0.3455  |   28.94    |        1.0000       |    1.0000    |
+|     9     |    specattn   |   10   |  0.4228  |   23.65    |        0.9000       |     N/A      |
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+
+Conclusion:
+SpecAttn provides a 0.96x speedup over vanilla with 0.9200 accuracy.
+Average KV reduction: 0.0000
+Gamma value: 4, Temperature: 0.0, Top_p: 0.99
