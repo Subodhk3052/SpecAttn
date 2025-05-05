@@ -1,0 +1,867 @@
+Nucleus Token Analysis
+======================
+
+Sample text: " Pedro de Alvarado and his army advanced along the Pacific coast unopposed until they reached the Samalá River in western Guatemala . This region formed a part of the K 'iche ' kingdom , and a K 'iche ' army tried unsuccessfully to prevent the Spanish from crossing the river . Once across , the conquistadors ransacked nearby settlements in an effort to terrorise the K 'iche ' . On 8 February 1524 Alvarado 's army fought a battle at Xetulul , called Zapotitlán by his Mexican allies ( modern San Francisco Zapotitlán ) . Although suffering many injuries inflicted by defending K 'iche ' archers , the Spanish and their allies stormed the town and set up camp in the marketplace . Alvarado then turned to head upriver into the Sierra Madre mountains towards the K 'iche ' heartlands , crossing the pass into the fertile valley of Quetzaltenango . On 12 February 1524 Alvarado 's Mexican allies were ambushed in the pass and driven back by K 'iche ' warriors but the Spanish cavalry charge that followed was a shock for the K 'iche ' , who had never before seen horses . The cavalry scattered the K 'iche ' and the army crossed to the city of Xelaju ( modern Quetzaltenango ) only to find it deserted . Although the common view is that the K 'iche ' prince Tecun Uman died in the later battle near Olintepeque , the Spanish accounts are clear that at least one and possibly two of the lords of Q 'umarkaj died in the fierce battles upon the initial approach to Quetzaltenango . The death of Tecun Uman is said to have taken place in the battle of El Pinar , and local tradition has his death taking place on the Llanos de Urbina ( Plains of Urbina ) , upon the approach to Quetzaltenango near the modern village of Cantel . Pedro de Alvarado , in his third letter to Hernán Cortés , describes the death of one of the four lords of Q 'umarkaj upon the approach to Quetzaltenango . The letter was dated 11 April 1524 and was written during his stay at Q 'umarkaj . Almost a week later , on 18 February 1524 , a K 'iche ' army confronted the Spanish army in the Quetzaltenango valley and were comprehensively defeated ; many K 'iche ' nobles were among the dead . Such were the numbers of K 'iche ' dead that Olintepeque was given the name Xequiquel , roughly meaning " bathed in blood " . In the early 17th century , the grandson of the K 'iche ' king informed the alcalde mayor ( the highest colonial official at the time ) that the K 'iche ' army that had marched out of Q 'umarkaj to confront the invaders numbered 30 @,@ 000 warriors , a claim that is considered credible by modern scholars . This battle exhausted the K 'iche ' militarily and they asked for peace and offered tribute , inviting Pedro de Alvarado into their capital Q 'umarkaj , which was known as Tecpan Utatlan to the Nahuatl @-@ speaking allies of the Spanish . Alvarado was deeply suspicious of the K 'iche ' intentions but accepted the offer and marched to Q 'umarkaj with his army . 
+"
+
+Analysis for p-value = 0.9
+----------------------------------------
+
+Small Model (Llama-160m):
+  Layer 0:
+    Fraction of tokens in nucleus: 0.7387
+    Number of tokens in nucleus: 523
+    Sample tokens: Ċ, </s>, Ġthe, Ġ, Ġthe, Ġthe, Ġ., Ġmarched, Ġthe, @...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 0.4449
+    Number of tokens in nucleus: 315
+    Sample tokens: Ċ, Ġ, Ġ., Ġwith, Ġ', Ġto, Ġhis, Ġthe, Ġand, Ġthe...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 0.3771
+    Number of tokens in nucleus: 267
+    Sample tokens: Ċ, Ġ, </s>, Ġ., Ġand, Ġthe, Ġthe, Ġ000, Ġto, Ġ@...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 0.3842
+    Number of tokens in nucleus: 272
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġwas, Ġthe, Ġand, Ġ., Ġsuspicious, Ġ,...
+
+  Layer 4:
+    Fraction of tokens in nucleus: 0.3460
+    Number of tokens in nucleus: 245
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġ., Ġ., Ġwas, Ġ), Ġ), Ġthe...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 0.3079
+    Number of tokens in nucleus: 218
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġ., Ġwas, Ġthe, Ġbut, Ġthe, Ġwith...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 0.0763
+    Number of tokens in nucleus: 54
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġwas, Ġ., ĠAl, Ġbut, Ġwith, Ġsuspicious...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 0.0367
+    Number of tokens in nucleus: 26
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġsuspicious, Ġthe, Ġwas, Ġ., ĠAl, Ġof...
+
+  Layer 8:
+    Fraction of tokens in nucleus: 0.0254
+    Number of tokens in nucleus: 18
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġthe, Ġwas, Ġbut, Ġ., ĠAl, Ġand...
+
+  Layer 9:
+    Fraction of tokens in nucleus: 0.1271
+    Number of tokens in nucleus: 90
+    Sample tokens: </s>, Ċ, Ġ, Ġthe, Ġ., Ġ., Ġ., ĠThis, Ġand, Ġbut...
+
+  Layer 10:
+    Fraction of tokens in nucleus: 0.2740
+    Number of tokens in nucleus: 194
+    Sample tokens: </s>, Ġ, Ġthe, Ċ, ĠPedro, ĠAl, ĠThis, @, ĠIn, ĠThe...
+
+  Layer 11:
+    Fraction of tokens in nucleus: 0.4110
+    Number of tokens in nucleus: 291
+    Sample tokens: </s>, Ċ, Ġthe, ĠPedro, Ġ, Ġ., Ġ., Ġ., Ġ., Ġwas...
+
+  Layer 12:
+    Fraction of tokens in nucleus: 0.2627
+    Number of tokens in nucleus: 186
+    Sample tokens: </s>, Ġthe, Ġ, Ċ, ĠPedro, Ġ., Ġ., 24, Ġ., ĠFebruary...
+
+  Layer 13:
+    Fraction of tokens in nucleus: 0.1299
+    Number of tokens in nucleus: 92
+    Sample tokens: </s>, Ġthe, Ċ, Ġ, Ġ., Ġ., Ġ., Ġletter, Ġ., Ġwas...
+
+  Layer 14:
+    Fraction of tokens in nucleus: 0.2472
+    Number of tokens in nucleus: 175
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ, Ġ., ĠPedro, Ġ., Ġ., Ġletter...
+
+  Layer 15:
+    Fraction of tokens in nucleus: 0.2302
+    Number of tokens in nucleus: 163
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ, Ġ., Ġadvanced, Ġ., Ġ., Ġ....
+
+  Layer 16:
+    Fraction of tokens in nucleus: 0.0960
+    Number of tokens in nucleus: 68
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ., ĠPedro, Ġ, Ġ., Ġ., Ġadvanced...
+
+  Layer 17:
+    Fraction of tokens in nucleus: 0.2811
+    Number of tokens in nucleus: 199
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ, Ġ., 24, ĠPedro, Ġwas, 24...
+
+  Layer 18:
+    Fraction of tokens in nucleus: 0.3503
+    Number of tokens in nucleus: 248
+    Sample tokens: </s>, Ġthe, Ġ., Ċ, Ġ., 24, Ġ,, 24, Ġ., ĠThis...
+
+  Layer 19:
+    Fraction of tokens in nucleus: 0.2641
+    Number of tokens in nucleus: 187
+    Sample tokens: </s>, Ċ, Ġ., Ġthe, Ġ, 24, Ġ., Ġ., Ġ., Ġ....
+
+  Layer 20:
+    Fraction of tokens in nucleus: 0.2613
+    Number of tokens in nucleus: 185
+    Sample tokens: </s>, Ċ, Ġ., Ġ., Ġ, Ġ., Ġ., Ġbattle, Ġto, ado...
+
+  Layer 21:
+    Fraction of tokens in nucleus: 0.2090
+    Number of tokens in nucleus: 148
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġ., Ġ., Ġto, ado, Ġmarched, Ġ....
+
+  Layer 22:
+    Fraction of tokens in nucleus: 0.1582
+    Number of tokens in nucleus: 112
+    Sample tokens: </s>, Ċ, Ġ., Ġ., Ġ, Ġ., ĠPedro, ĠPedro, Ġmarched, ado...
+
+  Layer 23:
+    Fraction of tokens in nucleus: 0.3799
+    Number of tokens in nucleus: 269
+    Sample tokens: </s>, Ċ, ĠPedro, ĠPedro, ĠPedro, ĠTec, ĠOl, Ġ., ĠTec, Ġ15...
+
+Large Model (Llama-2-7b):
+  Layer 0:
+    Fraction of tokens in nucleus: 0.7712
+    Number of tokens in nucleus: 546
+    Sample tokens: Ġ, Ġ., Ġpart, Ġhis, Ġwith, ĠThis, osed, Ġalong, Ġadvanced, Ġspeaking...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 0.3870
+    Number of tokens in nucleus: 274
+    Sample tokens: </s>, Ċ, ,, Ġand, Ġthe, Ġthe, Ġthe, Ġand, Ġthe, Ġand...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 0.4379
+    Number of tokens in nucleus: 310
+    Sample tokens: Ċ, </s>, ,, Ġand, Ġand, Ġand, Ġthe, Ġthe, Ġthe, Ġthe...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 0.4534
+    Number of tokens in nucleus: 321
+    Sample tokens: Ċ, </s>, ,, Ġand, Ġand, Ġand, Ġ, Ġbut, Ġ., Ġthe...
+
+  Layer 4:
+    Fraction of tokens in nucleus: 0.4110
+    Number of tokens in nucleus: 291
+    Sample tokens: Ċ, </s>, ,, Ġ., Ġand, Ġ., Ġthe, Ġwith, Ġbut, Ġand...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 0.3277
+    Number of tokens in nucleus: 232
+    Sample tokens: Ċ, </s>, ,, Ġ., Ġ, Ġ., Ġand, Ġbut, Ġthe, Ġwith...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 0.2853
+    Number of tokens in nucleus: 202
+    Sample tokens: Ċ, </s>, Ġ., Ġ, ,, Ġ., Ġand, Ġbut, Ġthe, Ġwas...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 0.1582
+    Number of tokens in nucleus: 112
+    Sample tokens: Ċ, </s>, Ġ., Ġ., Ġ, ,, Ġand, Ġbut, Ġthe, Ġ....
+
+  Layer 8:
+    Fraction of tokens in nucleus: 0.1201
+    Number of tokens in nucleus: 85
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ, Ġand, Ġthe, Ġthe, Ġwas, Ġwith...
+
+  Layer 9:
+    Fraction of tokens in nucleus: 0.0734
+    Number of tokens in nucleus: 52
+    Sample tokens: Ċ, Ġ., Ġ., Ġ, </s>, Ġ., Ġwas, Ġand, Ġbut, Ġwith...
+
+  Layer 10:
+    Fraction of tokens in nucleus: 0.0819
+    Number of tokens in nucleus: 58
+    Sample tokens: Ċ, Ġ., Ġ., Ġ, Ġ., Ġwas, </s>, Ġand, Ġbut, Ġ....
+
+  Layer 11:
+    Fraction of tokens in nucleus: 0.0466
+    Number of tokens in nucleus: 33
+    Sample tokens: Ċ, Ġ., Ġ., </s>, Ġ., Ġ, Ġbut, Ġ., Ġthe, Ġwas...
+
+  Layer 12:
+    Fraction of tokens in nucleus: 0.0946
+    Number of tokens in nucleus: 67
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ., Ġ, Ġ., Ġwas, Ġbut, Ġsuspicious...
+
+  Layer 13:
+    Fraction of tokens in nucleus: 0.1271
+    Number of tokens in nucleus: 90
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ., Ġ, Ġ., Ġwas, Ġbut, Ġand...
+
+  Layer 14:
+    Fraction of tokens in nucleus: 0.0692
+    Number of tokens in nucleus: 49
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ., Ġ, Ġ., Ġwas, Ġsuspicious, Ġbut...
+
+  Layer 15:
+    Fraction of tokens in nucleus: 0.0650
+    Number of tokens in nucleus: 46
+    Sample tokens: Ċ, </s>, Ġ., Ġ., Ġ., Ġ, ĠAl, ĠThis, ĠIn, Ġwas...
+
+  Layer 16:
+    Fraction of tokens in nucleus: 0.1610
+    Number of tokens in nucleus: 114
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġ., Ġthe, ĠIn, Ġwas, ĠThis...
+
+  Layer 17:
+    Fraction of tokens in nucleus: 0.1949
+    Number of tokens in nucleus: 138
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġ., Ġbut, Ġsuspicious, Ġ., ĠThis...
+
+  Layer 18:
+    Fraction of tokens in nucleus: 0.1130
+    Number of tokens in nucleus: 80
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġwas, Ġbut, Ġsuspicious, Ġ., Ġand...
+
+  Layer 19:
+    Fraction of tokens in nucleus: 0.0424
+    Number of tokens in nucleus: 30
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġwas, Ġbut, ĠAl, Ġ., ado...
+
+  Layer 20:
+    Fraction of tokens in nucleus: 0.0607
+    Number of tokens in nucleus: 43
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġwas, Ġsuspicious, Ġ., Ġbut, Ġdeeply, ado...
+
+  Layer 21:
+    Fraction of tokens in nucleus: 0.0042
+    Number of tokens in nucleus: 3
+    Sample tokens: Ċ, Ġ., </s>...
+
+  Layer 22:
+    Fraction of tokens in nucleus: 0.0268
+    Number of tokens in nucleus: 19
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġ., ĠThis, Ġcolonial, Ġsuspicious, ĠSpanish...
+
+  Layer 23:
+    Fraction of tokens in nucleus: 0.1003
+    Number of tokens in nucleus: 71
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġcolonial, Ġwas, Ġbut, Ġpeace, Ġhis...
+
+  Layer 24:
+    Fraction of tokens in nucleus: 0.0805
+    Number of tokens in nucleus: 57
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġ., Ġsuspicious, Ġ@, Ġthe, Ġcolonial...
+
+  Layer 25:
+    Fraction of tokens in nucleus: 0.0452
+    Number of tokens in nucleus: 32
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ@, @, Ġ@, Ġ., Ġ., ĠPedro...
+
+  Layer 26:
+    Fraction of tokens in nucleus: 0.0523
+    Number of tokens in nucleus: 37
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġ@, Ġ., Ġ., @, Ġ@...
+
+  Layer 27:
+    Fraction of tokens in nucleus: 0.0071
+    Number of tokens in nucleus: 5
+    Sample tokens: Ċ, </s>, Ġ., Ġ., Ġ...
+
+  Layer 28:
+    Fraction of tokens in nucleus: 0.0028
+    Number of tokens in nucleus: 2
+    Sample tokens: Ċ, </s>...
+
+  Layer 29:
+    Fraction of tokens in nucleus: 0.0028
+    Number of tokens in nucleus: 2
+    Sample tokens: </s>, Ċ...
+
+  Layer 30:
+    Fraction of tokens in nucleus: 0.0028
+    Number of tokens in nucleus: 2
+    Sample tokens: </s>, Ċ...
+
+  Layer 31:
+    Fraction of tokens in nucleus: 0.1653
+    Number of tokens in nucleus: 117
+    Sample tokens: </s>, Ċ, Ġ, Ġ., ĠAl, ĠPedro, ĠPedro, Ġ., Ġ., var...
+
+================================================================================
+
+Analysis for p-value = 0.95
+----------------------------------------
+
+Small Model (Llama-160m):
+  Layer 0:
+    Fraction of tokens in nucleus: 0.8672
+    Number of tokens in nucleus: 614
+    Sample tokens: Ċ, </s>, Ġthe, Ġ, Ġthe, Ġthe, Ġ., Ġmarched, Ġthe, @...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 0.5890
+    Number of tokens in nucleus: 417
+    Sample tokens: Ċ, Ġ, Ġ., Ġwith, Ġ', Ġto, Ġhis, Ġthe, Ġand, Ġthe...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 0.5212
+    Number of tokens in nucleus: 369
+    Sample tokens: Ċ, Ġ, </s>, Ġ., Ġand, Ġthe, Ġthe, Ġ000, Ġto, Ġ@...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 0.5282
+    Number of tokens in nucleus: 374
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġwas, Ġthe, Ġand, Ġ., Ġsuspicious, Ġ,...
+
+  Layer 4:
+    Fraction of tokens in nucleus: 0.4901
+    Number of tokens in nucleus: 347
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġ., Ġ., Ġwas, Ġ), Ġ), Ġthe...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 0.4520
+    Number of tokens in nucleus: 320
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġ., Ġwas, Ġthe, Ġbut, Ġthe, Ġwith...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 0.1794
+    Number of tokens in nucleus: 127
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġwas, Ġ., ĠAl, Ġbut, Ġwith, Ġsuspicious...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 0.1073
+    Number of tokens in nucleus: 76
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġsuspicious, Ġthe, Ġwas, Ġ., ĠAl, Ġof...
+
+  Layer 8:
+    Fraction of tokens in nucleus: 0.0692
+    Number of tokens in nucleus: 49
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġthe, Ġwas, Ġbut, Ġ., ĠAl, Ġand...
+
+  Layer 9:
+    Fraction of tokens in nucleus: 0.2712
+    Number of tokens in nucleus: 192
+    Sample tokens: </s>, Ċ, Ġ, Ġthe, Ġ., Ġ., Ġ., ĠThis, Ġand, Ġbut...
+
+  Layer 10:
+    Fraction of tokens in nucleus: 0.4181
+    Number of tokens in nucleus: 296
+    Sample tokens: </s>, Ġ, Ġthe, Ċ, ĠPedro, ĠAl, ĠThis, @, ĠIn, ĠThe...
+
+  Layer 11:
+    Fraction of tokens in nucleus: 0.5551
+    Number of tokens in nucleus: 393
+    Sample tokens: </s>, Ċ, Ġthe, ĠPedro, Ġ, Ġ., Ġ., Ġ., Ġ., Ġwas...
+
+  Layer 12:
+    Fraction of tokens in nucleus: 0.4068
+    Number of tokens in nucleus: 288
+    Sample tokens: </s>, Ġthe, Ġ, Ċ, ĠPedro, Ġ., Ġ., 24, Ġ., ĠFebruary...
+
+  Layer 13:
+    Fraction of tokens in nucleus: 0.2740
+    Number of tokens in nucleus: 194
+    Sample tokens: </s>, Ġthe, Ċ, Ġ, Ġ., Ġ., Ġ., Ġletter, Ġ., Ġwas...
+
+  Layer 14:
+    Fraction of tokens in nucleus: 0.3912
+    Number of tokens in nucleus: 277
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ, Ġ., ĠPedro, Ġ., Ġ., Ġletter...
+
+  Layer 15:
+    Fraction of tokens in nucleus: 0.3743
+    Number of tokens in nucleus: 265
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ, Ġ., Ġadvanced, Ġ., Ġ., Ġ....
+
+  Layer 16:
+    Fraction of tokens in nucleus: 0.2316
+    Number of tokens in nucleus: 164
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ., ĠPedro, Ġ, Ġ., Ġ., Ġadvanced...
+
+  Layer 17:
+    Fraction of tokens in nucleus: 0.4251
+    Number of tokens in nucleus: 301
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ, Ġ., 24, ĠPedro, Ġwas, 24...
+
+  Layer 18:
+    Fraction of tokens in nucleus: 0.4944
+    Number of tokens in nucleus: 350
+    Sample tokens: </s>, Ġthe, Ġ., Ċ, Ġ., 24, Ġ,, 24, Ġ., ĠThis...
+
+  Layer 19:
+    Fraction of tokens in nucleus: 0.4082
+    Number of tokens in nucleus: 289
+    Sample tokens: </s>, Ċ, Ġ., Ġthe, Ġ, 24, Ġ., Ġ., Ġ., Ġ....
+
+  Layer 20:
+    Fraction of tokens in nucleus: 0.4054
+    Number of tokens in nucleus: 287
+    Sample tokens: </s>, Ċ, Ġ., Ġ., Ġ, Ġ., Ġ., Ġbattle, Ġto, ado...
+
+  Layer 21:
+    Fraction of tokens in nucleus: 0.3531
+    Number of tokens in nucleus: 250
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġ., Ġ., Ġto, ado, Ġmarched, Ġ....
+
+  Layer 22:
+    Fraction of tokens in nucleus: 0.3023
+    Number of tokens in nucleus: 214
+    Sample tokens: </s>, Ċ, Ġ., Ġ., Ġ, Ġ., ĠPedro, ĠPedro, Ġmarched, ado...
+
+  Layer 23:
+    Fraction of tokens in nucleus: 0.5240
+    Number of tokens in nucleus: 371
+    Sample tokens: </s>, Ċ, ĠPedro, ĠPedro, ĠPedro, ĠTec, ĠOl, Ġ., ĠTec, Ġ15...
+
+Large Model (Llama-2-7b):
+  Layer 0:
+    Fraction of tokens in nucleus: 0.8545
+    Number of tokens in nucleus: 605
+    Sample tokens: Ġ, Ġ., Ġpart, Ġhis, Ġwith, ĠThis, osed, Ġalong, Ġadvanced, Ġspeaking...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 0.5311
+    Number of tokens in nucleus: 376
+    Sample tokens: </s>, Ċ, ,, Ġand, Ġthe, Ġthe, Ġthe, Ġand, Ġthe, Ġand...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 0.5819
+    Number of tokens in nucleus: 412
+    Sample tokens: Ċ, </s>, ,, Ġand, Ġand, Ġand, Ġthe, Ġthe, Ġthe, Ġthe...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 0.5975
+    Number of tokens in nucleus: 423
+    Sample tokens: Ċ, </s>, ,, Ġand, Ġand, Ġand, Ġ, Ġbut, Ġ., Ġthe...
+
+  Layer 4:
+    Fraction of tokens in nucleus: 0.5551
+    Number of tokens in nucleus: 393
+    Sample tokens: Ċ, </s>, ,, Ġ., Ġand, Ġ., Ġthe, Ġwith, Ġbut, Ġand...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 0.4718
+    Number of tokens in nucleus: 334
+    Sample tokens: Ċ, </s>, ,, Ġ., Ġ, Ġ., Ġand, Ġbut, Ġthe, Ġwith...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 0.4294
+    Number of tokens in nucleus: 304
+    Sample tokens: Ċ, </s>, Ġ., Ġ, ,, Ġ., Ġand, Ġbut, Ġthe, Ġwas...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 0.2952
+    Number of tokens in nucleus: 209
+    Sample tokens: Ċ, </s>, Ġ., Ġ., Ġ, ,, Ġand, Ġbut, Ġthe, Ġ....
+
+  Layer 8:
+    Fraction of tokens in nucleus: 0.2444
+    Number of tokens in nucleus: 173
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ, Ġand, Ġthe, Ġthe, Ġwas, Ġwith...
+
+  Layer 9:
+    Fraction of tokens in nucleus: 0.1582
+    Number of tokens in nucleus: 112
+    Sample tokens: Ċ, Ġ., Ġ., Ġ, </s>, Ġ., Ġwas, Ġand, Ġbut, Ġwith...
+
+  Layer 10:
+    Fraction of tokens in nucleus: 0.1921
+    Number of tokens in nucleus: 136
+    Sample tokens: Ċ, Ġ., Ġ., Ġ, Ġ., Ġwas, </s>, Ġand, Ġbut, Ġ....
+
+  Layer 11:
+    Fraction of tokens in nucleus: 0.1427
+    Number of tokens in nucleus: 101
+    Sample tokens: Ċ, Ġ., Ġ., </s>, Ġ., Ġ, Ġbut, Ġ., Ġthe, Ġwas...
+
+  Layer 12:
+    Fraction of tokens in nucleus: 0.2345
+    Number of tokens in nucleus: 166
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ., Ġ, Ġ., Ġwas, Ġbut, Ġsuspicious...
+
+  Layer 13:
+    Fraction of tokens in nucleus: 0.2712
+    Number of tokens in nucleus: 192
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ., Ġ, Ġ., Ġwas, Ġbut, Ġand...
+
+  Layer 14:
+    Fraction of tokens in nucleus: 0.2133
+    Number of tokens in nucleus: 151
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ., Ġ, Ġ., Ġwas, Ġsuspicious, Ġbut...
+
+  Layer 15:
+    Fraction of tokens in nucleus: 0.2090
+    Number of tokens in nucleus: 148
+    Sample tokens: Ċ, </s>, Ġ., Ġ., Ġ., Ġ, ĠAl, ĠThis, ĠIn, Ġwas...
+
+  Layer 16:
+    Fraction of tokens in nucleus: 0.3051
+    Number of tokens in nucleus: 216
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġ., Ġthe, ĠIn, Ġwas, ĠThis...
+
+  Layer 17:
+    Fraction of tokens in nucleus: 0.3390
+    Number of tokens in nucleus: 240
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġ., Ġbut, Ġsuspicious, Ġ., ĠThis...
+
+  Layer 18:
+    Fraction of tokens in nucleus: 0.2571
+    Number of tokens in nucleus: 182
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġwas, Ġbut, Ġsuspicious, Ġ., Ġand...
+
+  Layer 19:
+    Fraction of tokens in nucleus: 0.1864
+    Number of tokens in nucleus: 132
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġwas, Ġbut, ĠAl, Ġ., ado...
+
+  Layer 20:
+    Fraction of tokens in nucleus: 0.2048
+    Number of tokens in nucleus: 145
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġwas, Ġsuspicious, Ġ., Ġbut, Ġdeeply, ado...
+
+  Layer 21:
+    Fraction of tokens in nucleus: 0.1116
+    Number of tokens in nucleus: 79
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġsuspicious, Ġbut, ĠSpanish, Ġintentions, Ġwas...
+
+  Layer 22:
+    Fraction of tokens in nucleus: 0.1709
+    Number of tokens in nucleus: 121
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġ., ĠThis, Ġcolonial, Ġsuspicious, ĠSpanish...
+
+  Layer 23:
+    Fraction of tokens in nucleus: 0.2444
+    Number of tokens in nucleus: 173
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġcolonial, Ġwas, Ġbut, Ġpeace, Ġhis...
+
+  Layer 24:
+    Fraction of tokens in nucleus: 0.2246
+    Number of tokens in nucleus: 159
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġ., Ġsuspicious, Ġ@, Ġthe, Ġcolonial...
+
+  Layer 25:
+    Fraction of tokens in nucleus: 0.1893
+    Number of tokens in nucleus: 134
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ@, @, Ġ@, Ġ., Ġ., ĠPedro...
+
+  Layer 26:
+    Fraction of tokens in nucleus: 0.1963
+    Number of tokens in nucleus: 139
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġ@, Ġ., Ġ., @, Ġ@...
+
+  Layer 27:
+    Fraction of tokens in nucleus: 0.1384
+    Number of tokens in nucleus: 98
+    Sample tokens: Ċ, </s>, Ġ., Ġ., Ġ, Ġ., Ġ@, Ġ@, Ġ., Ã©s...
+
+  Layer 28:
+    Fraction of tokens in nucleus: 0.0918
+    Number of tokens in nucleus: 65
+    Sample tokens: Ċ, </s>, Ġ, Ġ., Ġ., Ġ., Ġ@, Ġ@, Ġscholars, ĠCort...
+
+  Layer 29:
+    Fraction of tokens in nucleus: 0.0452
+    Number of tokens in nucleus: 32
+    Sample tokens: </s>, Ċ, Ġ', Ġ., Ġ@, Ġ, Ġ@, ĠCort, Ġ., Ġ....
+
+  Layer 30:
+    Fraction of tokens in nucleus: 0.0212
+    Number of tokens in nucleus: 15
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġ., Ġ., ĠPedro, ĠPedro, Ġ@, Ġarmy...
+
+  Layer 31:
+    Fraction of tokens in nucleus: 0.3093
+    Number of tokens in nucleus: 219
+    Sample tokens: </s>, Ċ, Ġ, Ġ., ĠAl, ĠPedro, ĠPedro, Ġ., Ġ., var...
+
+================================================================================
+
+Analysis for p-value = 0.99
+----------------------------------------
+
+Small Model (Llama-160m):
+  Layer 0:
+    Fraction of tokens in nucleus: 0.9831
+    Number of tokens in nucleus: 696
+    Sample tokens: Ċ, </s>, Ġthe, Ġ, Ġthe, Ġthe, Ġ., Ġmarched, Ġthe, @...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ, Ġ., Ġwith, Ġ', Ġto, Ġhis, Ġthe, Ġand, Ġthe...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ, </s>, Ġ., Ġand, Ġthe, Ġthe, Ġ000, Ġto, Ġ@...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġwas, Ġthe, Ġand, Ġ., Ġsuspicious, Ġ,...
+
+  Layer 4:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġ., Ġ., Ġwas, Ġ), Ġ), Ġthe...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġ., Ġwas, Ġthe, Ġbut, Ġthe, Ġwith...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġwas, Ġ., ĠAl, Ġbut, Ġwith, Ġsuspicious...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġsuspicious, Ġthe, Ġwas, Ġ., ĠAl, Ġof...
+
+  Layer 8:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġthe, Ġwas, Ġbut, Ġ., ĠAl, Ġand...
+
+  Layer 9:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ, Ġthe, Ġ., Ġ., Ġ., ĠThis, Ġand, Ġbut...
+
+  Layer 10:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ġ, Ġthe, Ċ, ĠPedro, ĠAl, ĠThis, @, ĠIn, ĠThe...
+
+  Layer 11:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġthe, ĠPedro, Ġ, Ġ., Ġ., Ġ., Ġ., Ġwas...
+
+  Layer 12:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ġthe, Ġ, Ċ, ĠPedro, Ġ., Ġ., 24, Ġ., ĠFebruary...
+
+  Layer 13:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ġthe, Ċ, Ġ, Ġ., Ġ., Ġ., Ġletter, Ġ., Ġwas...
+
+  Layer 14:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ, Ġ., ĠPedro, Ġ., Ġ., Ġletter...
+
+  Layer 15:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ, Ġ., Ġadvanced, Ġ., Ġ., Ġ....
+
+  Layer 16:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ., ĠPedro, Ġ, Ġ., Ġ., Ġadvanced...
+
+  Layer 17:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ġthe, Ċ, Ġ., Ġ, Ġ., 24, ĠPedro, Ġwas, 24...
+
+  Layer 18:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ġthe, Ġ., Ċ, Ġ., 24, Ġ,, 24, Ġ., ĠThis...
+
+  Layer 19:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ., Ġthe, Ġ, 24, Ġ., Ġ., Ġ., Ġ....
+
+  Layer 20:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ., Ġ., Ġ, Ġ., Ġ., Ġbattle, Ġto, ado...
+
+  Layer 21:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġ., Ġ., Ġto, ado, Ġmarched, Ġ....
+
+  Layer 22:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ., Ġ., Ġ, Ġ., ĠPedro, ĠPedro, Ġmarched, ado...
+
+  Layer 23:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, ĠPedro, ĠPedro, ĠPedro, ĠTec, ĠOl, Ġ., ĠTec, Ġ15...
+
+Large Model (Llama-2-7b):
+  Layer 0:
+    Fraction of tokens in nucleus: 0.9703
+    Number of tokens in nucleus: 687
+    Sample tokens: Ġ, Ġ., Ġpart, Ġhis, Ġwith, ĠThis, osed, Ġalong, Ġadvanced, Ġspeaking...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, ,, Ġand, Ġthe, Ġthe, Ġthe, Ġand, Ġthe, Ġand...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, ,, Ġand, Ġand, Ġand, Ġthe, Ġthe, Ġthe, Ġthe...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, ,, Ġand, Ġand, Ġand, Ġ, Ġbut, Ġ., Ġthe...
+
+  Layer 4:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, ,, Ġ., Ġand, Ġ., Ġthe, Ġwith, Ġbut, Ġand...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, ,, Ġ., Ġ, Ġ., Ġand, Ġbut, Ġthe, Ġwith...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, Ġ., Ġ, ,, Ġ., Ġand, Ġbut, Ġthe, Ġwas...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, Ġ., Ġ., Ġ, ,, Ġand, Ġbut, Ġthe, Ġ....
+
+  Layer 8:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ, Ġand, Ġthe, Ġthe, Ġwas, Ġwith...
+
+  Layer 9:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., Ġ., Ġ, </s>, Ġ., Ġwas, Ġand, Ġbut, Ġwith...
+
+  Layer 10:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., Ġ., Ġ, Ġ., Ġwas, </s>, Ġand, Ġbut, Ġ....
+
+  Layer 11:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., Ġ., </s>, Ġ., Ġ, Ġbut, Ġ., Ġthe, Ġwas...
+
+  Layer 12:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ., Ġ, Ġ., Ġwas, Ġbut, Ġsuspicious...
+
+  Layer 13:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ., Ġ, Ġ., Ġwas, Ġbut, Ġand...
+
+  Layer 14:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., </s>, Ġ., Ġ., Ġ, Ġ., Ġwas, Ġsuspicious, Ġbut...
+
+  Layer 15:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, Ġ., Ġ., Ġ., Ġ, ĠAl, ĠThis, ĠIn, Ġwas...
+
+  Layer 16:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġ., Ġthe, ĠIn, Ġwas, ĠThis...
+
+  Layer 17:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġ., Ġbut, Ġsuspicious, Ġ., ĠThis...
+
+  Layer 18:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġwas, Ġbut, Ġsuspicious, Ġ., Ġand...
+
+  Layer 19:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġwas, Ġbut, ĠAl, Ġ., ado...
+
+  Layer 20:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġwas, Ġsuspicious, Ġ., Ġbut, Ġdeeply, ado...
+
+  Layer 21:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, Ġ., </s>, Ġ, Ġ., Ġsuspicious, Ġbut, ĠSpanish, Ġintentions, Ġwas...
+
+  Layer 22:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġ., ĠThis, Ġcolonial, Ġsuspicious, ĠSpanish...
+
+  Layer 23:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġcolonial, Ġwas, Ġbut, Ġpeace, Ġhis...
+
+  Layer 24:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġ., Ġsuspicious, Ġ@, Ġthe, Ġcolonial...
+
+  Layer 25:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ@, @, Ġ@, Ġ., Ġ., ĠPedro...
+
+  Layer 26:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, Ġ., Ġ, Ġ., Ġ@, Ġ., Ġ., @, Ġ@...
+
+  Layer 27:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, Ġ., Ġ., Ġ, Ġ., Ġ@, Ġ@, Ġ., Ã©s...
+
+  Layer 28:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: Ċ, </s>, Ġ, Ġ., Ġ., Ġ., Ġ@, Ġ@, Ġscholars, ĠCort...
+
+  Layer 29:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ', Ġ., Ġ@, Ġ, Ġ@, ĠCort, Ġ., Ġ....
+
+  Layer 30:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ, Ġ., Ġ., Ġ., ĠPedro, ĠPedro, Ġ@, Ġarmy...
+
+  Layer 31:
+    Fraction of tokens in nucleus: 1.0014
+    Number of tokens in nucleus: 708
+    Sample tokens: </s>, Ċ, Ġ, Ġ., ĠAl, ĠPedro, ĠPedro, Ġ., Ġ., var...
+
+================================================================================
+

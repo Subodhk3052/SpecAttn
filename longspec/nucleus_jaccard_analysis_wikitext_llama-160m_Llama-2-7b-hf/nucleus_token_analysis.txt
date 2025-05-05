@@ -1,0 +1,687 @@
+Nucleus Token Analysis
+======================
+
+Sample text: " Pedro de Alvarado and his army advanced along the Pacific coast unopposed until they reached the Samalá River in western Guatemala . This region formed a part of the K 'iche ' kingdom , and a K 'iche ' army tried unsuccessfully to prevent the Spanish from crossing the river . Once across , the conquistadors ransacked nearby settlements in an effort to terrorise the K 'iche ' . On 8 February 1524 Alvarado 's army fought a battle at Xetulul , called Zapotitlán by his Mexican allies ( modern San Francisco Zapotitlán ) . Although suffering many injuries inflicted by defending K 'iche ' archers , the Spanish and their allies stormed the town and set up camp in the marketplace . Alvarado then turned to head upriver into the Sierra Madre mountains towards the K 'iche ' heartlands , crossing the pass into the fertile valley of Quetzaltenango . On 12 February 1524 Alvarado 's Mexican allies were ambushed in the pass and driven back by K 'iche ' warriors but the Spanish cavalry charge that followed was a shock for the K 'iche ' , who had never before seen horses . The cavalry scattered the K 'iche ' and the army crossed to the city of Xelaju ( modern Quetzaltenango ) only to find it deserted . Although the common view is that the K 'iche ' prince Tecun Uman died in the later battle near Olintepeque , the Spanish accounts are clear that at least one and possibly two of the lords of Q 'umarkaj died in the fierce battles upon the initial approach to Quetzaltenango . The death of Tecun Uman is said to have taken place in the battle of El Pinar , and local tradition has his death taking place on the Llanos de Urbina ( Plains of Urbina ) , upon the approach to Quetzaltenango near the modern village of Cantel . Pedro de Alvarado , in his third letter to Hernán Cortés , describes the death of one of the four lords of Q 'umarkaj upon the approach to Quetzaltenango . The letter was dated 11 April 1524 and was written during his stay at Q 'umarkaj . Almost a week later , on 18 February 1524 , a K 'iche ' army confronted the Spanish army in the Quetzaltenango valley and were comprehensively defeated ; many K 'iche ' nobles were among the dead . Such were the numbers of K 'iche ' dead that Olintepeque was given the name Xequiquel , roughly meaning " bathed in blood " . In the early 17th century , the grandson of the K 'iche ' king informed the alcalde mayor ( the highest colonial official at the time ) that the K 'iche ' army that had marched out of Q 'umarkaj to confront the invaders numbered 30 @,@ 000 warriors , a claim that is considered credible by modern scholars . This battle exhausted the K 'iche ' militarily and they asked for peace and offered tribute , inviting Pedro de Alvarado into their capital Q 'umarkaj , which was known as Tecpan Utatlan to the Nahuatl @-@ speaking allies of the Spanish . Alvarado was deeply suspicious of the K 'iche ' intentions but accepted the offer and marched to Q 'umarkaj with his army . 
+"
+
+Analysis for p-value = 0.9
+----------------------------------------
+
+Small Model (Llama-160m):
+  Layer 0:
+    Fraction of tokens in nucleus: 0.4422
+    Number of tokens in nucleus: 344
+    Sample tokens: ▁, @, ▁., <0x0A>, ▁accepted, ▁,, ▁,, ▁march, ▁offer, ▁'...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 0.4614
+    Number of tokens in nucleus: 359
+    Sample tokens: <0x0A>, ▁, ▁., ▁., ▁of, ▁with, ▁of, ▁,, ,, ▁the...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 0.4743
+    Number of tokens in nucleus: 369
+    Sample tokens: <0x0A>, ▁, ▁the, ▁., ▁., ▁the, ▁describes, ▁This, ▁the, ▁the...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 0.6388
+    Number of tokens in nucleus: 497
+    Sample tokens: <0x0A>, ▁, ▁, ▁., ▁., ▁., ▁., ▁., ▁., ▁....
+
+  Layer 4:
+    Fraction of tokens in nucleus: 0.6851
+    Number of tokens in nucleus: 533
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., ▁Pedro, ▁This, ▁,, ▁In, ▁K...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 0.5938
+    Number of tokens in nucleus: 462
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., atem, ▁Gu, ▁., ▁This, ala...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 0.2211
+    Number of tokens in nucleus: 172
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., ▁his, ▁Al, ▁., atem, ▁army...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 0.1414
+    Number of tokens in nucleus: 110
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., ▁his, atem, ala, ▁with, ▁....
+
+  Layer 8:
+    Fraction of tokens in nucleus: 0.3342
+    Number of tokens in nucleus: 260
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., var, ▁., ▁army, ▁', ▁....
+
+  Layer 9:
+    Fraction of tokens in nucleus: 0.3123
+    Number of tokens in nucleus: 243
+    Sample tokens: <0x0A>, ▁, <s>, ▁., ▁, ▁., ▁., ▁', ▁., ▁....
+
+  Layer 10:
+    Fraction of tokens in nucleus: 0.2455
+    Number of tokens in nucleus: 191
+    Sample tokens: ▁, <0x0A>, ▁., ▁., <s>, ▁, ▁., ▁Pedro, ▁Pedro, ▁....
+
+  Layer 11:
+    Fraction of tokens in nucleus: 0.3946
+    Number of tokens in nucleus: 307
+    Sample tokens: ▁., ▁, <0x0A>, ▁., ▁, ▁Pedro, ▁., ▁de, ▁., ▁Al...
+
+Large Model (Llama-2-7b):
+  Layer 0:
+    Fraction of tokens in nucleus: 0.7532
+    Number of tokens in nucleus: 586
+    Sample tokens: <0x0A>, ▁., ▁, ▁with, ▁to, ▁and, ▁army, ▁his, @, ▁'...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 0.7532
+    Number of tokens in nucleus: 586
+    Sample tokens: <0x0A>, <s>, ▁, ▁., ▁the, ▁the, ▁with, ▁the, ▁the, ▁the...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 0.8522
+    Number of tokens in nucleus: 663
+    Sample tokens: ▁K, ▁', ▁a, ▁', ▁and, ▁to, iche, ▁un, ▁and, ▁army...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 0.8252
+    Number of tokens in nucleus: 642
+    Sample tokens: <0x0A>, <s>, ▁a, ▁and, ▁K, ▁', ▁,, iche, iche, ▁'...
+
+  Layer 4:
+    Fraction of tokens in nucleus: 0.8162
+    Number of tokens in nucleus: 635
+    Sample tokens: <0x0A>, <s>, iche, iche, ▁K, ▁', ▁', ▁and, ▁,, ▁a...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 0.8226
+    Number of tokens in nucleus: 640
+    Sample tokens: <0x0A>, <s>, ▁', iche, ▁K, ▁a, ▁,, ▁', iche, ▁'...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 0.8470
+    Number of tokens in nucleus: 659
+    Sample tokens: <0x0A>, <s>, ol, ▁exha, 1, 1, ▁a, ▁,, ▁kingdom, ▁a...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 0.8522
+    Number of tokens in nucleus: 663
+    Sample tokens: 1, 1, ol, <0x0A>, <s>, 1, iche, ▁', ▁kingdom, ▁a...
+
+  Layer 8:
+    Fraction of tokens in nucleus: 0.8239
+    Number of tokens in nucleus: 641
+    Sample tokens: <0x0A>, <s>, ▁., ▁', ▁,, ▁a, iche, ▁', ▁, 1...
+
+  Layer 9:
+    Fraction of tokens in nucleus: 0.8213
+    Number of tokens in nucleus: 639
+    Sample tokens: <s>, <0x0A>, ▁a, ▁', al, ▁', ▁., ▁K, ▁,, ▁of...
+
+  Layer 10:
+    Fraction of tokens in nucleus: 0.8380
+    Number of tokens in nucleus: 652
+    Sample tokens: <0x0A>, <s>, 1, 1, 1, ▁a, ▁, ▁', ▁part, ▁K...
+
+  Layer 11:
+    Fraction of tokens in nucleus: 0.8278
+    Number of tokens in nucleus: 644
+    Sample tokens: <0x0A>, <s>, 1, 1, 1, ▁', ▁Pedro, ▁, ▁', ▁K...
+
+  Layer 12:
+    Fraction of tokens in nucleus: 0.8265
+    Number of tokens in nucleus: 643
+    Sample tokens: <0x0A>, <s>, ▁', 1, ▁., 1, 1, ▁Pedro, ▁', iche...
+
+  Layer 13:
+    Fraction of tokens in nucleus: 0.8406
+    Number of tokens in nucleus: 654
+    Sample tokens: <0x0A>, <s>, 1, 1, 1, ▁', ▁, ▁K, atem, iche...
+
+  Layer 14:
+    Fraction of tokens in nucleus: 0.8226
+    Number of tokens in nucleus: 640
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁, ▁', 1, ado, atem, ▁'...
+
+  Layer 15:
+    Fraction of tokens in nucleus: 0.8303
+    Number of tokens in nucleus: 646
+    Sample tokens: 1, <s>, <0x0A>, 1, 1, ▁', al, ▁, atem, iche...
+
+  Layer 16:
+    Fraction of tokens in nucleus: 0.7918
+    Number of tokens in nucleus: 616
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, ▁', atem, ado, ▁part, ▁...
+
+  Layer 17:
+    Fraction of tokens in nucleus: 0.8470
+    Number of tokens in nucleus: 659
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, ▁', atem, iche, ado, al...
+
+  Layer 18:
+    Fraction of tokens in nucleus: 0.8380
+    Number of tokens in nucleus: 652
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, atem, ▁', ▁, ▁., ado...
+
+  Layer 19:
+    Fraction of tokens in nucleus: 0.8213
+    Number of tokens in nucleus: 639
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, atem, ado, ▁', ▁', ▁Pedro...
+
+  Layer 20:
+    Fraction of tokens in nucleus: 0.7918
+    Number of tokens in nucleus: 616
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, atem, ▁', ▁Cort, ado, al...
+
+  Layer 21:
+    Fraction of tokens in nucleus: 0.7982
+    Number of tokens in nucleus: 621
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁, ▁., aj, atem, ▁Cort, ▁'...
+
+  Layer 22:
+    Fraction of tokens in nucleus: 0.8149
+    Number of tokens in nucleus: 634
+    Sample tokens: <s>, <0x0A>, 1, 1, atem, ▁', iche, ▁western, ▁Hern, ▁Pedro...
+
+  Layer 23:
+    Fraction of tokens in nucleus: 0.8175
+    Number of tokens in nucleus: 636
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁', ▁', 1, ▁@, ▁Sam, var...
+
+  Layer 24:
+    Fraction of tokens in nucleus: 0.8021
+    Number of tokens in nucleus: 624
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁Pedro, ▁Pedro, ▁Cort, ▁Hern, ▁', 1...
+
+  Layer 25:
+    Fraction of tokens in nucleus: 0.7584
+    Number of tokens in nucleus: 590
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, ▁, 1, ▁', ▁", var...
+
+  Layer 26:
+    Fraction of tokens in nucleus: 0.7802
+    Number of tokens in nucleus: 607
+    Sample tokens: <s>, <0x0A>, ▁, 1, 1, 1, ▁., ▁., 1, ▁....
+
+  Layer 27:
+    Fraction of tokens in nucleus: 0.7956
+    Number of tokens in nucleus: 619
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁, var, iche, atem, al, ▁'...
+
+  Layer 28:
+    Fraction of tokens in nucleus: 0.7905
+    Number of tokens in nucleus: 615
+    Sample tokens: <s>, <0x0A>, ▁, 1, 1, ▁., 1, ▁@, ▁., ▁'...
+
+  Layer 29:
+    Fraction of tokens in nucleus: 0.7866
+    Number of tokens in nucleus: 612
+    Sample tokens: <s>, <0x0A>, ▁, 1, 1, ▁., ▁', var, 1, ▁Sam...
+
+  Layer 30:
+    Fraction of tokens in nucleus: 0.7686
+    Number of tokens in nucleus: 598
+    Sample tokens: ▁, <s>, ▁., <0x0A>, 1, 1, aj, osed, lan, ▁Sam...
+
+  Layer 31:
+    Fraction of tokens in nucleus: 0.6080
+    Number of tokens in nucleus: 473
+    Sample tokens: <s>, <0x0A>, 1, ▁, 1, ▁., ol, ▁., ▁@, ▁@...
+
+================================================================================
+
+Analysis for p-value = 0.95
+----------------------------------------
+
+Small Model (Llama-160m):
+  Layer 0:
+    Fraction of tokens in nucleus: 0.5733
+    Number of tokens in nucleus: 446
+    Sample tokens: ▁, @, ▁., <0x0A>, ▁accepted, ▁,, ▁,, ▁march, ▁offer, ▁'...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 0.5925
+    Number of tokens in nucleus: 461
+    Sample tokens: <0x0A>, ▁, ▁., ▁., ▁of, ▁with, ▁of, ▁,, ,, ▁the...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 0.6054
+    Number of tokens in nucleus: 471
+    Sample tokens: <0x0A>, ▁, ▁the, ▁., ▁., ▁the, ▁describes, ▁This, ▁the, ▁the...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 0.7699
+    Number of tokens in nucleus: 599
+    Sample tokens: <0x0A>, ▁, ▁, ▁., ▁., ▁., ▁., ▁., ▁., ▁....
+
+  Layer 4:
+    Fraction of tokens in nucleus: 0.8162
+    Number of tokens in nucleus: 635
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., ▁Pedro, ▁This, ▁,, ▁In, ▁K...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 0.7249
+    Number of tokens in nucleus: 564
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., atem, ▁Gu, ▁., ▁This, ala...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 0.3522
+    Number of tokens in nucleus: 274
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., ▁his, ▁Al, ▁., atem, ▁army...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., ▁his, atem, ala, ▁with, ▁....
+
+  Layer 8:
+    Fraction of tokens in nucleus: 0.4653
+    Number of tokens in nucleus: 362
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., var, ▁., ▁army, ▁', ▁....
+
+  Layer 9:
+    Fraction of tokens in nucleus: 0.4434
+    Number of tokens in nucleus: 345
+    Sample tokens: <0x0A>, ▁, <s>, ▁., ▁, ▁., ▁., ▁', ▁., ▁....
+
+  Layer 10:
+    Fraction of tokens in nucleus: 0.3766
+    Number of tokens in nucleus: 293
+    Sample tokens: ▁, <0x0A>, ▁., ▁., <s>, ▁, ▁., ▁Pedro, ▁Pedro, ▁....
+
+  Layer 11:
+    Fraction of tokens in nucleus: 0.5257
+    Number of tokens in nucleus: 409
+    Sample tokens: ▁., ▁, <0x0A>, ▁., ▁, ▁Pedro, ▁., ▁de, ▁., ▁Al...
+
+Large Model (Llama-2-7b):
+  Layer 0:
+    Fraction of tokens in nucleus: 0.8843
+    Number of tokens in nucleus: 688
+    Sample tokens: <0x0A>, ▁., ▁, ▁with, ▁to, ▁and, ▁army, ▁his, @, ▁'...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 0.8843
+    Number of tokens in nucleus: 688
+    Sample tokens: <0x0A>, <s>, ▁, ▁., ▁the, ▁the, ▁with, ▁the, ▁the, ▁the...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 0.9177
+    Number of tokens in nucleus: 714
+    Sample tokens: ▁K, ▁', ▁a, ▁', ▁and, ▁to, iche, ▁un, ▁and, ▁army...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 0.8907
+    Number of tokens in nucleus: 693
+    Sample tokens: <0x0A>, <s>, ▁a, ▁and, ▁K, ▁', ▁,, iche, iche, ▁'...
+
+  Layer 4:
+    Fraction of tokens in nucleus: 0.8817
+    Number of tokens in nucleus: 686
+    Sample tokens: <0x0A>, <s>, iche, iche, ▁K, ▁', ▁', ▁and, ▁,, ▁a...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 0.8882
+    Number of tokens in nucleus: 691
+    Sample tokens: <0x0A>, <s>, ▁', iche, ▁K, ▁a, ▁,, ▁', iche, ▁'...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 0.9126
+    Number of tokens in nucleus: 710
+    Sample tokens: <0x0A>, <s>, ol, ▁exha, 1, 1, ▁a, ▁,, ▁kingdom, ▁a...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 0.9177
+    Number of tokens in nucleus: 714
+    Sample tokens: 1, 1, ol, <0x0A>, <s>, 1, iche, ▁', ▁kingdom, ▁a...
+
+  Layer 8:
+    Fraction of tokens in nucleus: 0.8895
+    Number of tokens in nucleus: 692
+    Sample tokens: <0x0A>, <s>, ▁., ▁', ▁,, ▁a, iche, ▁', ▁, 1...
+
+  Layer 9:
+    Fraction of tokens in nucleus: 0.8869
+    Number of tokens in nucleus: 690
+    Sample tokens: <s>, <0x0A>, ▁a, ▁', al, ▁', ▁., ▁K, ▁,, ▁of...
+
+  Layer 10:
+    Fraction of tokens in nucleus: 0.9036
+    Number of tokens in nucleus: 703
+    Sample tokens: <0x0A>, <s>, 1, 1, 1, ▁a, ▁, ▁', ▁part, ▁K...
+
+  Layer 11:
+    Fraction of tokens in nucleus: 0.8933
+    Number of tokens in nucleus: 695
+    Sample tokens: <0x0A>, <s>, 1, 1, 1, ▁', ▁Pedro, ▁, ▁', ▁K...
+
+  Layer 12:
+    Fraction of tokens in nucleus: 0.8920
+    Number of tokens in nucleus: 694
+    Sample tokens: <0x0A>, <s>, ▁', 1, ▁., 1, 1, ▁Pedro, ▁', iche...
+
+  Layer 13:
+    Fraction of tokens in nucleus: 0.9062
+    Number of tokens in nucleus: 705
+    Sample tokens: <0x0A>, <s>, 1, 1, 1, ▁', ▁, ▁K, atem, iche...
+
+  Layer 14:
+    Fraction of tokens in nucleus: 0.8882
+    Number of tokens in nucleus: 691
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁, ▁', 1, ado, atem, ▁'...
+
+  Layer 15:
+    Fraction of tokens in nucleus: 0.9087
+    Number of tokens in nucleus: 707
+    Sample tokens: 1, <s>, <0x0A>, 1, 1, ▁', al, ▁, atem, iche...
+
+  Layer 16:
+    Fraction of tokens in nucleus: 0.8779
+    Number of tokens in nucleus: 683
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, ▁', atem, ado, ▁part, ▁...
+
+  Layer 17:
+    Fraction of tokens in nucleus: 0.9126
+    Number of tokens in nucleus: 710
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, ▁', atem, iche, ado, al...
+
+  Layer 18:
+    Fraction of tokens in nucleus: 0.9203
+    Number of tokens in nucleus: 716
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, atem, ▁', ▁, ▁., ado...
+
+  Layer 19:
+    Fraction of tokens in nucleus: 0.9010
+    Number of tokens in nucleus: 701
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, atem, ado, ▁', ▁', ▁Pedro...
+
+  Layer 20:
+    Fraction of tokens in nucleus: 0.9010
+    Number of tokens in nucleus: 701
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, atem, ▁', ▁Cort, ado, al...
+
+  Layer 21:
+    Fraction of tokens in nucleus: 0.8985
+    Number of tokens in nucleus: 699
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁, ▁., aj, atem, ▁Cort, ▁'...
+
+  Layer 22:
+    Fraction of tokens in nucleus: 0.8946
+    Number of tokens in nucleus: 696
+    Sample tokens: <s>, <0x0A>, 1, 1, atem, ▁', iche, ▁western, ▁Hern, ▁Pedro...
+
+  Layer 23:
+    Fraction of tokens in nucleus: 0.9010
+    Number of tokens in nucleus: 701
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁', ▁', 1, ▁@, ▁Sam, var...
+
+  Layer 24:
+    Fraction of tokens in nucleus: 0.9087
+    Number of tokens in nucleus: 707
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁Pedro, ▁Pedro, ▁Cort, ▁Hern, ▁', 1...
+
+  Layer 25:
+    Fraction of tokens in nucleus: 0.8830
+    Number of tokens in nucleus: 687
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, ▁, 1, ▁', ▁", var...
+
+  Layer 26:
+    Fraction of tokens in nucleus: 0.8702
+    Number of tokens in nucleus: 677
+    Sample tokens: <s>, <0x0A>, ▁, 1, 1, 1, ▁., ▁., 1, ▁....
+
+  Layer 27:
+    Fraction of tokens in nucleus: 0.8753
+    Number of tokens in nucleus: 681
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁, var, iche, atem, al, ▁'...
+
+  Layer 28:
+    Fraction of tokens in nucleus: 0.8805
+    Number of tokens in nucleus: 685
+    Sample tokens: <s>, <0x0A>, ▁, 1, 1, ▁., 1, ▁@, ▁., ▁'...
+
+  Layer 29:
+    Fraction of tokens in nucleus: 0.8728
+    Number of tokens in nucleus: 679
+    Sample tokens: <s>, <0x0A>, ▁, 1, 1, ▁., ▁', var, 1, ▁Sam...
+
+  Layer 30:
+    Fraction of tokens in nucleus: 0.8560
+    Number of tokens in nucleus: 666
+    Sample tokens: ▁, <s>, ▁., <0x0A>, 1, 1, aj, osed, lan, ▁Sam...
+
+  Layer 31:
+    Fraction of tokens in nucleus: 0.7391
+    Number of tokens in nucleus: 575
+    Sample tokens: <s>, <0x0A>, 1, ▁, 1, ▁., ol, ▁., ▁@, ▁@...
+
+================================================================================
+
+Analysis for p-value = 0.99
+----------------------------------------
+
+Small Model (Llama-160m):
+  Layer 0:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: ▁, @, ▁., <0x0A>, ▁accepted, ▁,, ▁,, ▁march, ▁offer, ▁'...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <0x0A>, ▁, ▁., ▁., ▁of, ▁with, ▁of, ▁,, ,, ▁the...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <0x0A>, ▁, ▁the, ▁., ▁., ▁the, ▁describes, ▁This, ▁the, ▁the...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 0.8753
+    Number of tokens in nucleus: 681
+    Sample tokens: <0x0A>, ▁, ▁, ▁., ▁., ▁., ▁., ▁., ▁., ▁....
+
+  Layer 4:
+    Fraction of tokens in nucleus: 0.9216
+    Number of tokens in nucleus: 717
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., ▁Pedro, ▁This, ▁,, ▁In, ▁K...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 0.8303
+    Number of tokens in nucleus: 646
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., atem, ▁Gu, ▁., ▁This, ala...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., ▁his, ▁Al, ▁., atem, ▁army...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., ▁his, atem, ala, ▁with, ▁....
+
+  Layer 8:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <0x0A>, ▁, <s>, ▁, ▁., var, ▁., ▁army, ▁', ▁....
+
+  Layer 9:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <0x0A>, ▁, <s>, ▁., ▁, ▁., ▁., ▁', ▁., ▁....
+
+  Layer 10:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: ▁, <0x0A>, ▁., ▁., <s>, ▁, ▁., ▁Pedro, ▁Pedro, ▁....
+
+  Layer 11:
+    Fraction of tokens in nucleus: 0.6311
+    Number of tokens in nucleus: 491
+    Sample tokens: ▁., ▁, <0x0A>, ▁., ▁, ▁Pedro, ▁., ▁de, ▁., ▁Al...
+
+Large Model (Llama-2-7b):
+  Layer 0:
+    Fraction of tokens in nucleus: 0.9897
+    Number of tokens in nucleus: 770
+    Sample tokens: <0x0A>, ▁., ▁, ▁with, ▁to, ▁and, ▁army, ▁his, @, ▁'...
+
+  Layer 1:
+    Fraction of tokens in nucleus: 0.9897
+    Number of tokens in nucleus: 770
+    Sample tokens: <0x0A>, <s>, ▁, ▁., ▁the, ▁the, ▁with, ▁the, ▁the, ▁the...
+
+  Layer 2:
+    Fraction of tokens in nucleus: 0.9704
+    Number of tokens in nucleus: 755
+    Sample tokens: ▁K, ▁', ▁a, ▁', ▁and, ▁to, iche, ▁un, ▁and, ▁army...
+
+  Layer 3:
+    Fraction of tokens in nucleus: 0.9486
+    Number of tokens in nucleus: 738
+    Sample tokens: <0x0A>, <s>, ▁a, ▁and, ▁K, ▁', ▁,, iche, iche, ▁'...
+
+  Layer 4:
+    Fraction of tokens in nucleus: 0.9524
+    Number of tokens in nucleus: 741
+    Sample tokens: <0x0A>, <s>, iche, iche, ▁K, ▁', ▁', ▁and, ▁,, ▁a...
+
+  Layer 5:
+    Fraction of tokens in nucleus: 0.9486
+    Number of tokens in nucleus: 738
+    Sample tokens: <0x0A>, <s>, ▁', iche, ▁K, ▁a, ▁,, ▁', iche, ▁'...
+
+  Layer 6:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <0x0A>, <s>, ol, ▁exha, 1, 1, ▁a, ▁,, ▁kingdom, ▁a...
+
+  Layer 7:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: 1, 1, ol, <0x0A>, <s>, 1, iche, ▁', ▁kingdom, ▁a...
+
+  Layer 8:
+    Fraction of tokens in nucleus: 0.9589
+    Number of tokens in nucleus: 746
+    Sample tokens: <0x0A>, <s>, ▁., ▁', ▁,, ▁a, iche, ▁', ▁, 1...
+
+  Layer 9:
+    Fraction of tokens in nucleus: 0.9524
+    Number of tokens in nucleus: 741
+    Sample tokens: <s>, <0x0A>, ▁a, ▁', al, ▁', ▁., ▁K, ▁,, ▁of...
+
+  Layer 10:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <0x0A>, <s>, 1, 1, 1, ▁a, ▁, ▁', ▁part, ▁K...
+
+  Layer 11:
+    Fraction of tokens in nucleus: 0.9756
+    Number of tokens in nucleus: 759
+    Sample tokens: <0x0A>, <s>, 1, 1, 1, ▁', ▁Pedro, ▁, ▁', ▁K...
+
+  Layer 12:
+    Fraction of tokens in nucleus: 0.9589
+    Number of tokens in nucleus: 746
+    Sample tokens: <0x0A>, <s>, ▁', 1, ▁., 1, 1, ▁Pedro, ▁', iche...
+
+  Layer 13:
+    Fraction of tokens in nucleus: 0.9769
+    Number of tokens in nucleus: 760
+    Sample tokens: <0x0A>, <s>, 1, 1, 1, ▁', ▁, ▁K, atem, iche...
+
+  Layer 14:
+    Fraction of tokens in nucleus: 0.9794
+    Number of tokens in nucleus: 762
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁, ▁', 1, ado, atem, ▁'...
+
+  Layer 15:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: 1, <s>, <0x0A>, 1, 1, ▁', al, ▁, atem, iche...
+
+  Layer 16:
+    Fraction of tokens in nucleus: 0.9833
+    Number of tokens in nucleus: 765
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, ▁', atem, ado, ▁part, ▁...
+
+  Layer 17:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, ▁', atem, iche, ado, al...
+
+  Layer 18:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, atem, ▁', ▁, ▁., ado...
+
+  Layer 19:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, atem, ado, ▁', ▁', ▁Pedro...
+
+  Layer 20:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, atem, ▁', ▁Cort, ado, al...
+
+  Layer 21:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁, ▁., aj, atem, ▁Cort, ▁'...
+
+  Layer 22:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <s>, <0x0A>, 1, 1, atem, ▁', iche, ▁western, ▁Hern, ▁Pedro...
+
+  Layer 23:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁', ▁', 1, ▁@, ▁Sam, var...
+
+  Layer 24:
+    Fraction of tokens in nucleus: 1.0013
+    Number of tokens in nucleus: 778
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁Pedro, ▁Pedro, ▁Cort, ▁Hern, ▁', 1...
+
+  Layer 25:
+    Fraction of tokens in nucleus: 0.9884
+    Number of tokens in nucleus: 769
+    Sample tokens: <s>, <0x0A>, 1, 1, 1, ▁, 1, ▁', ▁", var...
+
+  Layer 26:
+    Fraction of tokens in nucleus: 0.9756
+    Number of tokens in nucleus: 759
+    Sample tokens: <s>, <0x0A>, ▁, 1, 1, 1, ▁., ▁., 1, ▁....
+
+  Layer 27:
+    Fraction of tokens in nucleus: 0.9807
+    Number of tokens in nucleus: 763
+    Sample tokens: <s>, <0x0A>, 1, 1, ▁, var, iche, atem, al, ▁'...
+
+  Layer 28:
+    Fraction of tokens in nucleus: 0.9859
+    Number of tokens in nucleus: 767
+    Sample tokens: <s>, <0x0A>, ▁, 1, 1, ▁., 1, ▁@, ▁., ▁'...
+
+  Layer 29:
+    Fraction of tokens in nucleus: 0.9781
+    Number of tokens in nucleus: 761
+    Sample tokens: <s>, <0x0A>, ▁, 1, 1, ▁., ▁', var, 1, ▁Sam...
+
+  Layer 30:
+    Fraction of tokens in nucleus: 0.9614
+    Number of tokens in nucleus: 748
+    Sample tokens: ▁, <s>, ▁., <0x0A>, 1, 1, aj, osed, lan, ▁Sam...
+
+  Layer 31:
+    Fraction of tokens in nucleus: 0.8445
+    Number of tokens in nucleus: 657
+    Sample tokens: <s>, <0x0A>, 1, ▁, 1, ▁., ol, ▁., ▁@, ▁@...
+
+================================================================================
+

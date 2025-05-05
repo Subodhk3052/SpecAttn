@@ -1,5 +1,6 @@
 import math
 from typing import List, Optional, Tuple, Union
+from flashinfer import BlockSparseAttentionWrapper
 
 import torch
 import torch.nn.functional as F
@@ -94,6 +95,8 @@ class LlamaAttention(nn.Module):
         self.last_layer = (config.num_hidden_layers == self.layer_idx + 1)
         self.softmax_scale = 1 / (128 ** 0.5)
         self.range_indices = None
+        self.bsr_planner: Optional[BlockSparseAttentionWrapper] = None
+        self.workspace_size = 128 * 1024 * 1024
 
     def forward(
         self,
@@ -341,6 +344,7 @@ class LlamaAttention(nn.Module):
             kv_mask,
             ):
 
+        
         bsz, q_len, _ = hidden_states.size()
 
         query_states = self.q_proj(hidden_states)
@@ -354,7 +358,7 @@ class LlamaAttention(nn.Module):
         cos, sin = position_embeddings
         query_states, key_states = apply_rotary_pos_emb(query_states, key_states, cos, sin, unsqueeze_dim=2)
 
-        attn_output = self.torch_attention_impl(query_states, self.K_Cache, self.V_Cache, key_states, value_states, 
+        attn_output = self.flashinfer_attention_impl(query_states, self.K_Cache, self.V_Cache, key_states, value_states, 
                                              causal=True, cache_seqlens=cache_lens, attention_mask=kv_mask)
         
         attn_output = attn_output.view(bsz, q_len, self.hidden_size)
@@ -577,56 +581,81 @@ class LlamaAttention(nn.Module):
         
         return attn_output
 
-    def sparse_flash_attention(
-        self,
-        query_states: torch.Tensor,
-        K_Cache: torch.Tensor,
-        V_Cache: torch.Tensor,
-        key_states: torch.Tensor,
-        value_states: torch.Tensor,
-        causal: bool = True,
-        cache_seqlens: list[int] = None,
-        attention_mask: torch.Tensor= None,
-        workspace_size: int = 128 * 1024 * 1024
-    ) -> torch.Tensor:
+    def flashinfer_attention_impl(self, query_states, K_Cache, V_Cache, key_states, value_states, 
+                            causal=True, cache_seqlens=None, attention_mask=None,
+                            workspace_size=128 * 1024 * 1024):
         """
-        Sparse FlashInfer attention for batch size 1, block size 1×1, float16 inputs.
+        An implementation of flash attention with KV cache using FlashInfer's sparse attention.
+        
+        Args:
+            query_states: Tensor of shape [batch_size, seq_len, num_heads, head_dim]
+            K_Cache: Cached keys from previous tokens [batch_size, cache_max_len, num_heads, head_dim]
+            V_Cache: Cached values from previous tokens [batch_size, cache_max_len, num_heads, head_dim]
+            key_states: New key states for current tokens [batch_size, seq_len, num_heads, head_dim]
+            value_states: New value states for current tokens [batch_size, seq_len, num_heads, head_dim]
+            causal: Whether to apply causal masking (default: True)
+            cache_seqlens: Length of valid cache entries for each batch [batch_size]
+            attention_mask: Optional custom attention mask [batch_size, seq_len, total_seq_len] or broadcastable shape
+            workspace_size: Size of workspace buffer for FlashInfer (default: 128MB)
+            
+        Returns:
+            attn_output: Tensor of shape [batch_size, seq_len, num_heads, head_dim]
         """
-        # Enforce float16 inputs
+        # Enforce float16 inputs for FlashInfer
         assert query_states.dtype == torch.float16, f"query_states must be float16, got {query_states.dtype}"
         assert K_Cache.dtype == torch.float16 and V_Cache.dtype == torch.float16, "KV caches must be float16"
-
+        
         B, L_q, H, D = query_states.shape
-        assert B == 1, f"Batch size must be 1, got {B}"
-
+        device = query_states.device
+        
+        # Initialize cache_seqlens if not provided
         if cache_seqlens is None:
             cache_seqlens = [K_Cache.size(1)] * B
-
-        outputs: list[torch.Tensor] = []
-        device = query_states.device
-
+        
+        outputs = []
+        
         for b in range(B):
             off = cache_seqlens[b]
-
+            
             # Update KV cache in place
-            K_Cache[b, off: off + L_q] = key_states[b]
-            V_Cache[b, off: off + L_q] = value_states[b]
+            K_Cache[b, off:off+L_q] = key_states[b]
+            V_Cache[b, off:off+L_q] = value_states[b]
+            # Build full KV sequence including both cache and new tokens
+            # This matches the original implementation's logic for keys_for_attn and values_for_attn
+            k_full = K_Cache[b, :off+L_q]  # [L_k, H, D]
+            v_full = V_Cache[b, :off+L_q]  # [L_k, H, D]
 
-            # Build full KV
-            k_full = torch.cat([K_Cache[b], key_states[b]], dim=0)  # [L_k, H, D]
-            v_full = torch.cat([V_Cache[b], value_states[b]], dim=0)
+
             L_k = k_full.size(0)
-
+            
             # Token-level mask (causal + optional attention)
             idx_j = torch.arange(L_k, device=device).unsqueeze(0)  # [1, L_k]
             pos_i = torch.arange(L_q, device=device).unsqueeze(1)  # [L_q, 1]
-            allow_causal = idx_j <= (off + pos_i)                # [L_q, L_k]
+            
+            # Apply causal masking
+            if causal:
+                allow_causal = idx_j <= (off + pos_i)  # [L_q, L_k]
+            else:
+                allow_causal = torch.ones((L_q, L_k), dtype=torch.bool, device=device)
+            
+            # Apply custom attention mask if provided
             if attention_mask is not None:
-                cm = attention_mask[b] if attention_mask.dim() == 3 else attention_mask
-                allow = allow_causal & cm.to(torch.bool)
+                # Handle different mask formats as in original implementation
+                if attention_mask.dim() == 2:
+                    # Create attention for the last token
+                    attn_shape = attention_mask.shape
+                    new_attention_mask = attention_mask.new_zeros((attn_shape[0]+1, attn_shape[1] + 1))
+                    new_attention_mask[:-1, :-1] = attention_mask
+                    new_attention_mask[-1] = 1
+                    custom_mask = new_attention_mask.to(torch.bool)
+                else:
+                    # Reshape mask for proper broadcasting if needed
+                    custom_mask = attention_mask.squeeze(0).squeeze(0).to(torch.bool)
+                    
+                allow = allow_causal & custom_mask
             else:
                 allow = allow_causal
-
+            
             # CSR-style indices for block size 1×1
             indptr = [0]
             indices = []
@@ -634,12 +663,15 @@ class LlamaAttention(nn.Module):
                 cols = torch.nonzero(allow[i], as_tuple=True)[0].tolist()
                 indices.extend(cols)
                 indptr.append(len(indices))
+            
             indptr_tensor = torch.tensor(indptr, dtype=torch.int32, device=device)
             indices_tensor = torch.tensor(indices, dtype=torch.int32, device=device)
-
-            # Plan & run
+            
+            # Create workspace and BlockSparseAttentionWrapper
             workspace = torch.empty(workspace_size, dtype=torch.uint8, device=device)
             bsr = BlockSparseAttentionWrapper(workspace)
+            
+            # Plan and run sparse attention
             bsr.plan(
                 indptr_tensor,
                 indices_tensor,
@@ -651,10 +683,66 @@ class LlamaAttention(nn.Module):
                 num_kv_heads=H,
                 head_dim=D
             )
+            
+            # Run attention operation
             out_run = bsr.run(query_states[b], k_full, v_full)  # [L_q, H, D]
-            outputs.append(out_run)
 
+            outputs.append(out_run)
+        
+        # Stack outputs along batch dimension
         return torch.stack(outputs, dim=0)
+
+
+    def plan_from_mask(self, attention_mask: torch.BoolTensor, cache_lens: torch.Tensor):
+        """
+        Build and plan a BlockSparseAttentionWrapper once from a boolean mask of shape
+          [num_q, total_seq_len], using the first cache_len for causal.
+        """
+        num_q, total_seq_len = attention_mask.shape
+        H, D = self.num_heads, self.head_dim
+        off = int(cache_lens[0])
+        # causal mask
+        idx_j = torch.arange(total_seq_len, device=attention_mask.device).unsqueeze(0)
+        pos_i = torch.arange(num_q, device=attention_mask.device).unsqueeze(1)
+        causal = idx_j <= (off + pos_i)
+        if attention_mask is not None:
+            # Handle different mask formats as in original implementation
+            if attention_mask.dim() == 2:
+                # Create attention for the last token
+                # attn_shape = attention_mask.shape
+                # new_attention_mask = attention_mask.new_zeros((attn_shape[0]+1, attn_shape[1] + 1))
+                # new_attention_mask[:-1, :-1] = attention_mask
+                # new_attention_mask[-1] = 1
+                # custom_mask = new_attention_mask.to(torch.bool)
+                custom_mask = attention_mask
+            else:
+                # Reshape mask for proper broadcasting if needed
+                custom_mask = attention_mask.squeeze(0).squeeze(0).to(torch.bool)
+            allow = causal & custom_mask
+        else:
+            allow = causal
+
+        # build CSR index arrays
+        indptr, indices = [0], []
+        for i in range(num_q):
+            cols = torch.nonzero(allow[i], as_tuple=True)[0].tolist()
+            indices.extend(cols)
+            indptr.append(len(indices))
+        indptr_t = torch.tensor(indptr, dtype=torch.int32, device=attention_mask.device)
+        indices_t = torch.tensor(indices, dtype=torch.int32, device=attention_mask.device)
+
+        # plan wrapper
+        ws = torch.empty(self.workspace_size, dtype=torch.uint8, device=attention_mask.device)
+        bsr_planner = BlockSparseAttentionWrapper(ws)
+        bsr_planner.plan(
+            indptr_t, indices_t,
+            M=num_q, N=total_seq_len,
+            R=1, C=1,
+            num_qo_heads=H, num_kv_heads=H,
+            head_dim=D
+        )
+        return bsr_planner
+
 
 LLAMA_ATTENTION_CLASSES = {
     "eager": LlamaAttention,
@@ -683,7 +771,7 @@ class LlamaDecoderLayer(nn.Module):
         exec_type=None,
         tree_mask=None,
         induction_head=False,
-        kv_mask=False
+        kv_mask=False,
     ) -> Tuple[torch.FloatTensor, Optional[Tuple[torch.FloatTensor, torch.FloatTensor]]]:
 
 
@@ -834,8 +922,8 @@ class LlamaModel(LlamaPreTrainedModel):
         induction_head=False,
         draft_attn=None,
         top_p=0.9,
-        return_kv_reduction=False
-        
+        return_kv_reduction=False,
+        test_no_spec=False,
     ) -> Union[Tuple, BaseModelOutputWithPast]:
         if position_ids is None:
             if tree_mask is None:
@@ -861,7 +949,6 @@ class LlamaModel(LlamaPreTrainedModel):
                 num_q, num_k = kv_mask.shape
                 num_kv_done += kv_mask.sum()
                 max_num_kv += num_q * num_k - (num_q * (num_q + 1) // 2)
-                # Sensei change it
             layer_outputs = decoder_layer(
                 hidden_states,
                 position_embeddings,
@@ -870,7 +957,7 @@ class LlamaModel(LlamaPreTrainedModel):
                 exec_type,
                 tree_mask,
                 induction_head,
-                kv_mask=kv_mask,
+                kv_mask=None if test_no_spec else kv_mask, ## RED FLAG : CHANGE THIS TO KV_MASK
             )
 
             hidden_states = layer_outputs[0]
