@@ -1,0 +1,3 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:20<00:20, 20.94s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:28<00:00, 13.05s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:28<00:00, 14.24s/it]
+/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:774: UserWarning: `return_dict_in_generate` is NOT set to `True`, but `output_attentions` is. When `return_dict_in_generate` is not `True`, `output_attentions` is ignored.
+  warnings.warn(

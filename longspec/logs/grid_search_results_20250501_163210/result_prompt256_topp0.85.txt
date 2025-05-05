@@ -1,0 +1,11 @@
+Loaded best mapping: {7: [22, 23, 24, 25, 26, 27, 28, 29, 30, 31], 6: [21], 5: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 4: [4], 3: [3], 2: [2], 1: [1], 0: [0]}
+Comparison of models: llamaspec
+Draft model: JackFram/llama-160m
+Target model: meta-llama/Llama-2-7b-hf
+Task: gov_report
+Temperature: 0.0
+Top_p: 0.85
+Prompt length: 256
+Gamma (for specattn): 4
+
+

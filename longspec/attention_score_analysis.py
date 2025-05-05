@@ -82,7 +82,6 @@ def get_model_attention(model, tokenizer, text):
     # outputs.attentions is a tuple of attention tensors for each layer
     # Each tensor has shape (batch_size, num_heads, seq_length, seq_length)
     attention_matrices = outputs.attentions
-    breakpoint()
     # Create attention map averaged across all heads for each layer
     avg_attention_per_layer = []
     for layer_attention in attention_matrices:

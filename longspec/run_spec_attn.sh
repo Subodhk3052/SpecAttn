@@ -5,14 +5,15 @@ LONG_BENCH_PATH=../
 
 # Grid search parameters
 # PROMPT_LENGTHS=(10 100 1000)
-# TOP_P_VALUES=(0.8 0.85 0.9 0.95)
-PROMPT_LENGTHS=(1000)
-TOP_P_VALUES=(0.80 0.9 0.99)
+TOP_P_VALUES=(0.9 0.95)
+PROMPT_LENGTHS=(128 256 512 1024)
+# TOP_P_VALUES=(1.0)
 # Path to the mapping file
 # MAPPING_FILE="/zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-68m_Llama-2-7b-hf/monotonic_best_mapping.json"
 MAPPING_FILE="../monotonic_best_mapping.json"
 # Task name
 TASK="gov_report"
+
 
 # Create a results directory with timestamp
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
@@ -42,17 +43,19 @@ for PROMPT_LENGTH in "${PROMPT_LENGTHS[@]}"; do
         
         # Run the command and capture both stdout and stderr
         {
-            CUDA_VISIBLE_DEVICES=0 python llama_spec_bench.py \
+            CUDA_VISIBLE_DEVICES=0 python run_llama_spec_bench.py \
                 --model_name llamaspec \
                 --task $TASK \
                 --data_path_prefix $LONG_BENCH_PATH \
                 --prompt_len $PROMPT_LENGTH \
-                --test_length 5 \
-                --max_gen_len $PROMPT_LENGTH \
+                --test_length 500 \
+                --max_gen_len 10 \
                 --temperature 0 \
                 --mapping_file $MAPPING_FILE \
-                --top_p $TOP_P
+                --top_p $TOP_P\
+                # --test_no_spec
         } > >(tee -a $OUTPUT_FILE) 2> >(tee -a "${OUTPUT_FILE}.err" >&2)
+
         
         # Record completion
         echo "Finished at: $(date)" | tee -a $LOG_FILE
@@ -61,6 +64,43 @@ for PROMPT_LENGTH in "${PROMPT_LENGTHS[@]}"; do
         # Add a small delay to prevent resource contention
         sleep 2
     done
+done
+
+# Add second set of commands with CUDA_VISIBLE_DEVICES=1 and p=1
+echo -e "\n\n=======================================" | tee -a $LOG_FILE
+echo "Running additional tests with CUDA_VISIBLE_DEVICES=1 and top_p=1.0" | tee -a $LOG_FILE
+
+# Run for each prompt length with p=1
+for PROMPT_LENGTH in "${PROMPT_LENGTHS[@]}"; do
+    echo -e "\n-----------------------------------" | tee -a $LOG_FILE
+    echo "Running with CUDA_VISIBLE_DEVICES=1, prompt_length=$PROMPT_LENGTH, top_p=1.0" | tee -a $LOG_FILE
+    echo "Started at: $(date)" | tee -a $LOG_FILE
+    
+    # Output file for this specific run
+    OUTPUT_FILE="${RESULTS_DIR}/result_cuda1_prompt${PROMPT_LENGTH}_topp1.0.txt"
+    
+    # Run the command and capture both stdout and stderr
+    {
+        CUDA_VISIBLE_DEVICES=1 python run_llama_spec_bench.py \
+            --model_name llamaspec \
+            --task $TASK \
+            --data_path_prefix $LONG_BENCH_PATH \
+            --prompt_len $PROMPT_LENGTH \
+            --test_length 500 \
+            --max_gen_len 10 \
+            --temperature 0 \
+            --mapping_file $MAPPING_FILE \
+            --top_p 1.0 \
+            --test_no_spec
+
+    } > >(tee -a $OUTPUT_FILE) 2> >(tee -a "${OUTPUT_FILE}.err" >&2)
+    
+    # Record completion
+    echo "Finished at: $(date)" | tee -a $LOG_FILE
+    echo "Results saved to: $OUTPUT_FILE" | tee -a $LOG_FILE
+    
+    # Add a small delay to prevent resource contention
+    sleep 2
 done
 
 echo -e "\n\nGrid search completed at $(date)" | tee -a $LOG_FILE

@@ -472,7 +472,6 @@ class LlamaGlide(LlamaForCausalLM):
     def __init__(self, config, target_model_path, glide_path=None):
         super().__init__(config)
         model = LlamaForCausalLM.from_pretrained(target_model_path, torch_dtype=torch.float16, device_map="auto")
-        breakpoint()
         self.model = model.model
         self.lm_head = model.lm_head
         if glide_path is None:

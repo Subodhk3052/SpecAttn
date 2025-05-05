@@ -1,0 +1,15 @@
+Loaded best mapping: {11: [31], 10: [30], 9: [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29], 8: [18], 7: [17], 6: [16], 5: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], 4: [4], 3: [3], 2: [2], 1: [1], 0: [0]}
+Comparison of models: llamaspec
+Draft model: JackFram/llama-160m
+Target model: meta-llama/Llama-2-7b-hf
+Task: gov_report
+Temperature: 0.0
+Top_p: 0.9
+Prompt length: 128
+Gamma (for specattn): 4
+
+
+> /home/annanyac/ml_sys_project/SpecAttn/longspec/run_llama_spec_bench.py(240)<module>()
+-> spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_generate(
+(Pdb) (Pdb) 128
+(Pdb) 

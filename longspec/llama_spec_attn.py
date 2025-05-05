@@ -48,6 +48,7 @@ class LlamaSpecAttn(LlamaForCausalLM):
         for param in self.draft_model.model.parameters():
             param.requires_grad = True
         self.load_best_mapping(mapping_path)
+        self.planners = {}
         self.draft_model.eval()
         self.post_init()
         
@@ -171,7 +172,7 @@ class LlamaSpecAttn(LlamaForCausalLM):
 
         return output_ids, num, elapsed_time
 
-    def spec_generate(self, input_ids, prompt_length, gamma=4, max_gen_len=64, eos_id=151645, temperature=0.0, top_p=0.9):  
+    def spec_generate(self, input_ids, prompt_length, gamma=4, max_gen_len=64, eos_id=151645, temperature=0.0, top_p=0.9, test_no_spec=False):  
         assert input_ids != None, "please give the input"
         bsz = input_ids.size(0)
         output_ids = input_ids.new_zeros((bsz, max_gen_len + gamma))
@@ -236,7 +237,18 @@ class LlamaSpecAttn(LlamaForCausalLM):
                     spec_logits[:, spec_steps + 1, :] = current_logp
             
             draft_attentions = [draft_attentions[i][:, :, -gamma:, :] for i in range(len(draft_attentions))]
-            temp_hidden_states, temp_num_kv_done, temp_max_num_kv = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attn=draft_attentions, top_p=top_p, return_kv_reduction=True)
+            # for each small (draft) layer, build mask & plan into every mapped large layer
+            # for small_idx, attn in enumerate(draft_attentions):
+            #     # attn: [batch, heads, gamma, total_seq_len]
+            #     mask = self.model.get_custom_mask(attn, top_p=self.top_p)
+            #     if small_idx not in self.best_mapping:
+            #         continue
+            #     large_idx = self.best_mapping[small_idx][0]
+            #     mod = self.model.layers[large_idx].self_attn
+            #     planned_module = mod.plan_from_mask(mask, cache_lens)
+            #     for large_idx in self.best_mapping[small_idx]:
+            #         self.model.layers[large_idx].self_attn.bsr_planner = planned_module
+            temp_hidden_states, temp_num_kv_done, temp_max_num_kv = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attn=draft_attentions, top_p=top_p, return_kv_reduction=True, test_no_spec=test_no_spec)
             hidden_states = temp_hidden_states.last_hidden_state
             num_kv_done += temp_num_kv_done
             max_num_kv += temp_max_num_kv

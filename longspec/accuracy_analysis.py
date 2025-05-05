@@ -289,7 +289,6 @@ class SpecAttn:
         with torch.no_grad():
             small_outputs = self.small_model(**small_inputs, output_attentions=True)
             small_attn = self._process_small_model_attention(small_outputs, len(small_inputs.input_ids[0]))
-        breakpoint()
         # Reset the large model's attention modules to use the small model attention
         self._set_small_model_attention(small_attn)
         
@@ -351,7 +350,6 @@ class SpecAttn:
             # Generate next token
             with torch.no_grad():
                 outputs = self.large_model(input_ids=input_ids)
-                breakpoint()
                 next_token_logits = outputs.logits[:, -1, :]
                 next_token = torch.argmax(next_token_logits, dim=-1).unsqueeze(-1)
                 input_ids = torch.cat([input_ids, next_token], dim=-1)
