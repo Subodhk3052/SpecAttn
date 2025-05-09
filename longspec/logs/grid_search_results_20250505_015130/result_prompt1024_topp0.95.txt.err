@@ -2,3 +2,8 @@
 /home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:774: UserWarning: `return_dict_in_generate` is NOT set to `True`, but `output_attentions` is. When `return_dict_in_generate` is not `True`, `output_attentions` is ignored.
   warnings.warn(
 LlamaModel is using LlamaSdpaAttention, but `torch.nn.functional.scaled_dot_product_attention` does not support `output_attentions=True`. Falling back to the manual attention implementation, but specifying the manual implementation will be required from Transformers version v5.0.0 onwards. This warning can be removed using the argument `attn_implementation="eager"` when loading the model.
+Traceback (most recent call last):
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/run_llama_spec_bench.py", line 177, in <module>
+    meta_prompt = meta_prompts[i]
+                  ~~~~~~~~~~~~^^^
+IndexError: list index out of range

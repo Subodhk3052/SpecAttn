@@ -9,6 +9,7 @@ import time
 import numpy as np
 from collections import defaultdict
 import pandas as pd
+import cProfile
 from prettytable import PrettyTable
 
 dataset2prompt = {
@@ -87,11 +88,10 @@ if __name__ == "__main__":
     target_model_short = model_names[args.model_name]["target"].split('/')[-1]
     
     # Base results directory
-    results_base = f"results_{target_model_short}_{draft_model_short}"
+    results_base = os.path.join("results", f"results_{target_model_short}_{draft_model_short}")
     
     # Parameter-specific subdirectory
-    param_subdir = f"top_p_{args.top_p}_prompt_len_{args.prompt_len}" + "no_spec" if args.test_no_spec else ""
-    
+    param_subdir = f"top_p_{args.top_p}_prompt_len_{args.prompt_len}" + ("no_spec" if args.test_no_spec else "")
     # Full path for this run
     results_dir = os.path.join(results_base, param_subdir)
     os.makedirs(results_dir, exist_ok=True)
@@ -232,19 +232,73 @@ if __name__ == "__main__":
                 f"{vanilla_torch_tokens_per_sec:.2f}", f"{vanilla_torch_accuracy:.4f}", "1.0000"
             ])
             
+            # Need to add metrics of spec-decoding as well 
+            def profile_spec_decoding():
+                llama_spec.spec_generate(
+                    meta_prompt["input_ids"], 
+                    prompt_length=meta_prompt["length"], 
+                    max_gen_len=args.max_gen_len,
+                    gamma=args.gamma,
+                    temperature=args.temperature,
+                )
+                return 
+            cProfile.run('profile_spec_decoding()', sort='time')
+            
+            spec_decode_output_ids, spec_decode_count, spec_decode_num, spec_decode_time, spec_decode_mask = llama_spec.spec_generate(
+                meta_prompt["input_ids"], 
+                prompt_length=meta_prompt["length"], 
+                max_gen_len=args.max_gen_len,
+                gamma=args.gamma,
+                temperature=args.temperature,
+            )
+
+            # Compute actual non-zero tokens in output
+            spec_decode_non_zero = (spec_decode_output_ids[0] != 0).sum().item()
+            spec_decode_tokens_per_sec = spec_decode_non_zero / spec_decode_time
+
+            # Calculate accuracy compared to vanilla
+            spec_decode_accuracy = calculate_accuracy(
+                spec_decode_output_ids[0].cpu(), vanilla_output_ids[0].cpu()
+            )
+
+            # Store in prompt_results
+            prompt_results["specdecode"] = {
+                "output_ids": spec_decode_output_ids[0].cpu(),
+                "tokens": spec_decode_non_zero,
+                "time": spec_decode_time,
+                "tokens_per_sec": spec_decode_tokens_per_sec,
+                "accuracy": spec_decode_accuracy,
+                "kv_reduction": 0.0  # Speculative decoding doesn't track KV cache reduction by default
+            }
+
+            # Add to prompt table
+            prompt_table.add_row([
+                i, "specdecode", spec_decode_non_zero, f"{spec_decode_time:.4f}", 
+                f"{spec_decode_tokens_per_sec:.2f}", f"{spec_decode_accuracy:.4f}", 
+                "N/A"  # KV reduction not tracked for specdecode
+            ])
+            
             # Run specattn
             # try:
                 # Try to unpack kv_reduction if it's returned
-                
-            spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_generate(
-                meta_prompt["input_ids"], 
-                prompt_length=meta_prompt["length"], 
-                max_gen_len=args.max_gen_len, 
-                gamma=args.gamma,
-                temperature=args.temperature,
-                top_p=args.top_p,
-                test_no_spec=args.test_no_spec
-            )
+            def profile_spec_generate():
+                return llama_spec.spec_attn_generate(
+                    meta_prompt["input_ids"], 
+                    prompt_length=meta_prompt["length"], 
+                    max_gen_len=args.max_gen_len, 
+                    gamma=args.gamma,
+                    temperature=args.temperature,
+                    top_p=args.top_p,
+                )
+            cProfile.run('profile_spec_generate()', sort='time')
+            spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_attn_generate(
+                    meta_prompt["input_ids"], 
+                    prompt_length=meta_prompt["length"], 
+                    max_gen_len=args.max_gen_len, 
+                    gamma=args.gamma,
+                    temperature=args.temperature,
+                    top_p=args.top_p,
+                )
 
             # Compute actual non-zero tokens in output
             spec_non_zero = (spec_output_ids[0] != 0).sum().item()
@@ -285,12 +339,17 @@ if __name__ == "__main__":
             print(vanilla_torch_output)
             f_detail.write(vanilla_torch_output)
             
+            spec_decode_output = f"SpecDecode output:\n{tokenizer.decode(spec_decode_output_ids[0])}\n"
+            print(spec_decode_output)
+            f_detail.write(spec_decode_output)
+            
             spec_output = f"SpecAttn output:\n{tokenizer.decode(spec_output_ids[0])}\n"
             print(spec_output)
             f_detail.write(spec_output)
             
             print(f"Accuracy vs Vanilla: {spec_accuracy:.4f}")
             f_detail.write(f"Accuracy vs Vanilla: {spec_accuracy:.4f}\n")
+
             
             if kv_reduction:
                 print(f"KV Reduction: {kv_reduction:.4f}")
@@ -300,7 +359,7 @@ if __name__ == "__main__":
             results.append(prompt_results)
             
         # Calculate aggregate metrics
-        methods = ["vanilla", "vanilla_torch", "specattn"]
+        methods = ["vanilla", "vanilla_torch", "specdecode", "specattn"]
         aggregates = defaultdict(lambda: {
             "tokens": 0, 
             "time": 0, 
