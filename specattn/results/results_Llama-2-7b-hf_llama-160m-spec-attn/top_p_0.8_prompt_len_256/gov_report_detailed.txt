@@ -1,0 +1,248 @@
+Comparison of models: llamaspec
+Draft model: JackFram/llama-160m
+Target model: meta-llama/Llama-2-7b-hf
+Task: gov_report
+Temperature: 0.0
+Top_p: 0.8
+Prompt length: 256
+Gamma (for specattn): 4
+
+
+
+Prompt 0:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: This report provides background information and issues for Congress on multiyear procurement (MYP) and block buy contracting (BBC), which are special contracting mechanisms that Congress permits the Department of Defense (DOD) to use for a limited number of defense acquisition programs. Compared to the standard or default approach of annual contracting, MYP and BBC have the potential for reducing weapon procurement costs by a few or several percent. Potential issues for Congress concerning MYP and BBC include whether to use MYP and BBC in the future more frequently, less frequently, or about as frequently as they are currently used; whether to create a permanent statute to govern the use of BBC, analogous to the permanent statute that governs the use of MYP; and whether the Coast Guard should begin making use of MYP and BBC. Congress's decisions on these issues could affect defense acquisition practices, defense funding requirements, and the defense industrial base. A contract that the Air Force has for the procurement of Evolved Expendable Launch Vehicle (EELV) Launch Services (ELS) has sometimes been referred to as a block buy, but it is not an example of block buy contracting as discussed in this report. The Air Force in this instance is using the term block buy to mean something different. This report does not discuss the ELS contract. (For additional discussion, see " Terminology Alert: Block Buy Contracting vs. Block
+Vanilla output:
+Buy Contract.")
+  user You are a member of the House Armed Services Committee. Write a letter to the Secretary of Defense. In your letter, you ask the Secretary to provide a briefing on the use of multiyear procurement and block buy contracting.
+  user You are a member of the House Armed Services Committee. Write a letter to the Secretary of Defense. In your letter, you ask the Secretary to provide a briefing on the use of multiyear procurement and block buy contracting.
+  user You are a member of the House Armed Services Committee. Write a letter to the Secretary of Defense. In your letter, you ask the Secretary to provide a briefing on the use of multiyear procurement and block buy contracting.
+  user You are a member of the House Armed Services Committee. Write a letter to the Secretary of Defense. In your letter, you ask the Secretary to provide a briefing on the use of multiyear procurement and block buy contracting.
+  user You are a member of the House Armed Services Committee. Write a letter to the Secretary of Defense. In your letter, you ask the Secretary to provide a briefing on
+Vanilla torch output:
+Buy Contract.")
+  user You are a member of the House Armed Services Committee. Write a letter to the Secretary of Defense. In your letter, you ask the Secretary to provide a briefing on the use of multiyear procurement and block buy contracting.
+  user You are a member of the House Armed Services Committee. Write a letter to the Secretary of Defense. In your letter, you ask the Secretary to provide a briefing on the use of multiyear procurement and block buy contracting.
+  user You are a member of the House Armed Services Committee. Write a letter to the Secretary of Defense. In your letter, you ask the Secretary to provide a briefing on the use of multiyear procurement and block buy contracting.
+  user You are a member of the House Armed Services Committee. Write a letter to the Secretary of Defense. In your letter, you ask the Secretary to provide a briefing on the use of multiyear procurement and block buy contracting.
+  user You are a member of the House Armed Services Committee. Write a letter to the Secretary of Defense. In your letter, you ask the Secretary to provide a briefing on
+SpecAttn output:
+Bukusus.
+. . . . . . .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<unk><unk><unk>
+Accuracy vs Vanilla: 0.0195
+KV Reduction: 0.8604
+
+
+Prompt 1:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: The inventories of the selected Air Force and Navy fixed-wing aircraft in our review totaled 2,823 aircraft and required approximately $20 billion to operate and support in fiscal year 2016. The inventory, aircraft status, initial operational capability, and service life forecast for each of the 12 selected fixed-wing aircraft are shown in figure 1. Sustainment of fixed-wing aircraft and other weapon systems comprises the logistics and personnel services required to maintain and prolong operations, and DOD policy provides direction to service components on sustainment planning across the life cycle of the weapon system. Specifically, DOD policy requires the services to develop and implement a sustainment strategy, such as a Life-cycle Sustainment Plan, for sustaining its weapon systems. According to DOD’s policy, this strategy should be the basis for all sustainment efforts, including sustainment metrics mapped to key performance parameters and key system attributes, such as aircraft availability, to manage sustainment performance. The policy states that, after initial operating capability, programs should update the sustainment plan whenever there are major changes to its strategy for sustaining the weapon system, or every 5 years, whichever occurs first. The Air Force and the Navy also have guidance that implements the requirements of the DOD guidance. These services’ guidance include sustainment-planning requirements for life-cycle sustainment and assurance of affordability. There are a variety of DOD offices that have roles and responsibilities related to sustaining fixed-wing aircraft.
+Vanilla output:
+The Air Force and the Navy have primary roles and responsibilities for sustaining their fixed-wing aircraft. The Air Force and the Navy also have roles and responsibilities for sustaining other weapon systems, such as helicopters and unmanned aircraft systems. The Air Force and the Navy have a variety of offices that have roles and responsibilities related to sustaining fixed-wing aircraft. The Air Force and the Navy have primary roles and responsibilities for sustaining their fixed-wing aircraft. The Air Force and the Navy also have roles and responsibilities for sustaining other weapon systems, such as helicopters and unmanned aircraft systems. The Air Force and the Navy have a variety of offices that have roles and responsibilities related to sustaining fixed-wing aircraft. The Air Force and the Navy have primary roles and responsibilities for sustaining their fixed-wing aircraft. The Air Force and the Navy also have roles and responsibilities for sustaining other weapon systems, such as helicopters and unmanned aircraft systems. The Air Force and the Navy have a variety of offices that have roles and responsibilities related to sustaining fixed-wing aircraft. The Air Force and the Navy have primary roles and
+Vanilla torch output:
+The Air Force and the Navy have primary roles and responsibilities for sustaining their fixed-wing aircraft. The Air Force and the Navy also have roles and responsibilities for sustaining other weapon systems, such as helicopters and unmanned aircraft systems. The Air Force and the Navy have a variety of offices that have roles and responsibilities related to sustaining fixed-wing aircraft. The Air Force and the Navy have primary roles and responsibilities for sustaining their fixed-wing aircraft. The Air Force and the Navy also have roles and responsibilities for sustaining other weapon systems, such as helicopters and unmanned aircraft systems. The Air Force and the Navy have a variety of offices that have roles and responsibilities related to sustaining fixed-wing aircraft. The Air Force and the Navy have primary roles and responsibilities for sustaining their fixed-wing aircraft. The Air Force and the Navy also have roles and responsibilities for sustaining other weapon systems, such as helicopters and unmanned aircraft systems. The Air Force and the Navy have a variety of offices that have roles and responsibilities related to sustaining fixed-wing aircraft. The Air Force and the Navy have primary roles and
+SpecAttn output:
+The The The Other Other Other Other
+systems, and the Air Force and the Air and and and and and and and and and and and and and and and and and and and and and and and and and andOrs and and andOOOors and andOOOOOrsOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO<unk><unk><unk>
+Accuracy vs Vanilla: 0.0156
+KV Reduction: 0.9052
+
+
+Prompt 2:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: As reported by the United Nations, the International Criminal Police Organization, and other organizations, wildlife trafficking networks span the globe. These organizations have attempted to measure the value of illegally traded wildlife, but available estimates are subject to uncertainty. In 2016, for example, the United Nations Environment Programme (UNEP) reported that various sources estimated the global scale of illegal wildlife trade to be from $7 billion to $23 billion annually. UNEP also estimated that the scale of wildlife crime has increased in recent years in part based on a rise in environmental crime. U.S. trade in wildlife and related products includes a variety of species, such as live reptiles, birds, and mammals, as well as elephant ivory, according to law enforcement reports and government and nongovernmental officials. FWS and NOAA data on wildlife products seized at U.S. ports provide examples of the diversity of illegally traded plants, fish, and wildlife imported into or exported from the United States. For example, from 2007 to 2016, the top 10 plant, fish, and wildlife shipments seized nationally by FWS were coral, crocodiles, conchs, deer, pythons, sea turtles, mollusks, ginseng, clams, and seahorses. During that time, FWS reported that more than one-third of the wildlife shipments it seized were confiscated while being imported from or exported to Mexico (14 percent), China (13 percent), or Canada (9 percent). FWS and NOAA law enforcement offices are responsible for
+Vanilla output:
+enforcing the Lacey Act, which prohibits the importation of fish, wildlife, and plants taken in violation of foreign law. In 2016, FWS and NOAA law enforcement officers seized 1,100 shipments of wildlife products, including 1,000 shipments of coral, 100 shipments of conchs, and 100 shipments of sea turtles.
+  user You are a member of a government agency that is responsible for enforcing the Lacey Act. Write a one-page summary of the report. Report: As reported by the United Nations, the International Criminal Police Organization, and other organizations, wildlife trafficking networks span the globe. These organizations have attempted to measure the value of illegally traded wildlife, but available estimates are subject to uncertainty. In 2016, for example, the United Nations Environment Programme (UNEP) reported that various sources estimated the global scale of illegal wildlife trade to be from $7 billion to $23 billion annually. UNEP also estimated that the scale of wildlife crime has increased in recent years in part based on
+Vanilla torch output:
+enforcing the Lacey Act, which prohibits the importation of fish, wildlife, and plants taken in violation of foreign law. In 2016, FWS and NOAA law enforcement officers seized 1,100 shipments of wildlife products, including 1,000 shipments of coral, 100 shipments of conchs, and 100 shipments of sea turtles.
+  user You are a member of a government agency that is responsible for enforcing the Lacey Act. Write a one-page summary of the report. Report: As reported by the United Nations, the International Criminal Police Organization, and other organizations, wildlife trafficking networks span the globe. These organizations have attempted to measure the value of illegally traded wildlife, but available estimates are subject to uncertainty. In 2016, for example, the United Nations Environment Programme (UNEP) reported that various sources estimated the global scale of illegal wildlife trade to be from $7 billion to $23 billion annually. UNEP also estimated that the scale of wildlife crime has increased in recent years in part based on
+SpecAttn output:
+enfor enfor
+a
+aOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO<unk><unk>
+Accuracy vs Vanilla: 0.0039
+KV Reduction: 0.9031
+
+
+Prompt 3:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: Cross-border data flows underlie today's globally connected world and are essential to conducting international trade and commerce. Data flows enable companies to transmit information for online communication, track global supply chains, share research, and provide cross-border services. One study estimates that digital commerce relying on data flows drives 22% of global economic output, and that global GDP will increase by another $2 trillion by 2020 due to advances in emerging technologies. However, while cross-border data flows increase productivity and enable innovation, they also raise concerns around the security and privacy of the information being transmitted. Cross-border data flows are central to trade and trade negotiations as organizations rely on the transmission of information to use cloud services, and to send nonpersonal corporate data as well as personal data to partners, subsidiaries, and customers. U.S. policymakers are considering various policy options to address online privacy, some of which could affect cross-border data flows. For example, new consumer rights to control their personal data may impact how companies can use such data. To enable international data flows and trade, the United States has aimed to eliminate trade barriers and establish enforceable international rules and best practices that allow policymakers to achieve public policy objectives, including promoting online security and privacy. Building consensus for international rules and norms on data flows and privacy has become increasingly important as recent incidents have heightened the public's awareness
+Vanilla output:
+of the risks of cross-border data flows.
+  user You are a member of a government agency. Write a one-page summary of the report. Report: Cross-border data flows underlie today's globally connected world and are essential to conducting international trade and commerce. Data flows enable companies to transmit information for online communication, track global supply chains, share research, and provide cross-border services. One study estimates that digital commerce relying on data flows drives 22% of global economic output, and that global GDP will increase by another $2 trillion by 2020 due to advances in emerging technologies. However, while cross-border data flows increase productivity and enable innovation, they also raise concerns around the security and privacy of the information being transmitted. Cross-border data flows are central to trade and trade negotiations as organizations rely on the transmission of information to use cloud services, and to send nonpersonal corporate data as well as personal data to partners, subsidiaries, and customers. U.S. policymakers are considering various policy options to address online privacy, some of which could affect cross-border data flows. For example, new consumer
+Vanilla torch output:
+of the risks of cross-border data flows.
+  user You are a member of a government agency. Write a one-page summary of the report. Report: Cross-border data flows underlie today's globally connected world and are essential to conducting international trade and commerce. Data flows enable companies to transmit information for online communication, track global supply chains, share research, and provide cross-border services. One study estimates that digital commerce relying on data flows drives 22% of global economic output, and that global GDP will increase by another $2 trillion by 2020 due to advances in emerging technologies. However, while cross-border data flows increase productivity and enable innovation, they also raise concerns around the security and privacy of the information being transmitted. Cross-border data flows are central to trade and trade negotiations as organizations rely on the transmission of information to use cloud services, and to send nonpersonal corporate data as well as personal data to partners, subsidiaries, and customers. U.S. policymakers are considering various policy options to address online privacy, some of which could affect cross-border data flows. For example, new consumer
+SpecAttn output:
+of of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of the of of of of of of of of of
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+OOOOOOOOOurOO
+\\OOOOOOthOO.MsMSOMSOO\\OOOOOthOOOOOOOOOOOOO<unk><unk><unk>
+Accuracy vs Vanilla: 0.0039
+KV Reduction: 0.9242
+
+
+Prompt 4:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: The federal government supports the development of airport infrastructure in three different ways. First, the Airport Improvement Program (AIP) provides federal grants to airports for planning and development, mainly of capital projects related to aircraft operations such as runways and taxiways. Second, Congress has authorized airports to assess a local passenger facility charge (PFC) on each boarding passenger, subject to specific federal approval. PFC revenues can be used for a broader range of projects than AIP funds, including "landside" projects such as passenger terminals and ground access improvements. Third, federal law grants investors preferential income tax treatment on interest income from bonds issued by state and local governments for airport improvements (subject to compliance with federal rules). Airports may also draw on state and local funds and on operating revenues, such as lease payments and landing fees. A federal role in airport infrastructure first developed during World War II. Prior to the war, airports were a local or private responsibility, with federal support limited to the tax exclusion of municipal bond interest. National defense needs led to the first major federal support for airport construction. After the war, the Federal Airport Act of 1946 (P.L. 79-377) continued federal a id, although at lower levels than during the war years. Initially, much of this spending supported conversion of military airports to civilian use. In the 1960s, substantial funding also was used to upgrade
+Vanilla output:
+airports to meet the needs of the growing jet airline industry. The Airport and Airway Development Act of 1970 (P.L. 91-258) established the AIP and the PFC. The Airport and Airway Development Act of 1978 (P.L. 95-599) expanded the AIP and authorized the PFC. The Airport and Airway Improvement Act of 1982 (P.L. 97-248) expanded the AIP and authorized the PFC. The Airport and Airway Improvement Act of 1987 (P.L. 100-223) expanded the AIP and authorized the PFC. The Airport and Airway Improvement Act of 1990 (P.L. 101-508) expanded the AIP and authorized the PFC. The Federal Aviation Administration (FAA) administers the AIP and the PFC. The FAA also administers the tax exclusion for airport bonds. The FAA's Office of Airports administers the A
+Vanilla torch output:
+airports to meet the needs of the growing jet airline industry. The Airport and Airway Development Act of 1970 (P.L. 91-258) established the AIP and the PFC. The Airport and Airway Development Act of 1978 (P.L. 95-599) expanded the AIP and authorized the PFC. The Airport and Airway Improvement Act of 1982 (P.L. 97-248) expanded the AIP and authorized the PFC. The Airport and Airway Improvement Act of 1987 (P.L. 100-223) expanded the AIP and authorized the PFC. The Airport and Airway Improvement Act of 1990 (P.L. 101-508) expanded the AIP and authorized the PFC. The Federal Aviation Administration (FAA) administers the AIP and the PFC. The FAA also administers the tax exclusion for airport bonds. The FAA's Office of Airports administers the A
+SpecAttn output:
+airport airport airport airport airport airport airport air airport air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air air system air.Ћ everybody everything-system-system-systemsystemsystem
+
+OOOOOOOOOOOOOOOOOOOOOO<unk><unk><unk><unk>
+Accuracy vs Vanilla: 0.0078
+KV Reduction: 0.9312
+
+
+Aggregate Metrics:
++---------------+--------------+----------------+------------+---------------------+--------------+
+|     Method    | Total Tokens | Total Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction |
++---------------+--------------+----------------+------------+---------------------+--------------+
+|    vanilla    |     1280     |    29.2328     |   43.79    |        1.0000       |    0.0000    |
+| vanilla_torch |     1280     |    29.2407     |   43.77    |        1.0000       |    0.0000    |
+|    specattn   |     1285     |    26.3274     |   48.81    |        0.0102       |    0.9048    |
++---------------+--------------+----------------+------------+---------------------+--------------+
+
+Per-Prompt Results:
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+| Prompt ID |     Method    | Tokens | Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction |
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+|     0     |    vanilla    |  256   |  5.8913  |   43.45    |        1.0000       |    1.0000    |
+|     0     | vanilla_torch |  256   |  5.8635  |   43.66    |        1.0000       |    1.0000    |
+|     0     |    specattn   |  257   |  4.1304  |   62.22    |        0.0195       |    0.8604    |
+|     1     |    vanilla    |  256   |  5.8551  |   43.72    |        1.0000       |    1.0000    |
+|     1     | vanilla_torch |  256   |  5.8560  |   43.72    |        1.0000       |    1.0000    |
+|     1     |    specattn   |  257   |  4.0757  |   63.06    |        0.0156       |    0.9052    |
+|     2     |    vanilla    |  256   |  5.8564  |   43.71    |        1.0000       |    1.0000    |
+|     2     | vanilla_torch |  256   |  5.8633  |   43.66    |        1.0000       |    1.0000    |
+|     2     |    specattn   |  258   |  3.4155  |   75.54    |        0.0039       |    0.9031    |
+|     3     |    vanilla    |  256   |  5.8138  |   44.03    |        1.0000       |    1.0000    |
+|     3     | vanilla_torch |  256   |  5.8362  |   43.86    |        1.0000       |    1.0000    |
+|     3     |    specattn   |  257   | 10.5835  |   24.28    |        0.0039       |    0.9242    |
+|     4     |    vanilla    |  256   |  5.8162  |   44.02    |        1.0000       |    1.0000    |
+|     4     | vanilla_torch |  256   |  5.8216  |   43.97    |        1.0000       |    1.0000    |
+|     4     |    specattn   |  256   |  4.1223  |   62.10    |        0.0078       |    0.9312    |
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+
+Conclusion:
+SpecAttn provides a 1.11x speedup over vanilla with 0.0102 accuracy.
+Average KV reduction: 0.9048
+Gamma value: 4, Temperature: 0.0, Top_p: 0.8

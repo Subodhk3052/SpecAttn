@@ -1,0 +1,15 @@
+Starting grid search at Wed May  7 12:48:06 PM EDT 2025
+Parameters:
+- Prompt lengths: 
+- Top-p values: 0.9
+- Task: gov_report
+- Results directory: logs/grid_search_results_20250507_124806
+- Mapping file: ../monotonic_best_mapping.json
+
+
+=======================================
+Running additional tests with CUDA_VISIBLE_DEVICES=1 and top_p=1.0
+
+
+Grid search completed at Wed May  7 12:48:06 PM EDT 2025
+All results saved to logs/grid_search_results_20250507_124806

@@ -1,0 +1,10 @@
+> /home/annanyac/ml_sys_project/SpecAttn/longspec/run_llama_spec_bench.py(96)<module>()
+-> results_dir = os.path.join(results_base, param_subdir)
+(Pdb) > /home/annanyac/ml_sys_project/SpecAttn/longspec/run_llama_spec_bench.py(97)<module>()
+-> os.makedirs(results_dir, exist_ok=True)
+(Pdb) > /home/annanyac/ml_sys_project/SpecAttn/longspec/run_llama_spec_bench.py(99)<module>()
+-> prompt_format = dataset2prompt[args.task]
+(Pdb) > /home/annanyac/ml_sys_project/SpecAttn/longspec/run_llama_spec_bench.py(102)<module>()
+-> "longchat7b": 32768,
+(Pdb) 'results_Llama-2-7b-hf_llama-160m/'
+(Pdb) 

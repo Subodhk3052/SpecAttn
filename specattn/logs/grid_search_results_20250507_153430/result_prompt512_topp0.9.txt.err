@@ -1,0 +1,18 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.78s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.13s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.23s/it]
+Traceback (most recent call last):
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/run_llama_spec_bench.py", line 181, in <module>
+    vanilla_output_ids, vanilla_num, vanilla_time = llama_spec.vanilla_torch_generate(
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama_spec_attn.py", line 151, in vanilla_torch_generate
+    hidden_states = self.model.forward(input_ids, exec_type="prefill_torch").last_hidden_state
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama.py", line 1014, in forward
+    layer_outputs = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: LlamaDecoderLayer.forward() got an unexpected keyword argument 'bsr_planner'

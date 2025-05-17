@@ -1,0 +1,19 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.76s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.12s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.22s/it]
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/cProfile.py", line 195, in <module>
+    main()
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/cProfile.py", line 184, in main
+    runctx(code, globs, None, options.outfile, options.sort)
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/cProfile.py", line 21, in runctx
+    return _pyprofile._Utils(Profile).runctx(statement, globals, locals,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/profile.py", line 64, in runctx
+    prof.runctx(statement, globals, locals)
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/cProfile.py", line 102, in runctx
+    exec(cmd, globals, locals)
+  File "run_llama_spec_bench.py", line 243, in <module>
+    spec_decode_output_ids, spec_decode_count, spec_decode_num, spec_decode_time, spec_decode_mask = llama_spec.spec_generate(
+                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: LlamaSpecAttn.spec_generate() got an unexpected keyword argument 'top_p'

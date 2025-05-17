@@ -1,0 +1,9 @@
+Comparison of models: llamaspec
+Draft model: JackFram/llama-160m
+Target model: meta-llama/Llama-2-7b-hf
+Task: gov_report
+Temperature: 0.0
+Top_p: 0.95
+Prompt length: 512
+Gamma (for specattn): 4
+

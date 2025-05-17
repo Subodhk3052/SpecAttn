@@ -1,0 +1,26 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.76s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.12s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.22s/it]
+LlamaModel is using LlamaSdpaAttention, but `torch.nn.functional.scaled_dot_product_attention` does not support `output_attentions=True`. Falling back to the manual attention implementation, but specifying the manual implementation will be required from Transformers version v5.0.0 onwards. This warning can be removed using the argument `attn_implementation="eager"` when loading the model.
+Traceback (most recent call last):
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/run_llama_spec_bench.py", line 293, in <module>
+    cProfile.run('profile_spec_generate()', sort='time')
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/cProfile.py", line 18, in run
+    return _pyprofile._Utils(Profile).run(statement, filename, sort)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/profile.py", line 55, in run
+    prof.run(statement)
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/cProfile.py", line 97, in run
+    return self.runctx(cmd, dict, dict)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/cProfile.py", line 102, in runctx
+    exec(cmd, globals, locals)
+  File "<string>", line 1, in <module>
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/run_llama_spec_bench.py", line 285, in profile_spec_generate
+    return llama_spec.spec_attn_generate(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama_spec_attn.py", line 245, in spec_attn_generate
+    temp_hidden_states, temp_num_kv_done, temp_max_num_kv = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attn=draft_attentions, top_p=top_p, return_kv_reduction=True)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama.py", line 1009, in forward
+    self.bsr_planner[self.layer_mapping[idx]] = self.plan_from_mask(self.custom_masks[self.layer_mapping[idx]], cache_lens=cache_lens)
+                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: LlamaModel.plan_from_mask() missing 2 required positional arguments: 'num_heads' and 'head_dim'

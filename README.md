@@ -49,21 +49,6 @@ To ensure high performance, we implement top-p nucleus sampling using a sorting-
 
 - **Performance**: This implementation is 5-10x faster than traditional sorting-based approaches for large matrices, critical for real-time inference with long contexts.
 
-```python
-# Simplified usage example
-def get_sparse_attention_mask(draft_attn, p=0.9):
-    """
-    Create a sparse attention mask using nucleus sampling (top-p).
-    
-    Args:
-        draft_attn: Attention weights from draft model [num_queries, num_queries + kv_cache_size]
-        p: Probability threshold (e.g., 0.9 for 90% of attention mass)
-    
-    Returns:
-        attention_mask: Boolean mask for sparse attention
-    """
-    return top_p_triton(draft_attn, p)
-```
 
 ### Attention Matrix Format
 

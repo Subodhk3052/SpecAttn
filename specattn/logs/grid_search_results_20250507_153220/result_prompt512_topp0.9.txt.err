@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/run_llama_spec_bench.py", line 1, in <module>
+    from llama_glide import LlamaGlide
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama_glide.py", line 8, in <module>
+    from llama import LlamaForCausalLM, LlamaRotaryEmbedding, LlamaRMSNorm, LlamaMLP, apply_rotary_pos_emb
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama.py", line 134
+    y = self.specattn_decoding(hidden_states, position_embeddings, cache_lens, kv_mask=kv_mask, bsr_planner)
+                                                                                                           ^
+SyntaxError: positional argument follows keyword argument
