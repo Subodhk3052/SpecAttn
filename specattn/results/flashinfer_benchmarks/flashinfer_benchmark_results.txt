@@ -1,0 +1,86 @@
+FlashInfer Benchmark Results
+===========================
+
+Baseline Benchmark (Default Parameters)
+-------------------------------------
+Configuration: {'batch_size': 1, 'num_heads': 16, 'head_dim': 64, 'num_queries': 64, 'cache_seq_len': 1024, 'sparsity': 0.5, 'causal': True, 'num_runs': 10, 'verbose': False}
+Naive PyTorch: 0.083 ms (std: 0.033)
+Full FlashInfer: 3.421 ms (std: 0.040)
+BSR-only FlashInfer: 0.050 ms (std: 0.001)
+Speedup (Naive vs Full): 0.02x
+Speedup (Naive vs BSR-only): 1.67x
+FlashInfer setup overhead: 3.370 ms
+Setup percentage: 98.5%
+
+
+Varying Number of Queries
+----------------------
+queries,naive_ms,full_flashinfer_ms,bsr_only_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,setup_overhead_ms,setup_percentage
+16,0.067,1.014,0.024,0.07,2.78,0.989,97.6
+32,0.065,1.801,0.033,0.04,1.96,1.768,98.2
+64,0.074,3.410,0.050,0.02,1.49,3.360,98.5
+128,0.096,6.706,0.085,0.01,1.14,6.621,98.7
+256,0.156,12.974,0.164,0.01,0.95,12.810,98.7
+512,0.255,29.364,0.342,0.01,0.75,29.022,98.8
+
+Varying Cache Sequence Length
+---------------------------
+cache_len,naive_ms,full_flashinfer_ms,bsr_only_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,setup_overhead_ms,setup_percentage
+256,0.068,2.118,0.029,0.03,2.33,2.089,98.6
+512,0.068,2.737,0.035,0.02,1.94,2.702,98.7
+1024,0.074,3.432,0.050,0.02,1.48,3.382,98.5
+2048,0.080,4.797,0.079,0.02,1.01,4.718,98.3
+4096,0.096,7.292,0.139,0.01,0.69,7.153,98.1
+8192,0.140,13.736,0.256,0.01,0.55,13.481,98.1
+
+Varying Sparsity Level
+--------------------
+sparsity,naive_ms,full_flashinfer_ms,bsr_only_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,setup_overhead_ms,setup_percentage
+0.00,0.073,4.744,0.081,0.02,0.91,4.663,98.3
+0.25,0.074,4.090,0.064,0.02,1.15,4.026,98.4
+0.50,0.073,3.451,0.050,0.02,1.45,3.401,98.6
+0.75,0.073,2.793,0.035,0.03,2.11,2.759,98.8
+0.90,0.073,2.405,0.026,0.03,2.78,2.378,98.9
+0.95,0.073,2.261,0.022,0.03,3.26,2.239,99.0
+
+Varying Number of Attention Heads
+-------------------------------
+num_heads,naive_ms,full_flashinfer_ms,bsr_only_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,setup_overhead_ms,setup_percentage
+8,0.069,3.457,0.033,0.02,2.05,3.423,99.0
+16,0.074,3.463,0.050,0.02,1.49,3.414,98.6
+32,0.094,3.457,0.083,0.03,1.13,3.374,97.6
+64,0.141,3.483,0.149,0.04,0.95,3.334,95.7
+128,0.235,3.609,0.280,0.07,0.84,3.329,92.2
+
+Varying Head Dimension
+--------------------
+head_dim,naive_ms,full_flashinfer_ms,bsr_only_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,setup_overhead_ms,setup_percentage
+32,0.082,4.590,0.037,0.02,2.23,4.553,99.2
+64,0.076,3.393,0.050,0.02,1.53,3.343,98.5
+96,0.073,4.482,0.066,0.02,1.10,4.416,98.5
+128,0.074,3.429,0.086,0.02,0.87,3.343,97.5
+160,0.074,4.468,0.098,0.02,0.76,4.370,97.8
+
+Summary Analysis
+===============
+
+Average execution times:
+  Naive PyTorch: 0.095 ms
+  Full FlashInfer: 5.185 ms
+  BSR-only FlashInfer: 0.088 ms
+
+Average speedups:
+  Naive vs Full FlashInfer: 0.02x
+  Naive vs BSR-only FlashInfer: 1.08x
+
+Average setup overhead: 5.098 ms
+Average setup percentage: 98.3%
+
+Key Findings:
+1. FlashInfer is most effective when varying num_queries (up to 0.25x speedup).
+2. Preprocessing overhead is highest when varying head_dim (up to 99.2% of total execution time).
+3. Increasing sparsity from 0% to 95% reduces naive PyTorch execution time by -0.1%.
+4. The BSR-only implementation shows that the core attention algorithm in FlashInfer is 1.08x faster than naive PyTorch on average.
+5. Setup costs in FlashInfer account for 98.3% of total execution time on average.
+
+All benchmark results saved to: flashinfer_benchmark_results.txt

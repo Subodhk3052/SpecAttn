@@ -43,16 +43,13 @@ SpecAttn uses a small draft model to speculate which tokens are important for th
 
 To ensure high performance, we implement top-p nucleus sampling using a sorting-free approach:
 
-- **Binary search algorithm**: Instead of expensive sorting operations (O(n log n)), we use binary search to find the optimal threshold (O(n log(max_val))), making the selection process much faster for large attention matrices.
+- **Binary search algorithm**: Instead of expensive sorting operations (O(n log n)), we use binary search to find the optimal threshold (O(n log(1/eps))), making the selection process much faster for large attention matrices. 
 
 - **Triton kernel implementation**: Our CUDA implementation processes each query in parallel, uses block processing for optimal memory access, and avoids unnecessary data transfers between CPU and GPU.
 
-- **Performance**: This implementation is 5-10x faster than traditional sorting-based approaches for large matrices, critical for real-time inference with long contexts.
+- **Performance**: This implementation is > 2 times faster than sorting-based top-p indices extraction. See the "Process" section for more details. 
 
 
-### Attention Matrix Format
-
-Our implementation handles attention matrices with the shape `[num_queries, num_queries + kv_cache_size]`, where each row represents the attention weights for one query token and sums to 1.
 
 ## Getting Started
 
@@ -95,6 +92,23 @@ The implementation includes several optimizations:
 - **Minimal data transfer**: Keeps computation on GPU to avoid PCIe bottlenecks
 
 
+# Optimization Journey
+This section details the entire process of optimizing the SpecAttn framework. It describes the various experiments, benchamrking and new implementations done to get new insights for the optimization. This shall be useful for future work for inference optimization. 
+## Naive implementation
+In order to have **SpecAttn** to work, we need to have an optimized version sparse attention implementation. We use [BlockSparseAttentionWrapper](https://docs.flashinfer.ai/api/sparse.html) in order to first create sparse indices from arbitrary mask and then calculate the self-attention output. This is done at each layer of the verifier model.
+
+## Reducing number of planner generation
+It can be seen that SpecAttn is slower than speculative decoding with flash attention (it does surpass torch and flash attention implemetations) indicating that SpecAttn is detrimental to speculative decoding. Hence we started profiling the implementation to identify the bottlenecks. Below are some important highlights of the profiling (done using [cProfile](https://docs.python.org/3/library/profile.html)). 
+
+It can be observed that flashinfer implementation is taking up a significant protion of latency. To tackle this, we reduced the number of times we need to create the block sparse attention planner. Since we require only `num_layers_draft` (number of layers in draft model) planners, but we were creating it for every large layer, we optimized the framework by storing the planners so that it can be reduced of other verifer model, hence reducing the number of planner creations from `num_layers_verifier` `->` `num_layers_draft`. This yielded the following results, 
+
+## Mask generation improvement
+Another thing to notice in the profiling output is that the mask generation process from draft model's attention weights also takes up significant time. In order to tackle that, we implemented an approximate sorting-free triton kernel to select the top-p nucleus indices. The idea is taken from   
+
+## Flashinfer's block sparse benchmarking
+
+## 
+
 ## Authors
 - Harsh Shah
 - Manan Sharma
@@ -106,4 +120,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## Acknowledgments
 
-This work was done as part of the 15-624 Machine Learning Systems course at Carnegie Mellon University.
+This work was started as part of the 15-624 Machine Learning Systems course at Carnegie Mellon University.

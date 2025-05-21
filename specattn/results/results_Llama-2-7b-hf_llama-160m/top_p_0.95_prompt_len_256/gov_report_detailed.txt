@@ -6992,3 +6992,825 @@ humanitarian conditions; and provide additional humanitarian assistance to the Y
   user You are given a member of the United States Congress. Write a committee that is considering a bill that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that that thatthat that that that that that that that thatthat that that thatthat that that thatthat that that thatthat that that thatthat that that thatthat that that thatthat that that that that that that that that that that that that thatthat that that thatthat that that thatthat that that thatthat that that thatthat that that thatthat that that that that thatthat<unk><unk>
 Accuracy vs Vanilla: 0.0312
 KV Reduction: 0.4786
+
+
+Aggregate Metrics:
++---------------+--------------+----------------+------------+---------------------+--------------+------------------------+
+|     Method    | Total Tokens | Total Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction | Number of accpeted ids |
++---------------+--------------+----------------+------------+---------------------+--------------+------------------------+
+|    vanilla    |    51200     |   1171.6840    |   43.70    |        1.0000       |    0.0000    |         0.0000         |
+| vanilla_torch |    51200     |   1171.7429    |   43.70    |        1.0000       |    0.0000    |         0.0000         |
+|   specdecode  |    51601     |    652.5588    |   79.07    |        0.9573       |    0.0000    |        183.7850        |
+|    specattn   |    49035     |   1056.6422    |   46.41    |        0.0337       |    0.4597    |        159.3700        |
++---------------+--------------+----------------+------------+---------------------+--------------+------------------------+
+
+Per-Prompt Results:
++-----------+---------------+--------+----------+------------+---------------------+------------------------------+--------------+
+| Prompt ID |     Method    | Tokens | Time (s) | Tokens/sec | Accuracy vs Vanilla |  Number of accepted tokens   | KV Reduction |
++-----------+---------------+--------+----------+------------+---------------------+------------------------------+--------------+
+|     0     |    vanilla    |  256   |  5.8950  |   43.43    |        1.0000       |              0               |    0.0000    |
+|     0     | vanilla_torch |  256   |  5.8679  |   43.63    |        1.0000       |              0               |    1.0000    |
+|     0     |   specdecode  |  259   |  2.6986  |   95.98    |        1.0000       | tensor(195, device='cuda:0') |     N/A      |
+|     0     |    specattn   |  256   |  4.7266  |   54.16    |        0.0273       | tensor(167, device='cuda:0') |    0.4054    |
+|     1     |    vanilla    |  256   |  5.8485  |   43.77    |        1.0000       |              0               |    0.0000    |
+|     1     | vanilla_torch |  256   |  5.8486  |   43.77    |        1.0000       |              0               |    1.0000    |
+|     1     |   specdecode  |  258   |  3.0184  |   85.48    |        1.0000       | tensor(188, device='cuda:0') |     N/A      |
+|     1     |    specattn   |  256   |  3.9344  |   65.07    |        0.0469       | tensor(182, device='cuda:0') |    0.4720    |
+|     2     |    vanilla    |  256   |  5.8633  |   43.66    |        1.0000       |              0               |    0.0000    |
+|     2     | vanilla_torch |  256   |  5.8667  |   43.64    |        1.0000       |              0               |    1.0000    |
+|     2     |   specdecode  |  256   |  3.0678  |   83.45    |        1.0000       | tensor(187, device='cuda:0') |     N/A      |
+|     2     |    specattn   |  257   |  4.1254  |   62.30    |        0.0273       | tensor(181, device='cuda:0') |    0.3893    |
+|     3     |    vanilla    |  256   |  5.8540  |   43.73    |        1.0000       |              0               |    0.0000    |
+|     3     | vanilla_torch |  256   |  5.8516  |   43.75    |        1.0000       |              0               |    1.0000    |
+|     3     |   specdecode  |  258   |  2.4672  |   104.57   |        1.0000       | tensor(200, device='cuda:0') |     N/A      |
+|     3     |    specattn   |  257   |  3.9943  |   64.34    |        0.0273       | tensor(180, device='cuda:0') |    0.5775    |
+|     4     |    vanilla    |  256   |  5.8494  |   43.77    |        1.0000       |              0               |    0.0000    |
+|     4     | vanilla_torch |  256   |  5.8468  |   43.78    |        1.0000       |              0               |    1.0000    |
+|     4     |   specdecode  |  257   |  3.7708  |   68.16    |        1.0000       | tensor(169, device='cuda:0') |     N/A      |
+|     4     |    specattn   |  260   |  4.0166  |   64.73    |        0.0664       | tensor(183, device='cuda:0') |    0.4263    |
+|     5     |    vanilla    |  256   |  5.8530  |   43.74    |        1.0000       |              0               |    0.0000    |
+|     5     | vanilla_torch |  256   |  5.8546  |   43.73    |        1.0000       |              0               |    1.0000    |
+|     5     |   specdecode  |  259   |  3.0819  |   84.04    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|     5     |    specattn   |  256   |  3.7949  |   67.46    |        0.0234       | tensor(185, device='cuda:0') |    0.3651    |
+|     6     |    vanilla    |  256   |  5.8507  |   43.76    |        1.0000       |              0               |    0.0000    |
+|     6     | vanilla_torch |  256   |  5.8501  |   43.76    |        1.0000       |              0               |    1.0000    |
+|     6     |   specdecode  |  259   |  2.6721  |   96.93    |        1.0000       | tensor(196, device='cuda:0') |     N/A      |
+|     6     |    specattn   |  256   |  3.8448  |   66.58    |        0.0586       | tensor(182, device='cuda:0') |    0.3706    |
+|     7     |    vanilla    |  256   |  5.8702  |   43.61    |        1.0000       |              0               |    0.0000    |
+|     7     | vanilla_torch |  256   |  5.8648  |   43.65    |        1.0000       |              0               |    1.0000    |
+|     7     |   specdecode  |  258   |  3.6809  |   70.09    |        1.0000       | tensor(176, device='cuda:0') |     N/A      |
+|     7     |    specattn   |  260   |  3.2724  |   79.45    |        0.0312       | tensor(201, device='cuda:0') |    0.3232    |
+|     8     |    vanilla    |  256   |  5.8523  |   43.74    |        1.0000       |              0               |    0.0000    |
+|     8     | vanilla_torch |  256   |  5.8509  |   43.75    |        1.0000       |              0               |    1.0000    |
+|     8     |   specdecode  |  260   |  2.9774  |   87.33    |        1.0000       | tensor(191, device='cuda:0') |     N/A      |
+|     8     |    specattn   |  260   |  3.9055  |   66.57    |        0.0156       | tensor(186, device='cuda:0') |    0.4423    |
+|     9     |    vanilla    |  256   |  5.8519  |   43.75    |        1.0000       |              0               |    0.0000    |
+|     9     | vanilla_torch |  256   |  5.8553  |   43.72    |        1.0000       |              0               |    1.0000    |
+|     9     |   specdecode  |  260   |  4.0734  |   63.83    |        1.0000       | tensor(167, device='cuda:0') |     N/A      |
+|     9     |    specattn   |  260   |  6.0065  |   43.29    |        0.0312       | tensor(149, device='cuda:0') |    0.5977    |
+|     10    |    vanilla    |  256   |  5.8776  |   43.56    |        1.0000       |              0               |    0.0000    |
+|     10    | vanilla_torch |  256   |  5.8763  |   43.56    |        1.0000       |              0               |    1.0000    |
+|     10    |   specdecode  |  258   |  4.1826  |   61.68    |        1.0000       | tensor(172, device='cuda:0') |     N/A      |
+|     10    |    specattn   |  257   |  3.5221  |   72.97    |        0.0742       | tensor(197, device='cuda:0') |    0.3146    |
+|     11    |    vanilla    |  256   |  5.8637  |   43.66    |        1.0000       |              0               |    0.0000    |
+|     11    | vanilla_torch |  256   |  5.8606  |   43.68    |        1.0000       |              0               |    1.0000    |
+|     11    |   specdecode  |  260   |  3.6416  |   71.40    |        1.0000       | tensor(178, device='cuda:0') |     N/A      |
+|     11    |    specattn   |  256   |  4.9010  |   52.23    |        0.0430       | tensor(165, device='cuda:0') |    0.4510    |
+|     12    |    vanilla    |  256   |  5.8558  |   43.72    |        1.0000       |              0               |    0.0000    |
+|     12    | vanilla_torch |  256   |  5.8502  |   43.76    |        1.0000       |              0               |    1.0000    |
+|     12    |   specdecode  |  257   |  2.5135  |   102.25   |        1.0000       | tensor(198, device='cuda:0') |     N/A      |
+|     12    |    specattn   |  259   |  4.2864  |   60.42    |        0.0273       | tensor(176, device='cuda:0') |    0.6052    |
+|     13    |    vanilla    |  256   |  5.8591  |   43.69    |        1.0000       |              0               |    0.0000    |
+|     13    | vanilla_torch |  256   |  5.8540  |   43.73    |        1.0000       |              0               |    1.0000    |
+|     13    |   specdecode  |  258   |  2.6242  |   98.31    |        1.0000       | tensor(198, device='cuda:0') |     N/A      |
+|     13    |    specattn   |  258   |  4.4814  |   57.57    |        0.0039       | tensor(173, device='cuda:0') |    0.6072    |
+|     14    |    vanilla    |  256   |  5.8485  |   43.77    |        1.0000       |              0               |    0.0000    |
+|     14    | vanilla_torch |  256   |  5.8525  |   43.74    |        1.0000       |              0               |    1.0000    |
+|     14    |   specdecode  |  260   |  3.1904  |   81.49    |        1.0000       | tensor(185, device='cuda:0') |     N/A      |
+|     14    |    specattn   |  257   |  4.1717  |   61.61    |        0.0039       | tensor(178, device='cuda:0') |    0.5720    |
+|     15    |    vanilla    |  256   |  5.8471  |   43.78    |        1.0000       |              0               |    0.0000    |
+|     15    | vanilla_torch |  256   |  5.8476  |   43.78    |        1.0000       |              0               |    1.0000    |
+|     15    |   specdecode  |  256   |  3.6503  |   70.13    |        1.0000       | tensor(171, device='cuda:0') |     N/A      |
+|     15    |    specattn   |  256   |  3.6570  |   70.00    |        0.0117       | tensor(186, device='cuda:0') |    0.4684    |
+|     16    |    vanilla    |  256   |  5.8437  |   43.81    |        1.0000       |              0               |    0.0000    |
+|     16    | vanilla_torch |  256   |  5.8470  |   43.78    |        1.0000       |              0               |    1.0000    |
+|     16    |   specdecode  |  257   |  3.0819  |   83.39    |        1.0000       | tensor(184, device='cuda:0') |     N/A      |
+|     16    |    specattn   |  257   |  3.7145  |   69.19    |        0.0273       | tensor(187, device='cuda:0') |    0.4209    |
+|     17    |    vanilla    |  256   |  5.8563  |   43.71    |        1.0000       |              0               |    0.0000    |
+|     17    | vanilla_torch |  256   |  5.8521  |   43.74    |        1.0000       |              0               |    1.0000    |
+|     17    |   specdecode  |  259   |  2.7387  |   94.57    |        1.0000       | tensor(196, device='cuda:0') |     N/A      |
+|     17    |    specattn   |  259   |  5.2662  |   49.18    |        0.0117       | tensor(161, device='cuda:0') |    0.4708    |
+|     18    |    vanilla    |  256   |  5.8547  |   43.73    |        1.0000       |              0               |    0.0000    |
+|     18    | vanilla_torch |  256   |  5.8550  |   43.72    |        1.0000       |              0               |    1.0000    |
+|     18    |   specdecode  |  256   |  3.8751  |   66.06    |        1.0000       | tensor(166, device='cuda:0') |     N/A      |
+|     18    |    specattn   |  257   |  4.0524  |   63.42    |        0.0273       | tensor(180, device='cuda:0') |    0.4414    |
+|     19    |    vanilla    |  256   |  5.8601  |   43.68    |        1.0000       |              0               |    0.0000    |
+|     19    | vanilla_torch |  256   |  5.8589  |   43.69    |        1.0000       |              0               |    1.0000    |
+|     19    |   specdecode  |  260   |  3.3871  |   76.76    |        1.0000       | tensor(182, device='cuda:0') |     N/A      |
+|     19    |    specattn   |  260   |  5.4332  |   47.85    |        0.0391       | tensor(158, device='cuda:0') |    0.5987    |
+|     20    |    vanilla    |  256   |  5.8690  |   43.62    |        1.0000       |              0               |    0.0000    |
+|     20    | vanilla_torch |  256   |  5.8704  |   43.61    |        1.0000       |              0               |    1.0000    |
+|     20    |   specdecode  |  258   |  3.4026  |   75.83    |        1.0000       | tensor(182, device='cuda:0') |     N/A      |
+|     20    |    specattn   |  256   |  6.3980  |   40.01    |        0.0156       | tensor(142, device='cuda:0') |    0.4481    |
+|     21    |    vanilla    |  256   |  5.8577  |   43.70    |        1.0000       |              0               |    0.0000    |
+|     21    | vanilla_torch |  256   |  5.8585  |   43.70    |        1.0000       |              0               |    1.0000    |
+|     21    |   specdecode  |  259   |  4.6800  |   55.34    |        1.0000       | tensor(153, device='cuda:0') |     N/A      |
+|     21    |    specattn   |  259   |  3.2887  |   78.76    |        0.0391       | tensor(198, device='cuda:0') |    0.4085    |
+|     22    |    vanilla    |  256   |  5.8602  |   43.68    |        1.0000       |              0               |    0.0000    |
+|     22    | vanilla_torch |  256   |  5.8602  |   43.68    |        1.0000       |              0               |    1.0000    |
+|     22    |   specdecode  |  260   |  2.5789  |   100.82   |        1.0000       | tensor(202, device='cuda:0') |     N/A      |
+|     22    |    specattn   |   31   | 11.9713  |    2.59    |        0.0195       | tensor(17, device='cuda:0')  |    0.5794    |
+|     23    |    vanilla    |  256   |  5.8628  |   43.67    |        1.0000       |              0               |    0.0000    |
+|     23    | vanilla_torch |  256   |  5.8655  |   43.64    |        1.0000       |              0               |    1.0000    |
+|     23    |   specdecode  |  258   |  3.4052  |   75.77    |        1.0000       | tensor(182, device='cuda:0') |     N/A      |
+|     23    |    specattn   |  258   |  4.9920  |   51.68    |        0.0469       | tensor(167, device='cuda:0') |    0.3784    |
+|     24    |    vanilla    |  256   |  5.8473  |   43.78    |        1.0000       |              0               |    0.0000    |
+|     24    | vanilla_torch |  256   |  5.8485  |   43.77    |        1.0000       |              0               |    1.0000    |
+|     24    |   specdecode  |  260   |  3.2965  |   78.87    |        1.0000       | tensor(183, device='cuda:0') |     N/A      |
+|     24    |    specattn   |  258   |  2.9967  |   86.09    |        0.0625       | tensor(201, device='cuda:0') |    0.3313    |
+|     25    |    vanilla    |  256   |  5.8480  |   43.78    |        1.0000       |              0               |    0.0000    |
+|     25    | vanilla_torch |  256   |  5.8521  |   43.75    |        1.0000       |              0               |    1.0000    |
+|     25    |   specdecode  |  256   |  2.9864  |   85.72    |        1.0000       | tensor(185, device='cuda:0') |     N/A      |
+|     25    |    specattn   |  258   |  2.8881  |   89.33    |        0.0391       | tensor(203, device='cuda:0') |    0.3210    |
+|     26    |    vanilla    |  256   |  5.8651  |   43.65    |        1.0000       |              0               |    0.0000    |
+|     26    | vanilla_torch |  256   |  5.8641  |   43.66    |        1.0000       |              0               |    1.0000    |
+|     26    |   specdecode  |  259   |  2.9148  |   88.86    |        1.0000       | tensor(193, device='cuda:0') |     N/A      |
+|     26    |    specattn   |  260   |  4.6427  |   56.00    |        0.0234       | tensor(175, device='cuda:0') |    0.4387    |
+|     27    |    vanilla    |  256   |  5.8625  |   43.67    |        1.0000       |              0               |    0.0000    |
+|     27    | vanilla_torch |  256   |  5.8690  |   43.62    |        1.0000       |              0               |    1.0000    |
+|     27    |   specdecode  |  257   |  5.0465  |   50.93    |        1.0000       | tensor(147, device='cuda:0') |     N/A      |
+|     27    |    specattn   |  260   |  4.8477  |   53.63    |        0.0312       | tensor(173, device='cuda:0') |    0.3587    |
+|     28    |    vanilla    |  256   |  5.8518  |   43.75    |        1.0000       |              0               |    0.0000    |
+|     28    | vanilla_torch |  256   |  5.8539  |   43.73    |        1.0000       |              0               |    1.0000    |
+|     28    |   specdecode  |  258   |  2.5555  |   100.96   |        1.0000       | tensor(199, device='cuda:0') |     N/A      |
+|     28    |    specattn   |  257   |  4.2456  |   60.53    |        0.0078       | tensor(177, device='cuda:0') |    0.6011    |
+|     29    |    vanilla    |  256   |  5.8638  |   43.66    |        1.0000       |              0               |    0.0000    |
+|     29    | vanilla_torch |  256   |  5.8654  |   43.65    |        1.0000       |              0               |    1.0000    |
+|     29    |   specdecode  |  257   |  3.4838  |   73.77    |        1.0000       | tensor(179, device='cuda:0') |     N/A      |
+|     29    |    specattn   |  256   |  4.0983  |   62.46    |        0.0234       | tensor(181, device='cuda:0') |    0.4177    |
+|     30    |    vanilla    |  256   |  5.8527  |   43.74    |        1.0000       |              0               |    0.0000    |
+|     30    | vanilla_torch |  256   |  5.8578  |   43.70    |        1.0000       |              0               |    1.0000    |
+|     30    |   specdecode  |  257   |  3.1954  |   80.43    |        1.0000       | tensor(184, device='cuda:0') |     N/A      |
+|     30    |    specattn   |  259   |  5.2644  |   49.20    |        0.0078       | tensor(162, device='cuda:0') |    0.3526    |
+|     31    |    vanilla    |  256   |  5.8622  |   43.67    |        1.0000       |              0               |    0.0000    |
+|     31    | vanilla_torch |  256   |  5.8646  |   43.65    |        1.0000       |              0               |    1.0000    |
+|     31    |   specdecode  |  256   |  4.0723  |   62.86    |        1.0000       | tensor(164, device='cuda:0') |     N/A      |
+|     31    |    specattn   |  257   |  4.9120  |   52.32    |        0.0391       | tensor(166, device='cuda:0') |    0.4867    |
+|     32    |    vanilla    |  256   |  5.8665  |   43.64    |        1.0000       |              0               |    0.0000    |
+|     32    | vanilla_torch |  256   |  5.8649  |   43.65    |        1.0000       |              0               |    1.0000    |
+|     32    |   specdecode  |  260   |  3.5138  |   73.99    |        1.0000       | tensor(181, device='cuda:0') |     N/A      |
+|     32    |    specattn   |  257   |  3.4126  |   75.31    |        0.0234       | tensor(194, device='cuda:0') |    0.3895    |
+|     33    |    vanilla    |  256   |  5.8721  |   43.60    |        1.0000       |              0               |    0.0000    |
+|     33    | vanilla_torch |  256   |  5.8712  |   43.60    |        1.0000       |              0               |    1.0000    |
+|     33    |   specdecode  |  260   |  3.9164  |   66.39    |        1.0000       | tensor(176, device='cuda:0') |     N/A      |
+|     33    |    specattn   |  260   |  3.9698  |   65.50    |        0.0312       | tensor(190, device='cuda:0') |    0.3745    |
+|     34    |    vanilla    |  256   |  5.8540  |   43.73    |        1.0000       |              0               |    0.0000    |
+|     34    | vanilla_torch |  256   |  5.8585  |   43.70    |        1.0000       |              0               |    1.0000    |
+|     34    |   specdecode  |  257   |  2.7579  |   93.19    |        1.0000       | tensor(194, device='cuda:0') |     N/A      |
+|     34    |    specattn   |  260   |  2.8811  |   90.24    |        0.0195       | tensor(207, device='cuda:0') |    0.4476    |
+|     35    |    vanilla    |  256   |  5.8452  |   43.80    |        1.0000       |              0               |    0.0000    |
+|     35    | vanilla_torch |  256   |  5.8481  |   43.77    |        1.0000       |              0               |    1.0000    |
+|     35    |   specdecode  |  260   |  2.4198  |   107.45   |        1.0000       | tensor(203, device='cuda:0') |     N/A      |
+|     35    |    specattn   |  259   |  3.4139  |   75.87    |        0.0234       | tensor(193, device='cuda:0') |    0.3631    |
+|     36    |    vanilla    |  256   |  5.8572  |   43.71    |        1.0000       |              0               |    0.0000    |
+|     36    | vanilla_torch |  256   |  5.8559  |   43.72    |        1.0000       |              0               |    1.0000    |
+|     36    |   specdecode  |  256   |  2.8828  |   88.80    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|     36    |    specattn   |  256   |  4.8602  |   52.67    |        0.0273       | tensor(166, device='cuda:0') |    0.4313    |
+|     37    |    vanilla    |  256   |  5.8525  |   43.74    |        1.0000       |              0               |    0.0000    |
+|     37    | vanilla_torch |  256   |  5.8561  |   43.71    |        1.0000       |              0               |    1.0000    |
+|     37    |   specdecode  |  258   |  2.6689  |   96.67    |        1.0000       | tensor(196, device='cuda:0') |     N/A      |
+|     37    |    specattn   |  256   |  5.1913  |   49.31    |        0.0820       | tensor(159, device='cuda:0') |    0.4549    |
+|     38    |    vanilla    |  256   |  5.8604  |   43.68    |        1.0000       |              0               |    0.0000    |
+|     38    | vanilla_torch |  256   |  5.8595  |   43.69    |        1.0000       |              0               |    1.0000    |
+|     38    |   specdecode  |  256   |  2.5625  |   99.90    |        1.0000       | tensor(197, device='cuda:0') |     N/A      |
+|     38    |    specattn   |  256   |  4.8945  |   52.30    |        0.0195       | tensor(167, device='cuda:0') |    0.5377    |
+|     39    |    vanilla    |  256   |  5.8584  |   43.70    |        1.0000       |              0               |    0.0000    |
+|     39    | vanilla_torch |  256   |  5.8580  |   43.70    |        1.0000       |              0               |    1.0000    |
+|     39    |   specdecode  |  260   |  3.0710  |   84.66    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|     39    |    specattn   |  257   |  6.2346  |   41.22    |        0.0273       | tensor(143, device='cuda:0') |    0.5484    |
+|     40    |    vanilla    |  256   |  5.8693  |   43.62    |        1.0000       |              0               |    0.0000    |
+|     40    | vanilla_torch |  256   |  5.8671  |   43.63    |        1.0000       |              0               |    1.0000    |
+|     40    |   specdecode  |  257   |  3.2818  |   78.31    |        1.0000       | tensor(185, device='cuda:0') |     N/A      |
+|     40    |    specattn   |  256   | 13.4943  |   18.97    |        0.0312       | tensor(21, device='cuda:0')  |    0.6531    |
+|     41    |    vanilla    |  256   |  5.8590  |   43.69    |        1.0000       |              0               |    0.0000    |
+|     41    | vanilla_torch |  256   |  5.8595  |   43.69    |        1.0000       |              0               |    1.0000    |
+|     41    |   specdecode  |  257   |  3.1809  |   80.79    |        1.0000       | tensor(184, device='cuda:0') |     N/A      |
+|     41    |    specattn   |   8    | 12.4891  |    0.64    |        0.0312       |  tensor(4, device='cuda:0')  |    0.4384    |
+|     42    |    vanilla    |  256   |  5.8481  |   43.77    |        1.0000       |              0               |    0.0000    |
+|     42    | vanilla_torch |  256   |  5.8549  |   43.72    |        1.0000       |              0               |    1.0000    |
+|     42    |   specdecode  |  258   |  3.0662  |   84.14    |        1.0000       | tensor(186, device='cuda:0') |     N/A      |
+|     42    |    specattn   |  256   |  4.0927  |   62.55    |        0.0312       | tensor(178, device='cuda:0') |    0.4292    |
+|     43    |    vanilla    |  256   |  5.8590  |   43.69    |        1.0000       |              0               |    0.0000    |
+|     43    | vanilla_torch |  256   |  5.8578  |   43.70    |        1.0000       |              0               |    1.0000    |
+|     43    |   specdecode  |  260   |  3.9774  |   65.37    |        1.0000       | tensor(169, device='cuda:0') |     N/A      |
+|     43    |    specattn   |  256   |  4.7398  |   54.01    |        0.0664       | tensor(168, device='cuda:0') |    0.5412    |
+|     44    |    vanilla    |  256   |  5.8359  |   43.87    |        1.0000       |              0               |    0.0000    |
+|     44    | vanilla_torch |  256   |  5.8390  |   43.84    |        1.0000       |              0               |    1.0000    |
+|     44    |   specdecode  |  256   |  2.9597  |   86.49    |        1.0000       | tensor(184, device='cuda:0') |     N/A      |
+|     44    |    specattn   |   55   | 10.9059  |    5.04    |        0.0391       | tensor(29, device='cuda:0')  |    0.5490    |
+|     45    |    vanilla    |  256   |  5.8704  |   43.61    |        1.0000       |              0               |    0.0000    |
+|     45    | vanilla_torch |  256   |  5.8720  |   43.60    |        1.0000       |              0               |    1.0000    |
+|     45    |   specdecode  |  259   |  3.6172  |   71.60    |        1.0000       | tensor(180, device='cuda:0') |     N/A      |
+|     45    |    specattn   |   10   | 12.7604  |    0.78    |        0.0234       |  tensor(3, device='cuda:0')  |    0.4144    |
+|     46    |    vanilla    |  256   |  5.8661  |   43.64    |        1.0000       |              0               |    0.0000    |
+|     46    | vanilla_torch |  256   |  5.8670  |   43.63    |        1.0000       |              0               |    1.0000    |
+|     46    |   specdecode  |  256   |  3.0265  |   84.59    |        1.0000       | tensor(188, device='cuda:0') |     N/A      |
+|     46    |    specattn   |  256   |  4.2051  |   60.88    |        0.0586       | tensor(179, device='cuda:0') |    0.4197    |
+|     47    |    vanilla    |  256   |  5.8423  |   43.82    |        1.0000       |              0               |    0.0000    |
+|     47    | vanilla_torch |  256   |  5.8432  |   43.81    |        1.0000       |              0               |    1.0000    |
+|     47    |   specdecode  |  257   |  3.7183  |   69.12    |        1.0000       | tensor(167, device='cuda:0') |     N/A      |
+|     47    |    specattn   |  256   |  4.9099  |   52.14    |        0.0430       | tensor(161, device='cuda:0') |    0.4429    |
+|     48    |    vanilla    |  256   |  5.8667  |   43.64    |        1.0000       |              0               |    0.0000    |
+|     48    | vanilla_torch |  256   |  5.8669  |   43.63    |        1.0000       |              0               |    1.0000    |
+|     48    |   specdecode  |  257   |  3.6299  |   70.80    |        1.0000       | tensor(176, device='cuda:0') |     N/A      |
+|     48    |    specattn   |  256   | 11.6129  |   22.04    |        0.0352       | tensor(54, device='cuda:0')  |    0.6433    |
+|     49    |    vanilla    |  256   |  5.8744  |   43.58    |        1.0000       |              0               |    0.0000    |
+|     49    | vanilla_torch |  256   |  5.8751  |   43.57    |        1.0000       |              0               |    1.0000    |
+|     49    |   specdecode  |  257   |  3.8857  |   66.14    |        1.0000       | tensor(175, device='cuda:0') |     N/A      |
+|     49    |    specattn   |   15   | 12.8149  |    1.17    |        0.0391       |  tensor(8, device='cuda:0')  |    0.4476    |
+|     50    |    vanilla    |  256   |  5.8530  |   43.74    |        1.0000       |              0               |    0.0000    |
+|     50    | vanilla_torch |  256   |  5.8511  |   43.75    |        1.0000       |              0               |    1.0000    |
+|     50    |   specdecode  |  259   |  3.0010  |   86.31    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|     50    |    specattn   |  258   |  3.4291  |   75.24    |        0.0273       | tensor(193, device='cuda:0') |    0.4451    |
+|     51    |    vanilla    |  256   |  5.8525  |   43.74    |        1.0000       |              0               |    0.0000    |
+|     51    | vanilla_torch |  256   |  5.8504  |   43.76    |        1.0000       |              0               |    1.0000    |
+|     51    |   specdecode  |  259   |  2.6196  |   98.87    |        1.0000       | tensor(197, device='cuda:0') |     N/A      |
+|     51    |    specattn   |  256   |  3.7921  |   67.51    |        0.0352       | tensor(183, device='cuda:0') |    0.4423    |
+|     52    |    vanilla    |  256   |  5.8717  |   43.60    |        1.0000       |              0               |    0.0000    |
+|     52    | vanilla_torch |  256   |  5.8738  |   43.58    |        1.0000       |              0               |    1.0000    |
+|     52    |   specdecode  |  257   |  3.9942  |   64.34    |        1.0000       | tensor(171, device='cuda:0') |     N/A      |
+|     52    |    specattn   |  258   |  4.3331  |   59.54    |        0.0273       | tensor(181, device='cuda:0') |    0.3522    |
+|     53    |    vanilla    |  256   |  5.8652  |   43.65    |        1.0000       |              0               |    0.0000    |
+|     53    | vanilla_torch |  256   |  5.8686  |   43.62    |        1.0000       |              0               |    1.0000    |
+|     53    |   specdecode  |  256   |  3.1324  |   81.73    |        1.0000       | tensor(187, device='cuda:0') |     N/A      |
+|     53    |    specattn   |  257   |  3.8187  |   67.30    |        0.0039       | tensor(189, device='cuda:0') |    0.4971    |
+|     54    |    vanilla    |  256   |  5.8477  |   43.78    |        1.0000       |              0               |    0.0000    |
+|     54    | vanilla_torch |  256   |  5.8512  |   43.75    |        1.0000       |              0               |    1.0000    |
+|     54    |   specdecode  |  256   |  2.8000  |   91.43    |        1.0000       | tensor(191, device='cuda:0') |     N/A      |
+|     54    |    specattn   |  256   |  4.4481  |   57.55    |        0.0391       | tensor(173, device='cuda:0') |    0.4486    |
+|     55    |    vanilla    |  256   |  5.8646  |   43.65    |        1.0000       |              0               |    0.0000    |
+|     55    | vanilla_torch |  256   |  5.8611  |   43.68    |        1.0000       |              0               |    1.0000    |
+|     55    |   specdecode  |  257   |  3.5411  |   72.58    |        1.0000       | tensor(176, device='cuda:0') |     N/A      |
+|     55    |    specattn   |  258   |  4.2760  |   60.34    |        0.0781       | tensor(179, device='cuda:0') |    0.4427    |
+|     56    |    vanilla    |  256   |  5.8583  |   43.70    |        1.0000       |              0               |    0.0000    |
+|     56    | vanilla_torch |  256   |  5.8595  |   43.69    |        1.0000       |              0               |    1.0000    |
+|     56    |   specdecode  |  258   |  2.6467  |   97.48    |        1.0000       | tensor(197, device='cuda:0') |     N/A      |
+|     56    |    specattn   |  256   |  6.5022  |   39.37    |        0.0469       | tensor(140, device='cuda:0') |    0.5813    |
+|     57    |    vanilla    |  256   |  5.8556  |   43.72    |        1.0000       |              0               |    0.0000    |
+|     57    | vanilla_torch |  256   |  5.8579  |   43.70    |        1.0000       |              0               |    1.0000    |
+|     57    |   specdecode  |  258   |  3.0830  |   83.68    |        1.0000       | tensor(186, device='cuda:0') |     N/A      |
+|     57    |    specattn   |  260   |  4.1997  |   61.91    |        0.0273       | tensor(180, device='cuda:0') |    0.3886    |
+|     58    |    vanilla    |  256   |  5.8679  |   43.63    |        1.0000       |              0               |    0.0000    |
+|     58    | vanilla_torch |  256   |  5.8670  |   43.63    |        1.0000       |              0               |    1.0000    |
+|     58    |   specdecode  |  260   |  2.7318  |   95.18    |        1.0000       | tensor(200, device='cuda:0') |     N/A      |
+|     58    |    specattn   |  256   |  3.9174  |   65.35    |        0.0195       | tensor(184, device='cuda:0') |    0.4874    |
+|     59    |    vanilla    |  256   |  5.8812  |   43.53    |        1.0000       |              0               |    0.0000    |
+|     59    | vanilla_torch |  256   |  5.8775  |   43.56    |        1.0000       |              0               |    1.0000    |
+|     59    |   specdecode  |  260   |  3.5511  |   73.22    |        1.0000       | tensor(185, device='cuda:0') |     N/A      |
+|     59    |    specattn   |   10   | 12.9958  |    0.77    |        0.0352       |  tensor(5, device='cuda:0')  |    0.4327    |
+|     60    |    vanilla    |  256   |  5.8492  |   43.77    |        1.0000       |              0               |    0.0000    |
+|     60    | vanilla_torch |  256   |  5.8502  |   43.76    |        1.0000       |              0               |    1.0000    |
+|     60    |   specdecode  |  257   |  4.1216  |   62.35    |        0.8555       | tensor(161, device='cuda:0') |     N/A      |
+|     60    |    specattn   |  258   |  5.3997  |   47.78    |        0.0273       | tensor(157, device='cuda:0') |    0.4129    |
+|     61    |    vanilla    |  256   |  5.8586  |   43.70    |        1.0000       |              0               |    0.0000    |
+|     61    | vanilla_torch |  256   |  5.8603  |   43.68    |        1.0000       |              0               |    1.0000    |
+|     61    |   specdecode  |  258   |  2.5630  |   100.66   |        1.0000       | tensor(199, device='cuda:0') |     N/A      |
+|     61    |    specattn   |  256   |  3.2366  |   79.10    |        0.0078       | tensor(195, device='cuda:0') |    0.4521    |
+|     62    |    vanilla    |  256   |  5.8593  |   43.69    |        1.0000       |              0               |    0.0000    |
+|     62    | vanilla_torch |  256   |  5.8595  |   43.69    |        1.0000       |              0               |    1.0000    |
+|     62    |   specdecode  |  260   |  3.8776  |   67.05    |        1.0000       | tensor(171, device='cuda:0') |     N/A      |
+|     62    |    specattn   |  257   |  5.3503  |   48.03    |        0.0078       | tensor(159, device='cuda:0') |    0.5728    |
+|     63    |    vanilla    |  256   |  5.8496  |   43.76    |        1.0000       |              0               |    0.0000    |
+|     63    | vanilla_torch |  256   |  5.8504  |   43.76    |        1.0000       |              0               |    1.0000    |
+|     63    |   specdecode  |  259   |  2.4926  |   103.91   |        1.0000       | tensor(200, device='cuda:0') |     N/A      |
+|     63    |    specattn   |  256   |  3.7700  |   67.90    |        0.0430       | tensor(183, device='cuda:0') |    0.4171    |
+|     64    |    vanilla    |  256   |  5.8659  |   43.64    |        1.0000       |              0               |    0.0000    |
+|     64    | vanilla_torch |  256   |  5.8620  |   43.67    |        1.0000       |              0               |    1.0000    |
+|     64    |   specdecode  |  257   |  3.3593  |   76.50    |        1.0000       | tensor(180, device='cuda:0') |     N/A      |
+|     64    |    specattn   |  259   |  3.7158  |   69.70    |        0.0273       | tensor(190, device='cuda:0') |    0.3690    |
+|     65    |    vanilla    |  256   |  5.8780  |   43.55    |        1.0000       |              0               |    0.0000    |
+|     65    | vanilla_torch |  256   |  5.8770  |   43.56    |        1.0000       |              0               |    1.0000    |
+|     65    |   specdecode  |  259   |  5.3195  |   48.69    |        1.0000       | tensor(152, device='cuda:0') |     N/A      |
+|     65    |    specattn   |  256   | 10.0432  |   25.49    |        0.0078       | tensor(96, device='cuda:0')  |    0.6189    |
+|     66    |    vanilla    |  256   |  5.8635  |   43.66    |        1.0000       |              0               |    0.0000    |
+|     66    | vanilla_torch |  256   |  5.8636  |   43.66    |        1.0000       |              0               |    1.0000    |
+|     66    |   specdecode  |  257   |  3.1578  |   81.39    |        1.0000       | tensor(186, device='cuda:0') |     N/A      |
+|     66    |    specattn   |  256   |  5.2321  |   48.93    |        0.0469       | tensor(165, device='cuda:0') |    0.5602    |
+|     67    |    vanilla    |  256   |  5.8526  |   43.74    |        1.0000       |              0               |    0.0000    |
+|     67    | vanilla_torch |  256   |  5.8555  |   43.72    |        1.0000       |              0               |    1.0000    |
+|     67    |   specdecode  |  258   |  3.4781  |   74.18    |        1.0000       | tensor(176, device='cuda:0') |     N/A      |
+|     67    |    specattn   |  257   |  6.0722  |   42.32    |        0.0195       | tensor(144, device='cuda:0') |    0.5230    |
+|     68    |    vanilla    |  256   |  5.8503  |   43.76    |        1.0000       |              0               |    0.0000    |
+|     68    | vanilla_torch |  256   |  5.8546  |   43.73    |        1.0000       |              0               |    1.0000    |
+|     68    |   specdecode  |  256   |  2.5533  |   100.26   |        1.0000       | tensor(196, device='cuda:0') |     N/A      |
+|     68    |    specattn   |  257   |  4.5095  |   56.99    |        0.0273       | tensor(171, device='cuda:0') |    0.4502    |
+|     69    |    vanilla    |  256   |  5.8693  |   43.62    |        1.0000       |              0               |    0.0000    |
+|     69    | vanilla_torch |  256   |  5.8701  |   43.61    |        1.0000       |              0               |    1.0000    |
+|     69    |   specdecode  |  260   |  4.0444  |   64.29    |        1.0000       | tensor(171, device='cuda:0') |     N/A      |
+|     69    |    specattn   |  260   |  4.1152  |   63.18    |        0.0195       | tensor(185, device='cuda:0') |    0.4327    |
+|     70    |    vanilla    |  256   |  5.8603  |   43.68    |        1.0000       |              0               |    0.0000    |
+|     70    | vanilla_torch |  256   |  5.8583  |   43.70    |        1.0000       |              0               |    1.0000    |
+|     70    |   specdecode  |  260   |  2.8641  |   90.78    |        1.0000       | tensor(195, device='cuda:0') |     N/A      |
+|     70    |    specattn   |  256   |  3.1524  |   81.21    |        0.0117       | tensor(198, device='cuda:0') |    0.3315    |
+|     71    |    vanilla    |  256   |  5.8550  |   43.72    |        1.0000       |              0               |    0.0000    |
+|     71    | vanilla_torch |  256   |  5.8525  |   43.74    |        1.0000       |              0               |    1.0000    |
+|     71    |   specdecode  |  256   |  2.7174  |   94.21    |        1.0000       | tensor(193, device='cuda:0') |     N/A      |
+|     71    |    specattn   |  258   |  3.7375  |   69.03    |        0.0352       | tensor(187, device='cuda:0') |    0.4571    |
+|     72    |    vanilla    |  256   |  5.8609  |   43.68    |        1.0000       |              0               |    0.0000    |
+|     72    | vanilla_torch |  256   |  5.8602  |   43.68    |        1.0000       |              0               |    1.0000    |
+|     72    |   specdecode  |  256   |  4.3272  |   59.16    |        1.0000       | tensor(157, device='cuda:0') |     N/A      |
+|     72    |    specattn   |  259   |  5.5892  |   46.34    |        0.0195       | tensor(156, device='cuda:0') |    0.3209    |
+|     73    |    vanilla    |  256   |  5.8494  |   43.77    |        1.0000       |              0               |    0.0000    |
+|     73    | vanilla_torch |  256   |  5.8537  |   43.73    |        1.0000       |              0               |    1.0000    |
+|     73    |   specdecode  |  258   |  3.0908  |   83.47    |        0.1602       | tensor(185, device='cuda:0') |     N/A      |
+|     73    |    specattn   |  256   |  6.4569  |   39.65    |        0.0938       | tensor(139, device='cuda:0') |    0.5973    |
+|     74    |    vanilla    |  256   |  5.8450  |   43.80    |        1.0000       |              0               |    0.0000    |
+|     74    | vanilla_torch |  256   |  5.8470  |   43.78    |        1.0000       |              0               |    1.0000    |
+|     74    |   specdecode  |  259   |  2.6059  |   99.39    |        1.0000       | tensor(197, device='cuda:0') |     N/A      |
+|     74    |    specattn   |  258   |  4.2414  |   60.83    |        0.0195       | tensor(176, device='cuda:0') |    0.4370    |
+|     75    |    vanilla    |  256   |  5.8638  |   43.66    |        1.0000       |              0               |    0.0000    |
+|     75    | vanilla_torch |  256   |  5.8588  |   43.69    |        1.0000       |              0               |    1.0000    |
+|     75    |   specdecode  |  260   |  4.9838  |   52.17    |        1.0000       | tensor(150, device='cuda:0') |     N/A      |
+|     75    |    specattn   |  258   |  4.9200  |   52.44    |        0.0234       | tensor(169, device='cuda:0') |    0.4680    |
+|     76    |    vanilla    |  256   |  5.8700  |   43.61    |        1.0000       |              0               |    0.0000    |
+|     76    | vanilla_torch |  256   |  5.8684  |   43.62    |        1.0000       |              0               |    1.0000    |
+|     76    |   specdecode  |  259   |  3.2118  |   80.64    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|     76    |    specattn   |  256   |  3.8508  |   66.48    |        0.0273       | tensor(187, device='cuda:0') |    0.5366    |
+|     77    |    vanilla    |  256   |  5.8502  |   43.76    |        1.0000       |              0               |    0.0000    |
+|     77    | vanilla_torch |  256   |  5.8517  |   43.75    |        1.0000       |              0               |    1.0000    |
+|     77    |   specdecode  |  257   |  3.2233  |   79.73    |        1.0000       | tensor(182, device='cuda:0') |     N/A      |
+|     77    |    specattn   |  256   |  5.1748  |   49.47    |        0.0352       | tensor(159, device='cuda:0') |    0.4863    |
+|     78    |    vanilla    |  256   |  5.8470  |   43.78    |        1.0000       |              0               |    0.0000    |
+|     78    | vanilla_torch |  256   |  5.8534  |   43.74    |        1.0000       |              0               |    1.0000    |
+|     78    |   specdecode  |  260   |  2.6087  |   99.67    |        1.0000       | tensor(199, device='cuda:0') |     N/A      |
+|     78    |    specattn   |  256   |  3.6040  |   71.03    |        0.0664       | tensor(187, device='cuda:0') |    0.3055    |
+|     79    |    vanilla    |  256   |  5.8442  |   43.80    |        1.0000       |              0               |    0.0000    |
+|     79    | vanilla_torch |  256   |  5.8453  |   43.80    |        1.0000       |              0               |    1.0000    |
+|     79    |   specdecode  |  257   |  2.5342  |   101.41   |        1.0000       | tensor(198, device='cuda:0') |     N/A      |
+|     79    |    specattn   |  258   |  4.8149  |   53.58    |        0.0312       | tensor(167, device='cuda:0') |    0.5022    |
+|     80    |    vanilla    |  256   |  5.8599  |   43.69    |        1.0000       |              0               |    0.0000    |
+|     80    | vanilla_torch |  256   |  5.8614  |   43.68    |        1.0000       |              0               |    1.0000    |
+|     80    |   specdecode  |  257   |  3.6331  |   70.74    |        1.0000       | tensor(175, device='cuda:0') |     N/A      |
+|     80    |    specattn   |  258   |  3.4977  |   73.76    |        0.0391       | tensor(194, device='cuda:0') |    0.3877    |
+|     81    |    vanilla    |  256   |  5.8547  |   43.73    |        1.0000       |              0               |    0.0000    |
+|     81    | vanilla_torch |  256   |  5.8565  |   43.71    |        1.0000       |              0               |    1.0000    |
+|     81    |   specdecode  |  257   |  3.8783  |   66.27    |        1.0000       | tensor(170, device='cuda:0') |     N/A      |
+|     81    |    specattn   |  256   |  3.1998  |   80.01    |        0.0508       | tensor(197, device='cuda:0') |    0.3737    |
+|     82    |    vanilla    |  256   |  5.8542  |   43.73    |        1.0000       |              0               |    0.0000    |
+|     82    | vanilla_torch |  256   |  5.8589  |   43.69    |        1.0000       |              0               |    1.0000    |
+|     82    |   specdecode  |  256   |  3.0806  |   83.10    |        1.0000       | tensor(185, device='cuda:0') |     N/A      |
+|     82    |    specattn   |  260   |  5.4965  |   47.30    |        0.0234       | tensor(159, device='cuda:0') |    0.4243    |
+|     83    |    vanilla    |  256   |  5.8534  |   43.74    |        1.0000       |              0               |    0.0000    |
+|     83    | vanilla_torch |  256   |  5.8545  |   43.73    |        1.0000       |              0               |    1.0000    |
+|     83    |   specdecode  |  257   |  3.4489  |   74.52    |        0.6562       | tensor(177, device='cuda:0') |     N/A      |
+|     83    |    specattn   |  256   |  6.5299  |   39.20    |        0.0508       | tensor(137, device='cuda:0') |    0.5675    |
+|     84    |    vanilla    |  256   |  5.8598  |   43.69    |        1.0000       |              0               |    0.0000    |
+|     84    | vanilla_torch |  256   |  5.8504  |   43.76    |        1.0000       |              0               |    1.0000    |
+|     84    |   specdecode  |  260   |  4.2553  |   61.10    |        1.0000       | tensor(164, device='cuda:0') |     N/A      |
+|     84    |    specattn   |  256   |  3.1389  |   81.56    |        0.0312       | tensor(198, device='cuda:0') |    0.3422    |
+|     85    |    vanilla    |  256   |  5.8476  |   43.78    |        1.0000       |              0               |    0.0000    |
+|     85    | vanilla_torch |  256   |  5.8516  |   43.75    |        1.0000       |              0               |    1.0000    |
+|     85    |   specdecode  |  259   |  3.1798  |   81.45    |        1.0000       | tensor(184, device='cuda:0') |     N/A      |
+|     85    |    specattn   |  257   |  5.6975  |   45.11    |        0.0391       | tensor(150, device='cuda:0') |    0.4809    |
+|     86    |    vanilla    |  256   |  5.8497  |   43.76    |        1.0000       |              0               |    0.0000    |
+|     86    | vanilla_torch |  256   |  5.8434  |   43.81    |        1.0000       |              0               |    1.0000    |
+|     86    |   specdecode  |  257   |  3.7955  |   67.71    |        1.0000       | tensor(170, device='cuda:0') |     N/A      |
+|     86    |    specattn   |  257   |  4.8859  |   52.60    |        0.0234       | tensor(165, device='cuda:0') |    0.5274    |
+|     87    |    vanilla    |  256   |  5.8558  |   43.72    |        1.0000       |              0               |    0.0000    |
+|     87    | vanilla_torch |  256   |  5.8538  |   43.73    |        1.0000       |              0               |    1.0000    |
+|     87    |   specdecode  |  257   |  2.6321  |   97.64    |        1.0000       | tensor(196, device='cuda:0') |     N/A      |
+|     87    |    specattn   |  259   |  5.8405  |   44.35    |        0.0508       | tensor(151, device='cuda:0') |    0.4210    |
+|     88    |    vanilla    |  256   |  5.8607  |   43.68    |        1.0000       |              0               |    0.0000    |
+|     88    | vanilla_torch |  256   |  5.8562  |   43.71    |        1.0000       |              0               |    1.0000    |
+|     88    |   specdecode  |  260   |  2.8736  |   90.48    |        1.0000       | tensor(194, device='cuda:0') |     N/A      |
+|     88    |    specattn   |  258   |  3.8130  |   67.66    |        0.0391       | tensor(188, device='cuda:0') |    0.3992    |
+|     89    |    vanilla    |  256   |  5.8652  |   43.65    |        1.0000       |              0               |    0.0000    |
+|     89    | vanilla_torch |  256   |  5.8647  |   43.65    |        1.0000       |              0               |    1.0000    |
+|     89    |   specdecode  |  257   |  4.3473  |   59.12    |        1.0000       | tensor(161, device='cuda:0') |     N/A      |
+|     89    |    specattn   |  257   |  3.7635  |   68.29    |        0.0078       | tensor(188, device='cuda:0') |    0.4460    |
+|     90    |    vanilla    |  256   |  5.8527  |   43.74    |        1.0000       |              0               |    0.0000    |
+|     90    | vanilla_torch |  256   |  5.8573  |   43.71    |        1.0000       |              0               |    1.0000    |
+|     90    |   specdecode  |  260   |  3.3397  |   77.85    |        1.0000       | tensor(183, device='cuda:0') |     N/A      |
+|     90    |    specattn   |  256   |  6.4230  |   39.86    |        0.0430       | tensor(138, device='cuda:0') |    0.5252    |
+|     91    |    vanilla    |  256   |  5.8691  |   43.62    |        1.0000       |              0               |    0.0000    |
+|     91    | vanilla_torch |  256   |  5.8694  |   43.62    |        1.0000       |              0               |    1.0000    |
+|     91    |   specdecode  |  257   |  3.2528  |   79.01    |        1.0000       | tensor(183, device='cuda:0') |     N/A      |
+|     91    |    specattn   |  260   |  3.3371  |   77.91    |        0.0117       | tensor(199, device='cuda:0') |    0.3736    |
+|     92    |    vanilla    |  256   |  5.8542  |   43.73    |        1.0000       |              0               |    0.0000    |
+|     92    | vanilla_torch |  256   |  5.8561  |   43.71    |        1.0000       |              0               |    1.0000    |
+|     92    |   specdecode  |  260   |  2.7859  |   93.33    |        1.0000       | tensor(197, device='cuda:0') |     N/A      |
+|     92    |    specattn   |  256   |  4.4803  |   57.14    |        0.0195       | tensor(173, device='cuda:0') |    0.4525    |
+|     93    |    vanilla    |  256   |  5.8513  |   43.75    |        1.0000       |              0               |    0.0000    |
+|     93    | vanilla_torch |  256   |  5.8585  |   43.70    |        1.0000       |              0               |    1.0000    |
+|     93    |   specdecode  |  257   |  4.5082  |   57.01    |        0.1367       | tensor(155, device='cuda:0') |     N/A      |
+|     93    |    specattn   |  256   |  5.3827  |   47.56    |        0.0117       | tensor(157, device='cuda:0') |    0.4658    |
+|     94    |    vanilla    |  256   |  5.8505  |   43.76    |        1.0000       |              0               |    0.0000    |
+|     94    | vanilla_torch |  256   |  5.8518  |   43.75    |        1.0000       |              0               |    1.0000    |
+|     94    |   specdecode  |  259   |  2.7223  |   95.14    |        1.0000       | tensor(195, device='cuda:0') |     N/A      |
+|     94    |    specattn   |  259   |  3.1948  |   81.07    |        0.0273       | tensor(198, device='cuda:0') |    0.4616    |
+|     95    |    vanilla    |  256   |  5.8624  |   43.67    |        1.0000       |              0               |    0.0000    |
+|     95    | vanilla_torch |  256   |  5.8622  |   43.67    |        1.0000       |              0               |    1.0000    |
+|     95    |   specdecode  |  260   |  2.4411  |   106.51   |        1.0000       | tensor(205, device='cuda:0') |     N/A      |
+|     95    |    specattn   |  256   |  6.1359  |   41.72    |        0.0430       | tensor(148, device='cuda:0') |    0.5083    |
+|     96    |    vanilla    |  256   |  5.8555  |   43.72    |        1.0000       |              0               |    0.0000    |
+|     96    | vanilla_torch |  256   |  5.8537  |   43.73    |        1.0000       |              0               |    1.0000    |
+|     96    |   specdecode  |  258   |  3.2611  |   79.11    |        1.0000       | tensor(183, device='cuda:0') |     N/A      |
+|     96    |    specattn   |  260   |  3.0193  |   86.11    |        0.0273       | tensor(204, device='cuda:0') |    0.2931    |
+|     97    |    vanilla    |  256   |  5.8612  |   43.68    |        1.0000       |              0               |    0.0000    |
+|     97    | vanilla_torch |  256   |  5.8615  |   43.67    |        1.0000       |              0               |    1.0000    |
+|     97    |   specdecode  |  258   |  3.2703  |   78.89    |        1.0000       | tensor(184, device='cuda:0') |     N/A      |
+|     97    |    specattn   |  259   |  5.1077  |   50.71    |        0.0234       | tensor(167, device='cuda:0') |    0.5329    |
+|     98    |    vanilla    |  256   |  5.8770  |   43.56    |        1.0000       |              0               |    0.0000    |
+|     98    | vanilla_torch |  256   |  5.8771  |   43.56    |        1.0000       |              0               |    1.0000    |
+|     98    |   specdecode  |  256   |  3.8517  |   66.46    |        1.0000       | tensor(174, device='cuda:0') |     N/A      |
+|     98    |    specattn   |  256   |  5.6760  |   45.10    |        0.0078       | tensor(159, device='cuda:0') |    0.5031    |
+|     99    |    vanilla    |  256   |  5.8571  |   43.71    |        1.0000       |              0               |    0.0000    |
+|     99    | vanilla_torch |  256   |  5.8571  |   43.71    |        1.0000       |              0               |    1.0000    |
+|     99    |   specdecode  |  258   |  3.0188  |   85.46    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|     99    |    specattn   |  260   |  5.3235  |   48.84    |        0.0547       | tensor(161, device='cuda:0') |    0.4961    |
+|    100    |    vanilla    |  256   |  5.8575  |   43.70    |        1.0000       |              0               |    0.0000    |
+|    100    | vanilla_torch |  256   |  5.8579  |   43.70    |        1.0000       |              0               |    1.0000    |
+|    100    |   specdecode  |  257   |  3.0799  |   83.44    |        1.0000       | tensor(185, device='cuda:0') |     N/A      |
+|    100    |    specattn   |  256   |  4.3631  |   58.67    |        0.0430       | tensor(173, device='cuda:0') |    0.4186    |
+|    101    |    vanilla    |  256   |  5.8635  |   43.66    |        1.0000       |              0               |    0.0000    |
+|    101    | vanilla_torch |  256   |  5.8604  |   43.68    |        1.0000       |              0               |    1.0000    |
+|    101    |   specdecode  |  258   |  3.7402  |   68.98    |        1.0000       | tensor(173, device='cuda:0') |     N/A      |
+|    101    |    specattn   |  256   |  4.6270  |   55.33    |        0.0234       | tensor(170, device='cuda:0') |    0.4672    |
+|    102    |    vanilla    |  256   |  5.8500  |   43.76    |        1.0000       |              0               |    0.0000    |
+|    102    | vanilla_torch |  256   |  5.8477  |   43.78    |        1.0000       |              0               |    1.0000    |
+|    102    |   specdecode  |  260   |  2.9962  |   86.78    |        1.0000       | tensor(190, device='cuda:0') |     N/A      |
+|    102    |    specattn   |  259   |  3.5508  |   72.94    |        0.0352       | tensor(191, device='cuda:0') |    0.4297    |
+|    103    |    vanilla    |  256   |  5.8655  |   43.65    |        1.0000       |              0               |    0.0000    |
+|    103    | vanilla_torch |  256   |  5.8598  |   43.69    |        1.0000       |              0               |    1.0000    |
+|    103    |   specdecode  |  256   |  2.6698  |   95.89    |        1.0000       | tensor(195, device='cuda:0') |     N/A      |
+|    103    |    specattn   |  258   |  4.4418  |   58.08    |        0.0312       | tensor(174, device='cuda:0') |    0.6003    |
+|    104    |    vanilla    |  256   |  5.8495  |   43.76    |        1.0000       |              0               |    0.0000    |
+|    104    | vanilla_torch |  256   |  5.8507  |   43.76    |        1.0000       |              0               |    1.0000    |
+|    104    |   specdecode  |  260   |  2.6693  |   97.40    |        1.0000       | tensor(197, device='cuda:0') |     N/A      |
+|    104    |    specattn   |  257   |  2.8772  |   89.32    |        0.0352       | tensor(202, device='cuda:0') |    0.3843    |
+|    105    |    vanilla    |  256   |  5.8721  |   43.60    |        1.0000       |              0               |    0.0000    |
+|    105    | vanilla_torch |  256   |  5.8693  |   43.62    |        1.0000       |              0               |    1.0000    |
+|    105    |   specdecode  |  258   |  2.5487  |   101.23   |        1.0000       | tensor(201, device='cuda:0') |     N/A      |
+|    105    |    specattn   |  260   |  5.5899  |   46.51    |        0.0195       | tensor(159, device='cuda:0') |    0.4369    |
+|    106    |    vanilla    |  256   |  5.8654  |   43.65    |        1.0000       |              0               |    0.0000    |
+|    106    | vanilla_torch |  256   |  5.8629  |   43.66    |        1.0000       |              0               |    1.0000    |
+|    106    |   specdecode  |  258   |  4.0778  |   63.27    |        1.0000       | tensor(166, device='cuda:0') |     N/A      |
+|    106    |    specattn   |  259   |  5.8090  |   44.59    |        0.0469       | tensor(154, device='cuda:0') |    0.4449    |
+|    107    |    vanilla    |  256   |  5.8546  |   43.73    |        1.0000       |              0               |    0.0000    |
+|    107    | vanilla_torch |  256   |  5.8546  |   43.73    |        1.0000       |              0               |    1.0000    |
+|    107    |   specdecode  |  260   |  3.6930  |   70.40    |        1.0000       | tensor(174, device='cuda:0') |     N/A      |
+|    107    |    specattn   |  258   |  4.0289  |   64.04    |        0.0234       | tensor(181, device='cuda:0') |    0.5354    |
+|    108    |    vanilla    |  256   |  5.8631  |   43.66    |        1.0000       |              0               |    0.0000    |
+|    108    | vanilla_torch |  256   |  5.8583  |   43.70    |        1.0000       |              0               |    1.0000    |
+|    108    |   specdecode  |  259   |  3.3299  |   77.78    |        1.0000       | tensor(183, device='cuda:0') |     N/A      |
+|    108    |    specattn   |   8    | 12.4938  |    0.64    |        0.0117       |  tensor(5, device='cuda:0')  |    0.3918    |
+|    109    |    vanilla    |  256   |  5.8585  |   43.70    |        1.0000       |              0               |    0.0000    |
+|    109    | vanilla_torch |  256   |  5.8563  |   43.71    |        1.0000       |              0               |    1.0000    |
+|    109    |   specdecode  |  257   |  3.4532  |   74.42    |        1.0000       | tensor(177, device='cuda:0') |     N/A      |
+|    109    |    specattn   |  256   |  3.2889  |   77.84    |        0.0195       | tensor(194, device='cuda:0') |    0.4887    |
+|    110    |    vanilla    |  256   |  5.8629  |   43.66    |        1.0000       |              0               |    0.0000    |
+|    110    | vanilla_torch |  256   |  5.8694  |   43.62    |        1.0000       |              0               |    1.0000    |
+|    110    |   specdecode  |  258   |  4.0673  |   63.43    |        1.0000       | tensor(169, device='cuda:0') |     N/A      |
+|    110    |    specattn   |  257   |  5.1321  |   50.08    |        0.0273       | tensor(168, device='cuda:0') |    0.5154    |
+|    111    |    vanilla    |  256   |  5.8526  |   43.74    |        1.0000       |              0               |    0.0000    |
+|    111    | vanilla_torch |  256   |  5.8569  |   43.71    |        1.0000       |              0               |    1.0000    |
+|    111    |   specdecode  |  259   |  2.5330  |   102.25   |        1.0000       | tensor(200, device='cuda:0') |     N/A      |
+|    111    |    specattn   |   32   | 11.9700  |    2.67    |        0.0117       | tensor(14, device='cuda:0')  |    0.5779    |
+|    112    |    vanilla    |  256   |  5.8482  |   43.77    |        1.0000       |              0               |    0.0000    |
+|    112    | vanilla_torch |  256   |  5.8559  |   43.72    |        1.0000       |              0               |    1.0000    |
+|    112    |   specdecode  |  259   |  2.5263  |   102.52   |        1.0000       | tensor(200, device='cuda:0') |     N/A      |
+|    112    |    specattn   |  256   |  5.2690  |   48.59    |        0.0586       | tensor(157, device='cuda:0') |    0.4927    |
+|    113    |    vanilla    |  256   |  5.8564  |   43.71    |        1.0000       |              0               |    0.0000    |
+|    113    | vanilla_torch |  256   |  5.8596  |   43.69    |        1.0000       |              0               |    1.0000    |
+|    113    |   specdecode  |  260   |  4.0134  |   64.78    |        1.0000       | tensor(168, device='cuda:0') |     N/A      |
+|    113    |    specattn   |  256   |  4.9221  |   52.01    |        0.0117       | tensor(166, device='cuda:0') |    0.3292    |
+|    114    |    vanilla    |  256   |  5.8458  |   43.79    |        1.0000       |              0               |    0.0000    |
+|    114    | vanilla_torch |  256   |  5.8486  |   43.77    |        1.0000       |              0               |    1.0000    |
+|    114    |   specdecode  |  259   |  3.3192  |   78.03    |        0.4727       | tensor(180, device='cuda:0') |     N/A      |
+|    114    |    specattn   |  257   |  3.8621  |   66.54    |        0.0625       | tensor(184, device='cuda:0') |    0.4682    |
+|    115    |    vanilla    |  256   |  5.8616  |   43.67    |        1.0000       |              0               |    0.0000    |
+|    115    | vanilla_torch |  256   |  5.8619  |   43.67    |        1.0000       |              0               |    1.0000    |
+|    115    |   specdecode  |  259   |  3.3434  |   77.47    |        1.0000       | tensor(183, device='cuda:0') |     N/A      |
+|    115    |    specattn   |  257   |  3.5222  |   72.97    |        0.0234       | tensor(191, device='cuda:0') |    0.4273    |
+|    116    |    vanilla    |  256   |  5.8557  |   43.72    |        1.0000       |              0               |    0.0000    |
+|    116    | vanilla_torch |  256   |  5.8589  |   43.69    |        1.0000       |              0               |    1.0000    |
+|    116    |   specdecode  |  257   |  3.2530  |   79.00    |        1.0000       | tensor(181, device='cuda:0') |     N/A      |
+|    116    |    specattn   |  259   |  4.8423  |   53.49    |        0.0391       | tensor(167, device='cuda:0') |    0.4889    |
+|    117    |    vanilla    |  256   |  5.8469  |   43.78    |        1.0000       |              0               |    0.0000    |
+|    117    | vanilla_torch |  256   |  5.8548  |   43.73    |        1.0000       |              0               |    1.0000    |
+|    117    |   specdecode  |  259   |  2.4750  |   104.65   |        1.0000       | tensor(201, device='cuda:0') |     N/A      |
+|    117    |    specattn   |  260   |  4.8395  |   53.72    |        0.0742       | tensor(168, device='cuda:0') |    0.4030    |
+|    118    |    vanilla    |  256   |  5.8624  |   43.67    |        1.0000       |              0               |    0.0000    |
+|    118    | vanilla_torch |  256   |  5.8549  |   43.72    |        1.0000       |              0               |    1.0000    |
+|    118    |   specdecode  |  257   |  2.8963  |   88.73    |        1.0000       | tensor(191, device='cuda:0') |     N/A      |
+|    118    |    specattn   |  256   |  7.5053  |   34.11    |        0.0703       | tensor(121, device='cuda:0') |    0.4008    |
+|    119    |    vanilla    |  256   |  5.8777  |   43.55    |        1.0000       |              0               |    0.0000    |
+|    119    | vanilla_torch |  256   |  5.8732  |   43.59    |        1.0000       |              0               |    1.0000    |
+|    119    |   specdecode  |  259   |  4.1213  |   62.84    |        1.0000       | tensor(173, device='cuda:0') |     N/A      |
+|    119    |    specattn   |  259   |  3.7081  |   69.85    |        0.0586       | tensor(196, device='cuda:0') |    0.3671    |
+|    120    |    vanilla    |  256   |  5.8497  |   43.76    |        1.0000       |              0               |    0.0000    |
+|    120    | vanilla_torch |  256   |  5.8508  |   43.75    |        1.0000       |              0               |    1.0000    |
+|    120    |   specdecode  |  256   |  3.3868  |   75.59    |        1.0000       | tensor(176, device='cuda:0') |     N/A      |
+|    120    |    specattn   |   15   | 11.9846  |    1.25    |        0.0078       |  tensor(7, device='cuda:0')  |    0.5840    |
+|    121    |    vanilla    |  256   |  5.8595  |   43.69    |        1.0000       |              0               |    0.0000    |
+|    121    | vanilla_torch |  256   |  5.8547  |   43.73    |        1.0000       |              0               |    1.0000    |
+|    121    |   specdecode  |  259   |  3.1971  |   81.01    |        0.0664       | tensor(185, device='cuda:0') |     N/A      |
+|    121    |    specattn   |  260   |  4.4893  |   57.92    |        0.0547       | tensor(176, device='cuda:0') |    0.5090    |
+|    122    |    vanilla    |  256   |  5.8511  |   43.75    |        1.0000       |              0               |    0.0000    |
+|    122    | vanilla_torch |  256   |  5.8550  |   43.72    |        1.0000       |              0               |    1.0000    |
+|    122    |   specdecode  |  259   |  2.8287  |   91.56    |        1.0000       | tensor(193, device='cuda:0') |     N/A      |
+|    122    |    specattn   |  257   |  3.2700  |   78.59    |        0.0234       | tensor(195, device='cuda:0') |    0.3935    |
+|    123    |    vanilla    |  256   |  5.8584  |   43.70    |        1.0000       |              0               |    0.0000    |
+|    123    | vanilla_torch |  256   |  5.8580  |   43.70    |        1.0000       |              0               |    1.0000    |
+|    123    |   specdecode  |  259   |  2.5642  |   101.01   |        1.0000       | tensor(200, device='cuda:0') |     N/A      |
+|    123    |    specattn   |  260   |  3.5056  |   74.17    |        0.0312       | tensor(194, device='cuda:0') |    0.4517    |
+|    124    |    vanilla    |  256   |  5.8501  |   43.76    |        1.0000       |              0               |    0.0000    |
+|    124    | vanilla_torch |  256   |  5.8542  |   43.73    |        1.0000       |              0               |    1.0000    |
+|    124    |   specdecode  |  258   |  2.9887  |   86.32    |        1.0000       | tensor(188, device='cuda:0') |     N/A      |
+|    124    |    specattn   |  256   |  5.8518  |   43.75    |        0.0430       | tensor(148, device='cuda:0') |    0.5269    |
+|    125    |    vanilla    |  256   |  5.8533  |   43.74    |        1.0000       |              0               |    0.0000    |
+|    125    | vanilla_torch |  256   |  5.8545  |   43.73    |        1.0000       |              0               |    1.0000    |
+|    125    |   specdecode  |  260   |  3.5599  |   73.04    |        1.0000       | tensor(178, device='cuda:0') |     N/A      |
+|    125    |    specattn   |  256   |  4.8066  |   53.26    |        0.0312       | tensor(166, device='cuda:0') |    0.5308    |
+|    126    |    vanilla    |  256   |  5.8590  |   43.69    |        1.0000       |              0               |    0.0000    |
+|    126    | vanilla_torch |  256   |  5.8607  |   43.68    |        1.0000       |              0               |    1.0000    |
+|    126    |   specdecode  |  258   |  3.2007  |   80.61    |        1.0000       | tensor(184, device='cuda:0') |     N/A      |
+|    126    |    specattn   |  256   |  6.2572  |   40.91    |        0.0469       | tensor(142, device='cuda:0') |    0.5700    |
+|    127    |    vanilla    |  256   |  5.8702  |   43.61    |        1.0000       |              0               |    0.0000    |
+|    127    | vanilla_torch |  256   |  5.8722  |   43.59    |        1.0000       |              0               |    1.0000    |
+|    127    |   specdecode  |  258   |  3.2268  |   79.96    |        1.0000       | tensor(188, device='cuda:0') |     N/A      |
+|    127    |    specattn   |  257   |  5.0526  |   50.86    |        0.0781       | tensor(170, device='cuda:0') |    0.3841    |
+|    128    |    vanilla    |  256   |  5.8536  |   43.73    |        1.0000       |              0               |    0.0000    |
+|    128    | vanilla_torch |  256   |  5.8578  |   43.70    |        1.0000       |              0               |    1.0000    |
+|    128    |   specdecode  |  256   |  3.5194  |   72.74    |        1.0000       | tensor(175, device='cuda:0') |     N/A      |
+|    128    |    specattn   |  257   |  5.6986  |   45.10    |        0.0781       | tensor(151, device='cuda:0') |    0.4312    |
+|    129    |    vanilla    |  256   |  5.8626  |   43.67    |        1.0000       |              0               |    0.0000    |
+|    129    | vanilla_torch |  256   |  5.8641  |   43.66    |        1.0000       |              0               |    1.0000    |
+|    129    |   specdecode  |  260   |  3.2062  |   81.09    |        1.0000       | tensor(188, device='cuda:0') |     N/A      |
+|    129    |    specattn   |  258   |  4.2890  |   60.15    |        0.0781       | tensor(179, device='cuda:0') |    0.4934    |
+|    130    |    vanilla    |  256   |  5.8547  |   43.73    |        1.0000       |              0               |    0.0000    |
+|    130    | vanilla_torch |  256   |  5.8561  |   43.72    |        1.0000       |              0               |    1.0000    |
+|    130    |   specdecode  |  256   |  3.2112  |   79.72    |        1.0000       | tensor(182, device='cuda:0') |     N/A      |
+|    130    |    specattn   |  257   |  6.2814  |   40.91    |        0.0273       | tensor(142, device='cuda:0') |    0.4823    |
+|    131    |    vanilla    |  256   |  5.8532  |   43.74    |        1.0000       |              0               |    0.0000    |
+|    131    | vanilla_torch |  256   |  5.8523  |   43.74    |        1.0000       |              0               |    1.0000    |
+|    131    |   specdecode  |  258   |  2.7095  |   95.22    |        1.0000       | tensor(196, device='cuda:0') |     N/A      |
+|    131    |    specattn   |   70   | 10.5996  |    6.60    |        0.0117       | tensor(49, device='cuda:0')  |    0.6541    |
+|    132    |    vanilla    |  256   |  5.8686  |   43.62    |        1.0000       |              0               |    0.0000    |
+|    132    | vanilla_torch |  256   |  5.8679  |   43.63    |        1.0000       |              0               |    1.0000    |
+|    132    |   specdecode  |  257   |  2.8461  |   90.30    |        1.0000       | tensor(194, device='cuda:0') |     N/A      |
+|    132    |    specattn   |  257   |  5.8945  |   43.60    |        0.0195       | tensor(153, device='cuda:0') |    0.5669    |
+|    133    |    vanilla    |  256   |  5.8612  |   43.68    |        1.0000       |              0               |    0.0000    |
+|    133    | vanilla_torch |  256   |  5.8602  |   43.68    |        1.0000       |              0               |    1.0000    |
+|    133    |   specdecode  |  260   |  3.2445  |   80.14    |        1.0000       | tensor(187, device='cuda:0') |     N/A      |
+|    133    |    specattn   |  256   |  6.4498  |   39.69    |        0.0117       | tensor(141, device='cuda:0') |    0.5100    |
+|    134    |    vanilla    |  256   |  5.8555  |   43.72    |        1.0000       |              0               |    0.0000    |
+|    134    | vanilla_torch |  256   |  5.8572  |   43.71    |        1.0000       |              0               |    1.0000    |
+|    134    |   specdecode  |  257   |  3.9952  |   64.33    |        1.0000       | tensor(166, device='cuda:0') |     N/A      |
+|    134    |    specattn   |  260   |  3.2123  |   80.94    |        0.0195       | tensor(200, device='cuda:0') |    0.2667    |
+|    135    |    vanilla    |  256   |  5.8640  |   43.66    |        1.0000       |              0               |    0.0000    |
+|    135    | vanilla_torch |  256   |  5.8610  |   43.68    |        1.0000       |              0               |    1.0000    |
+|    135    |   specdecode  |  260   |  3.1296  |   83.08    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|    135    |    specattn   |  256   | 12.9170  |   19.82    |        0.0195       | tensor(23, device='cuda:0')  |    0.6470    |
+|    136    |    vanilla    |  256   |  5.8465  |   43.79    |        1.0000       |              0               |    0.0000    |
+|    136    | vanilla_torch |  256   |  5.8502  |   43.76    |        1.0000       |              0               |    1.0000    |
+|    136    |   specdecode  |  260   |  3.5454  |   73.33    |        1.0000       | tensor(176, device='cuda:0') |     N/A      |
+|    136    |    specattn   |  256   |  5.2052  |   49.18    |        0.0391       | tensor(156, device='cuda:0') |    0.4351    |
+|    137    |    vanilla    |  256   |  5.8552  |   43.72    |        1.0000       |              0               |    0.0000    |
+|    137    | vanilla_torch |  256   |  5.8554  |   43.72    |        1.0000       |              0               |    1.0000    |
+|    137    |   specdecode  |  258   |  3.1704  |   81.38    |        1.0000       | tensor(184, device='cuda:0') |     N/A      |
+|    137    |    specattn   |  256   |  3.4298  |   74.64    |        0.0273       | tensor(192, device='cuda:0') |    0.4758    |
+|    138    |    vanilla    |  256   |  5.8789  |   43.55    |        1.0000       |              0               |    0.0000    |
+|    138    | vanilla_torch |  256   |  5.8817  |   43.52    |        1.0000       |              0               |    1.0000    |
+|    138    |   specdecode  |  256   |  3.7225  |   68.77    |        1.0000       | tensor(184, device='cuda:0') |     N/A      |
+|    138    |    specattn   |  257   |  6.5564  |   39.20    |        0.0312       | tensor(154, device='cuda:0') |    0.4554    |
+|    139    |    vanilla    |  256   |  5.8525  |   43.74    |        1.0000       |              0               |    0.0000    |
+|    139    | vanilla_torch |  256   |  5.8591  |   43.69    |        1.0000       |              0               |    1.0000    |
+|    139    |   specdecode  |  256   |  2.5405  |   100.77   |        1.0000       | tensor(198, device='cuda:0') |     N/A      |
+|    139    |    specattn   |  260   |  3.5440  |   73.36    |        0.0312       | tensor(194, device='cuda:0') |    0.3568    |
+|    140    |    vanilla    |  256   |  5.8680  |   43.63    |        1.0000       |              0               |    0.0000    |
+|    140    | vanilla_torch |  256   |  5.8674  |   43.63    |        1.0000       |              0               |    1.0000    |
+|    140    |   specdecode  |  258   |  4.3215  |   59.70    |        1.0000       | tensor(163, device='cuda:0') |     N/A      |
+|    140    |    specattn   |  258   |  5.0800  |   50.79    |        0.0469       | tensor(166, device='cuda:0') |    0.5771    |
+|    141    |    vanilla    |  256   |  5.8596  |   43.69    |        1.0000       |              0               |    0.0000    |
+|    141    | vanilla_torch |  256   |  5.8606  |   43.68    |        1.0000       |              0               |    1.0000    |
+|    141    |   specdecode  |  258   |  4.4889  |   57.48    |        1.0000       | tensor(158, device='cuda:0') |     N/A      |
+|    141    |    specattn   |  257   |  3.4445  |   74.61    |        0.0312       | tensor(194, device='cuda:0') |    0.3639    |
+|    142    |    vanilla    |  256   |  5.8593  |   43.69    |        1.0000       |              0               |    0.0000    |
+|    142    | vanilla_torch |  256   |  5.8623  |   43.67    |        1.0000       |              0               |    1.0000    |
+|    142    |   specdecode  |  257   |  2.7612  |   93.07    |        1.0000       | tensor(195, device='cuda:0') |     N/A      |
+|    142    |    specattn   |  258   |  5.1198  |   50.39    |        0.0703       | tensor(164, device='cuda:0') |    0.3614    |
+|    143    |    vanilla    |  256   |  5.8487  |   43.77    |        1.0000       |              0               |    0.0000    |
+|    143    | vanilla_torch |  256   |  5.8518  |   43.75    |        1.0000       |              0               |    1.0000    |
+|    143    |   specdecode  |  260   |  2.7341  |   95.10    |        0.1133       | tensor(196, device='cuda:0') |     N/A      |
+|    143    |    specattn   |  259   |  6.2311  |   41.57    |        0.0234       | tensor(141, device='cuda:0') |    0.3915    |
+|    144    |    vanilla    |  256   |  5.8488  |   43.77    |        1.0000       |              0               |    0.0000    |
+|    144    | vanilla_torch |  256   |  5.8480  |   43.78    |        1.0000       |              0               |    1.0000    |
+|    144    |   specdecode  |  258   |  3.6263  |   71.15    |        1.0000       | tensor(174, device='cuda:0') |     N/A      |
+|    144    |    specattn   |  258   |  4.7821  |   53.95    |        0.0273       | tensor(166, device='cuda:0') |    0.6081    |
+|    145    |    vanilla    |  256   |  5.8644  |   43.65    |        1.0000       |              0               |    0.0000    |
+|    145    | vanilla_torch |  256   |  5.8690  |   43.62    |        1.0000       |              0               |    1.0000    |
+|    145    |   specdecode  |  260   |  2.4885  |   104.48   |        1.0000       | tensor(205, device='cuda:0') |     N/A      |
+|    145    |    specattn   |  256   |  6.6690  |   38.39    |        0.0391       | tensor(138, device='cuda:0') |    0.4281    |
+|    146    |    vanilla    |  256   |  5.8533  |   43.74    |        1.0000       |              0               |    0.0000    |
+|    146    | vanilla_torch |  256   |  5.8519  |   43.75    |        1.0000       |              0               |    1.0000    |
+|    146    |   specdecode  |  257   |  3.3195  |   77.42    |        0.5430       | tensor(180, device='cuda:0') |     N/A      |
+|    146    |    specattn   |  258   |  5.2436  |   49.20    |        0.0273       | tensor(161, device='cuda:0') |    0.4459    |
+|    147    |    vanilla    |  256   |  5.8522  |   43.74    |        1.0000       |              0               |    0.0000    |
+|    147    | vanilla_torch |  256   |  5.8523  |   43.74    |        1.0000       |              0               |    1.0000    |
+|    147    |   specdecode  |  257   |  3.1662  |   81.17    |        1.0000       | tensor(183, device='cuda:0') |     N/A      |
+|    147    |    specattn   |  256   |  5.5972  |   45.74    |        0.0273       | tensor(151, device='cuda:0') |    0.4817    |
+|    148    |    vanilla    |  256   |  5.8550  |   43.72    |        1.0000       |              0               |    0.0000    |
+|    148    | vanilla_torch |  256   |  5.8547  |   43.73    |        1.0000       |              0               |    1.0000    |
+|    148    |   specdecode  |  257   |  3.7661  |   68.24    |        1.0000       | tensor(169, device='cuda:0') |     N/A      |
+|    148    |    specattn   |  256   |  4.0391  |   63.38    |        0.0234       | tensor(179, device='cuda:0') |    0.3215    |
+|    149    |    vanilla    |  256   |  5.8674  |   43.63    |        1.0000       |              0               |    0.0000    |
+|    149    | vanilla_torch |  256   |  5.8675  |   43.63    |        1.0000       |              0               |    1.0000    |
+|    149    |   specdecode  |  258   |  2.9642  |   87.04    |        0.0156       | tensor(191, device='cuda:0') |     N/A      |
+|    149    |    specattn   |  259   |  4.8191  |   53.74    |        0.0430       | tensor(171, device='cuda:0') |    0.3678    |
+|    150    |    vanilla    |  256   |  5.8524  |   43.74    |        1.0000       |              0               |    0.0000    |
+|    150    | vanilla_torch |  256   |  5.8499  |   43.76    |        1.0000       |              0               |    1.0000    |
+|    150    |   specdecode  |  257   |  2.6844  |   95.74    |        1.0000       | tensor(194, device='cuda:0') |     N/A      |
+|    150    |    specattn   |  258   |  3.8936  |   66.26    |        0.1016       | tensor(184, device='cuda:0') |    0.4002    |
+|    151    |    vanilla    |  256   |  5.8501  |   43.76    |        1.0000       |              0               |    0.0000    |
+|    151    | vanilla_torch |  256   |  5.8475  |   43.78    |        1.0000       |              0               |    1.0000    |
+|    151    |   specdecode  |  257   |  2.8231  |   91.03    |        1.0000       | tensor(191, device='cuda:0') |     N/A      |
+|    151    |    specattn   |  259   |  5.1521  |   50.27    |        0.0195       | tensor(161, device='cuda:0') |    0.4913    |
+|    152    |    vanilla    |  256   |  5.8653  |   43.65    |        1.0000       |              0               |    0.0000    |
+|    152    | vanilla_torch |  256   |  5.8667  |   43.64    |        1.0000       |              0               |    1.0000    |
+|    152    |   specdecode  |  258   |  3.4137  |   75.58    |        1.0000       | tensor(180, device='cuda:0') |     N/A      |
+|    152    |    specattn   |  258   |  3.6217  |   71.24    |        0.0664       | tensor(191, device='cuda:0') |    0.3410    |
+|    153    |    vanilla    |  256   |  5.8406  |   43.83    |        1.0000       |              0               |    0.0000    |
+|    153    | vanilla_torch |  256   |  5.8428  |   43.81    |        1.0000       |              0               |    1.0000    |
+|    153    |   specdecode  |  256   |  2.5256  |   101.36   |        1.0000       | tensor(196, device='cuda:0') |     N/A      |
+|    153    |    specattn   |  256   |  4.7795  |   53.56    |        0.0312       | tensor(164, device='cuda:0') |    0.5365    |
+|    154    |    vanilla    |  256   |  5.8508  |   43.75    |        1.0000       |              0               |    0.0000    |
+|    154    | vanilla_torch |  256   |  5.8494  |   43.76    |        1.0000       |              0               |    1.0000    |
+|    154    |   specdecode  |  260   |  2.8606  |   90.89    |        1.0000       | tensor(193, device='cuda:0') |     N/A      |
+|    154    |    specattn   |  256   |  7.6910  |   33.29    |        0.0156       | tensor(115, device='cuda:0') |    0.5473    |
+|    155    |    vanilla    |  256   |  5.8652  |   43.65    |        1.0000       |              0               |    0.0000    |
+|    155    | vanilla_torch |  256   |  5.8598  |   43.69    |        1.0000       |              0               |    1.0000    |
+|    155    |   specdecode  |  259   |  3.2421  |   79.89    |        1.0000       | tensor(184, device='cuda:0') |     N/A      |
+|    155    |    specattn   |  259   |  3.4227  |   75.67    |        0.0234       | tensor(195, device='cuda:0') |    0.3861    |
+|    156    |    vanilla    |  256   |  5.8447  |   43.80    |        1.0000       |              0               |    0.0000    |
+|    156    | vanilla_torch |  256   |  5.8443  |   43.80    |        1.0000       |              0               |    1.0000    |
+|    156    |   specdecode  |  260   |  2.4439  |   106.39   |        1.0000       | tensor(203, device='cuda:0') |     N/A      |
+|    156    |    specattn   |  259   |  4.0484  |   63.98    |        0.0586       | tensor(181, device='cuda:0') |    0.4323    |
+|    157    |    vanilla    |  256   |  5.8627  |   43.67    |        1.0000       |              0               |    0.0000    |
+|    157    | vanilla_torch |  256   |  5.8585  |   43.70    |        1.0000       |              0               |    1.0000    |
+|    157    |   specdecode  |  257   |  3.1073  |   82.71    |        1.0000       | tensor(186, device='cuda:0') |     N/A      |
+|    157    |    specattn   |  256   |  4.6494  |   55.06    |        0.0273       | tensor(171, device='cuda:0') |    0.3906    |
+|    158    |    vanilla    |  256   |  5.8663  |   43.64    |        1.0000       |              0               |    0.0000    |
+|    158    | vanilla_torch |  256   |  5.8685  |   43.62    |        1.0000       |              0               |    1.0000    |
+|    158    |   specdecode  |  256   |  3.7785  |   67.75    |        1.0000       | tensor(172, device='cuda:0') |     N/A      |
+|    158    |    specattn   |  256   |  8.5570  |   29.92    |        0.0195       | tensor(107, device='cuda:0') |    0.5441    |
+|    159    |    vanilla    |  256   |  5.8602  |   43.68    |        1.0000       |              0               |    0.0000    |
+|    159    | vanilla_torch |  256   |  5.8617  |   43.67    |        1.0000       |              0               |    1.0000    |
+|    159    |   specdecode  |  259   |  2.6250  |   98.67    |        1.0000       | tensor(200, device='cuda:0') |     N/A      |
+|    159    |    specattn   |  260   |  5.3098  |   48.97    |        0.0508       | tensor(164, device='cuda:0') |    0.4436    |
+|    160    |    vanilla    |  256   |  5.8550  |   43.72    |        1.0000       |              0               |    0.0000    |
+|    160    | vanilla_torch |  256   |  5.8562  |   43.71    |        1.0000       |              0               |    1.0000    |
+|    160    |   specdecode  |  259   |  2.5723  |   100.69   |        1.0000       | tensor(199, device='cuda:0') |     N/A      |
+|    160    |    specattn   |  256   |  7.0150  |   36.49    |        0.0469       | tensor(126, device='cuda:0') |    0.4582    |
+|    161    |    vanilla    |  256   |  5.8614  |   43.68    |        1.0000       |              0               |    0.0000    |
+|    161    | vanilla_torch |  256   |  5.8592  |   43.69    |        1.0000       |              0               |    1.0000    |
+|    161    |   specdecode  |  260   |  3.0161  |   86.20    |        1.0000       | tensor(190, device='cuda:0') |     N/A      |
+|    161    |    specattn   |  258   |  4.4975  |   57.37    |        0.0625       | tensor(175, device='cuda:0') |    0.4975    |
+|    162    |    vanilla    |  256   |  5.8533  |   43.74    |        1.0000       |              0               |    0.0000    |
+|    162    | vanilla_torch |  256   |  5.8577  |   43.70    |        1.0000       |              0               |    1.0000    |
+|    162    |   specdecode  |  257   |  3.1290  |   82.14    |        1.0000       | tensor(185, device='cuda:0') |     N/A      |
+|    162    |    specattn   |  258   |  4.6826  |   55.10    |        0.0234       | tensor(171, device='cuda:0') |    0.2795    |
+|    163    |    vanilla    |  256   |  5.8459  |   43.79    |        1.0000       |              0               |    0.0000    |
+|    163    | vanilla_torch |  256   |  5.8401  |   43.83    |        1.0000       |              0               |    1.0000    |
+|    163    |   specdecode  |  260   |  2.9229  |   88.95    |        1.0000       | tensor(190, device='cuda:0') |     N/A      |
+|    163    |    specattn   |  259   |  3.0380  |   85.25    |        0.0117       | tensor(200, device='cuda:0') |    0.4174    |
+|    164    |    vanilla    |  256   |  5.8750  |   43.57    |        1.0000       |              0               |    0.0000    |
+|    164    | vanilla_torch |  256   |  5.8662  |   43.64    |        1.0000       |              0               |    1.0000    |
+|    164    |   specdecode  |  257   |  3.0780  |   83.50    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|    164    |    specattn   |  260   |  5.5536  |   46.82    |        0.0078       | tensor(162, device='cuda:0') |    0.5015    |
+|    165    |    vanilla    |  256   |  5.8512  |   43.75    |        1.0000       |              0               |    0.0000    |
+|    165    | vanilla_torch |  256   |  5.8516  |   43.75    |        1.0000       |              0               |    1.0000    |
+|    165    |   specdecode  |  259   |  2.5673  |   100.88   |        0.3281       | tensor(199, device='cuda:0') |     N/A      |
+|    165    |    specattn   |  257   |  4.0110  |   64.07    |        0.0156       | tensor(180, device='cuda:0') |    0.4632    |
+|    166    |    vanilla    |  256   |  5.8707  |   43.61    |        1.0000       |              0               |    0.0000    |
+|    166    | vanilla_torch |  256   |  5.8732  |   43.59    |        1.0000       |              0               |    1.0000    |
+|    166    |   specdecode  |  260   |  4.8389  |   53.73    |        1.0000       | tensor(157, device='cuda:0') |     N/A      |
+|    166    |    specattn   |  256   |  9.0061  |   28.43    |        0.0273       | tensor(101, device='cuda:0') |    0.4709    |
+|    167    |    vanilla    |  256   |  5.8510  |   43.75    |        1.0000       |              0               |    0.0000    |
+|    167    | vanilla_torch |  256   |  5.8526  |   43.74    |        1.0000       |              0               |    1.0000    |
+|    167    |   specdecode  |  256   |  2.4183  |   105.86   |        1.0000       | tensor(200, device='cuda:0') |     N/A      |
+|    167    |    specattn   |  256   |  6.7145  |   38.13    |        0.0352       | tensor(132, device='cuda:0') |    0.6209    |
+|    168    |    vanilla    |  256   |  5.8585  |   43.70    |        1.0000       |              0               |    0.0000    |
+|    168    | vanilla_torch |  256   |  5.8578  |   43.70    |        1.0000       |              0               |    1.0000    |
+|    168    |   specdecode  |  260   |  3.5494  |   73.25    |        1.0000       | tensor(179, device='cuda:0') |     N/A      |
+|    168    |    specattn   |  259   |  4.4249  |   58.53    |        0.0352       | tensor(176, device='cuda:0') |    0.4471    |
+|    169    |    vanilla    |  256   |  5.8644  |   43.65    |        1.0000       |              0               |    0.0000    |
+|    169    | vanilla_torch |  256   |  5.8617  |   43.67    |        1.0000       |              0               |    1.0000    |
+|    169    |   specdecode  |  260   |  3.8526  |   67.49    |        0.0742       | tensor(174, device='cuda:0') |     N/A      |
+|    169    |    specattn   |  256   |  5.2157  |   49.08    |        0.0195       | tensor(161, device='cuda:0') |    0.5235    |
+|    170    |    vanilla    |  256   |  5.8552  |   43.72    |        1.0000       |              0               |    0.0000    |
+|    170    | vanilla_torch |  256   |  5.8556  |   43.72    |        1.0000       |              0               |    1.0000    |
+|    170    |   specdecode  |  256   |  2.5295  |   101.21   |        1.0000       | tensor(197, device='cuda:0') |     N/A      |
+|    170    |    specattn   |  256   |  5.4326  |   47.12    |        0.0547       | tensor(154, device='cuda:0') |    0.4825    |
+|    171    |    vanilla    |  256   |  5.8580  |   43.70    |        1.0000       |              0               |    0.0000    |
+|    171    | vanilla_torch |  256   |  5.8602  |   43.68    |        1.0000       |              0               |    1.0000    |
+|    171    |   specdecode  |  259   |  2.5446  |   101.78   |        1.0000       | tensor(200, device='cuda:0') |     N/A      |
+|    171    |    specattn   |  256   |  3.6923  |   69.33    |        0.0195       | tensor(186, device='cuda:0') |    0.6022    |
+|    172    |    vanilla    |  256   |  5.8532  |   43.74    |        1.0000       |              0               |    0.0000    |
+|    172    | vanilla_torch |  256   |  5.8610  |   43.68    |        1.0000       |              0               |    1.0000    |
+|    172    |   specdecode  |  259   |  3.3822  |   76.58    |        1.0000       | tensor(180, device='cuda:0') |     N/A      |
+|    172    |    specattn   |  173   |  6.9848  |   24.77    |        0.0039       | tensor(127, device='cuda:0') |    0.5243    |
+|    173    |    vanilla    |  256   |  5.8489  |   43.77    |        1.0000       |              0               |    0.0000    |
+|    173    | vanilla_torch |  256   |  5.8531  |   43.74    |        1.0000       |              0               |    1.0000    |
+|    173    |   specdecode  |  256   |  2.8186  |   90.82    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|    173    |    specattn   |  256   |  3.4344  |   74.54    |        0.0156       | tensor(190, device='cuda:0') |    0.3952    |
+|    174    |    vanilla    |  256   |  5.8661  |   43.64    |        1.0000       |              0               |    0.0000    |
+|    174    | vanilla_torch |  256   |  5.8640  |   43.66    |        1.0000       |              0               |    1.0000    |
+|    174    |   specdecode  |  258   |  2.7605  |   93.46    |        1.0000       | tensor(196, device='cuda:0') |     N/A      |
+|    174    |    specattn   |  256   |  6.6453  |   38.52    |        0.0820       | tensor(137, device='cuda:0') |    0.5029    |
+|    175    |    vanilla    |  256   |  5.8569  |   43.71    |        1.0000       |              0               |    0.0000    |
+|    175    | vanilla_torch |  256   |  5.8576  |   43.70    |        1.0000       |              0               |    1.0000    |
+|    175    |   specdecode  |  257   |  4.9916  |   51.49    |        1.0000       | tensor(143, device='cuda:0') |     N/A      |
+|    175    |    specattn   |  256   |  8.3940  |   30.50    |        0.0156       | tensor(103, device='cuda:0') |    0.6448    |
+|    176    |    vanilla    |  256   |  5.8569  |   43.71    |        1.0000       |              0               |    0.0000    |
+|    176    | vanilla_torch |  256   |  5.8545  |   43.73    |        1.0000       |              0               |    1.0000    |
+|    176    |   specdecode  |  256   |  2.6952  |   94.98    |        1.0000       | tensor(194, device='cuda:0') |     N/A      |
+|    176    |    specattn   |  258   |  3.3250  |   77.59    |        0.0742       | tensor(196, device='cuda:0') |    0.2664    |
+|    177    |    vanilla    |  256   |  5.8442  |   43.80    |        1.0000       |              0               |    0.0000    |
+|    177    | vanilla_torch |  256   |  5.8477  |   43.78    |        1.0000       |              0               |    1.0000    |
+|    177    |   specdecode  |  258   |  2.8368  |   90.95    |        1.0000       | tensor(191, device='cuda:0') |     N/A      |
+|    177    |    specattn   |  256   |  5.4601  |   46.89    |        0.0195       | tensor(154, device='cuda:0') |    0.4563    |
+|    178    |    vanilla    |  256   |  5.8488  |   43.77    |        1.0000       |              0               |    0.0000    |
+|    178    | vanilla_torch |  256   |  5.8497  |   43.76    |        1.0000       |              0               |    1.0000    |
+|    178    |   specdecode  |  256   |  3.4812  |   73.54    |        1.0000       | tensor(175, device='cuda:0') |     N/A      |
+|    178    |    specattn   |  260   |  3.7039  |   70.20    |        0.0117       | tensor(190, device='cuda:0') |    0.4414    |
+|    179    |    vanilla    |  256   |  5.8415  |   43.82    |        1.0000       |              0               |    0.0000    |
+|    179    | vanilla_torch |  256   |  5.8446  |   43.80    |        1.0000       |              0               |    1.0000    |
+|    179    |   specdecode  |  260   |  3.0719  |   84.64    |        1.0000       | tensor(186, device='cuda:0') |     N/A      |
+|    179    |    specattn   |  257   |  5.8413  |   44.00    |        0.0508       | tensor(146, device='cuda:0') |    0.4267    |
+|    180    |    vanilla    |  256   |  5.8634  |   43.66    |        1.0000       |              0               |    0.0000    |
+|    180    | vanilla_torch |  256   |  5.8633  |   43.66    |        1.0000       |              0               |    1.0000    |
+|    180    |   specdecode  |  258   |  3.9425  |   65.44    |        1.0000       | tensor(170, device='cuda:0') |     N/A      |
+|    180    |    specattn   |  260   |  4.2211  |   61.60    |        0.0273       | tensor(183, device='cuda:0') |    0.4074    |
+|    181    |    vanilla    |  256   |  5.8737  |   43.58    |        1.0000       |              0               |    0.0000    |
+|    181    | vanilla_torch |  256   |  5.8800  |   43.54    |        1.0000       |              0               |    1.0000    |
+|    181    |   specdecode  |  259   |  4.0493  |   63.96    |        1.0000       | tensor(177, device='cuda:0') |     N/A      |
+|    181    |    specattn   |  257   |  3.6586  |   70.25    |        0.0625       | tensor(196, device='cuda:0') |    0.2761    |
+|    182    |    vanilla    |  256   |  5.8492  |   43.77    |        1.0000       |              0               |    0.0000    |
+|    182    | vanilla_torch |  256   |  5.8487  |   43.77    |        1.0000       |              0               |    1.0000    |
+|    182    |   specdecode  |  257   |  3.3294  |   77.19    |        1.0000       | tensor(179, device='cuda:0') |     N/A      |
+|    182    |    specattn   |  256   |  6.2350  |   41.06    |        0.0117       | tensor(138, device='cuda:0') |    0.5702    |
+|    183    |    vanilla    |  256   |  5.8598  |   43.69    |        1.0000       |              0               |    0.0000    |
+|    183    | vanilla_torch |  256   |  5.8595  |   43.69    |        1.0000       |              0               |    1.0000    |
+|    183    |   specdecode  |  256   |  2.8668  |   89.30    |        1.0000       | tensor(191, device='cuda:0') |     N/A      |
+|    183    |    specattn   |  257   |  5.5722  |   46.12    |        0.0117       | tensor(155, device='cuda:0') |    0.4988    |
+|    184    |    vanilla    |  256   |  5.8648  |   43.65    |        1.0000       |              0               |    0.0000    |
+|    184    | vanilla_torch |  256   |  5.8672  |   43.63    |        1.0000       |              0               |    1.0000    |
+|    184    |   specdecode  |  257   |  3.0232  |   85.01    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|    184    |    specattn   |  256   |  8.3389  |   30.70    |        0.0352       | tensor(110, device='cuda:0') |    0.5977    |
+|    185    |    vanilla    |  256   |  5.8488  |   43.77    |        1.0000       |              0               |    0.0000    |
+|    185    | vanilla_torch |  256   |  5.8502  |   43.76    |        1.0000       |              0               |    1.0000    |
+|    185    |   specdecode  |  257   |  2.8597  |   89.87    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|    185    |    specattn   |  258   |  3.5326  |   73.03    |        0.0547       | tensor(190, device='cuda:0') |    0.4454    |
+|    186    |    vanilla    |  256   |  5.8692  |   43.62    |        1.0000       |              0               |    0.0000    |
+|    186    | vanilla_torch |  256   |  5.8664  |   43.64    |        1.0000       |              0               |    1.0000    |
+|    186    |   specdecode  |  257   |  3.9682  |   64.77    |        1.0000       | tensor(167, device='cuda:0') |     N/A      |
+|    186    |    specattn   |  257   |  6.0942  |   42.17    |        0.0742       | tensor(147, device='cuda:0') |    0.4234    |
+|    187    |    vanilla    |  256   |  5.8746  |   43.58    |        1.0000       |              0               |    0.0000    |
+|    187    | vanilla_torch |  256   |  5.8721  |   43.60    |        1.0000       |              0               |    1.0000    |
+|    187    |   specdecode  |  257   |  2.6656  |   96.41    |        1.0000       | tensor(199, device='cuda:0') |     N/A      |
+|    187    |    specattn   |  260   |  3.9202  |   66.32    |        0.0391       | tensor(190, device='cuda:0') |    0.3478    |
+|    188    |    vanilla    |  256   |  5.8742  |   43.58    |        1.0000       |              0               |    0.0000    |
+|    188    | vanilla_torch |  256   |  5.8748  |   43.58    |        1.0000       |              0               |    1.0000    |
+|    188    |   specdecode  |  257   |  2.6064  |   98.60    |        1.0000       | tensor(201, device='cuda:0') |     N/A      |
+|    188    |    specattn   |  259   |  4.4477  |   58.23    |        0.0352       | tensor(180, device='cuda:0') |    0.4915    |
+|    189    |    vanilla    |  256   |  5.8542  |   43.73    |        1.0000       |              0               |    0.0000    |
+|    189    | vanilla_torch |  256   |  5.8573  |   43.71    |        1.0000       |              0               |    1.0000    |
+|    189    |   specdecode  |  260   |  4.3195  |   60.19    |        1.0000       | tensor(161, device='cuda:0') |     N/A      |
+|    189    |    specattn   |  257   |  5.5800  |   46.06    |        0.0625       | tensor(152, device='cuda:0') |    0.5943    |
+|    190    |    vanilla    |  256   |  5.8576  |   43.70    |        1.0000       |              0               |    0.0000    |
+|    190    | vanilla_torch |  256   |  5.8600  |   43.69    |        1.0000       |              0               |    1.0000    |
+|    190    |   specdecode  |  257   |  2.5520  |   100.71   |        0.0391       | tensor(198, device='cuda:0') |     N/A      |
+|    190    |    specattn   |  258   |  4.7278  |   54.57    |        0.0195       | tensor(170, device='cuda:0') |    0.3742    |
+|    191    |    vanilla    |  256   |  5.8729  |   43.59    |        1.0000       |              0               |    0.0000    |
+|    191    | vanilla_torch |  256   |  5.8788  |   43.55    |        1.0000       |              0               |    1.0000    |
+|    191    |   specdecode  |  259   |  3.3462  |   77.40    |        1.0000       | tensor(186, device='cuda:0') |     N/A      |
+|    191    |    specattn   |  259   |  4.5312  |   57.16    |        0.0859       | tensor(178, device='cuda:0') |    0.3525    |
+|    192    |    vanilla    |  256   |  5.8620  |   43.67    |        1.0000       |              0               |    0.0000    |
+|    192    | vanilla_torch |  256   |  5.8606  |   43.68    |        1.0000       |              0               |    1.0000    |
+|    192    |   specdecode  |  256   |  3.5895  |   71.32    |        1.0000       | tensor(174, device='cuda:0') |     N/A      |
+|    192    |    specattn   |  259   |  3.4162  |   75.82    |        0.0078       | tensor(195, device='cuda:0') |    0.3242    |
+|    193    |    vanilla    |  256   |  5.8632  |   43.66    |        1.0000       |              0               |    0.0000    |
+|    193    | vanilla_torch |  256   |  5.8660  |   43.64    |        1.0000       |              0               |    1.0000    |
+|    193    |   specdecode  |  256   |  3.1451  |   81.40    |        1.0000       | tensor(184, device='cuda:0') |     N/A      |
+|    193    |    specattn   |  206   | 13.3305  |   15.45    |        0.0234       | tensor(14, device='cuda:0')  |    0.6319    |
+|    194    |    vanilla    |  256   |  5.8564  |   43.71    |        1.0000       |              0               |    0.0000    |
+|    194    | vanilla_torch |  256   |  5.8571  |   43.71    |        1.0000       |              0               |    1.0000    |
+|    194    |   specdecode  |  256   |  2.9642  |   86.36    |        1.0000       | tensor(188, device='cuda:0') |     N/A      |
+|    194    |    specattn   |  258   |  4.7612  |   54.19    |        0.0078       | tensor(169, device='cuda:0') |    0.4746    |
+|    195    |    vanilla    |  256   |  5.8619  |   43.67    |        1.0000       |              0               |    0.0000    |
+|    195    | vanilla_torch |  256   |  5.8624  |   43.67    |        1.0000       |              0               |    1.0000    |
+|    195    |   specdecode  |  256   |  4.3671  |   58.62    |        1.0000       | tensor(160, device='cuda:0') |     N/A      |
+|    195    |    specattn   |  256   |  4.0468  |   63.26    |        0.0117       | tensor(181, device='cuda:0') |    0.3420    |
+|    196    |    vanilla    |  256   |  5.8793  |   43.54    |        1.0000       |              0               |    0.0000    |
+|    196    | vanilla_torch |  256   |  5.8797  |   43.54    |        1.0000       |              0               |    1.0000    |
+|    196    |   specdecode  |  258   |  3.4584  |   74.60    |        1.0000       | tensor(188, device='cuda:0') |     N/A      |
+|    196    |    specattn   |  259   |  4.9907  |   51.90    |        0.0195       | tensor(179, device='cuda:0') |    0.5221    |
+|    197    |    vanilla    |  256   |  5.8708  |   43.61    |        1.0000       |              0               |    0.0000    |
+|    197    | vanilla_torch |  256   |  5.8643  |   43.65    |        1.0000       |              0               |    1.0000    |
+|    197    |   specdecode  |  256   |  4.0796  |   62.75    |        1.0000       | tensor(167, device='cuda:0') |     N/A      |
+|    197    |    specattn   |  257   |  4.7831  |   53.73    |        0.0391       | tensor(171, device='cuda:0') |    0.4546    |
+|    198    |    vanilla    |  256   |  5.8549  |   43.72    |        1.0000       |              0               |    0.0000    |
+|    198    | vanilla_torch |  256   |  5.8489  |   43.77    |        1.0000       |              0               |    1.0000    |
+|    198    |   specdecode  |  259   |  3.0051  |   86.19    |        1.0000       | tensor(189, device='cuda:0') |     N/A      |
+|    198    |    specattn   |  256   |  6.1673  |   41.51    |        0.0312       | tensor(140, device='cuda:0') |    0.5323    |
+|    199    |    vanilla    |  256   |  5.8669  |   43.63    |        1.0000       |              0               |    0.0000    |
+|    199    | vanilla_torch |  256   |  5.8682  |   43.63    |        1.0000       |              0               |    1.0000    |
+|    199    |   specdecode  |  257   |  3.6633  |   70.15    |        1.0000       | tensor(176, device='cuda:0') |     N/A      |
+|    199    |    specattn   |  258   |  3.9472  |   65.36    |        0.0312       | tensor(187, device='cuda:0') |    0.4786    |
++-----------+---------------+--------+----------+------------+---------------------+------------------------------+--------------+
+
+Conclusion:
+SpecAttn provides a 1.06x speedup over vanilla with 0.0337 accuracy.
+Average KV reduction: 0.4597
+Gamma value: 4, Temperature: 0.0, Top_p: 0.95
