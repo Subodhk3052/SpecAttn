@@ -7,6 +7,7 @@ import seaborn as sns
 from datasets import load_dataset
 from scipy.ndimage import zoom
 import os
+import json
 
 # Create output directory for visualizations
 os.makedirs("attention_viz", exist_ok=True)
@@ -15,35 +16,24 @@ os.makedirs("attention_viz", exist_ok=True)
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"Using device: {device}")
 
+MAX_SEQ_LEN = 1024
+
 # Load a small text dataset
-def load_text_dataset(num_samples=5):
-    # Option 1: Use HuggingFace dataset
-    try:
-        dataset = load_dataset("ag_news", split="test")
-        # Extract just the text portion and take a small sample
-        texts = [item["text"] for item in dataset[:num_samples]]
-    except:
-        # Option 2: Fallback to hardcoded examples if dataset loading fails
-        texts = [
-            "The new healthcare policy aims to provide coverage for all citizens by next year.",
-            "Scientists discovered a new species of deep-sea creatures near the Mariana Trench.",
-            "The stock market reached record highs following the Federal Reserve announcement.",
-            "Plants create energy through a process known as photosynthesis using sunlight.",
-            "The locally owned restaurant celebrated its tenth anniversary with special menu."
-        ][:num_samples]
-    
-    # Truncate to approx. 20 words
-    word_limit = 50
-    truncated_texts = []
-    for text in texts:
+def load_text_dataset(data_task, num_samples=5):
+    """
+    Load a list of texts from a list of dicts (data_task), using the 'context' key from each dict.
+    Truncate each text to 50 words. Return up to num_samples texts.
+    """
+    texts = []
+    for item in data_task[:num_samples]:
+        text = item.get("context", "")
         words = text.split()
-        if len(words) > word_limit:
-            truncated_text = " ".join(words[:word_limit])
+        if len(words) > MAX_SEQ_LEN:
+            truncated_text = " ".join(words[:MAX_SEQ_LEN])
         else:
             truncated_text = text
-        truncated_texts.append(truncated_text)
-    
-    return truncated_texts
+        texts.append(truncated_text)
+    return texts
 
 # Function to load model and tokenizer with single inference step capability
 def load_model_and_tokenizer(model_id):
@@ -94,6 +84,101 @@ def get_model_attention(model, tokenizer, text):
     
     return avg_attention_per_layer, tokens
 
+# Function to calculate top-p nucleus token counts
+def calculate_top_p_nucleus(attention_matrices, p_values=[0.9, 0.95, 0.99]):
+    """
+    Calculate the average number of tokens in the top-p nucleus for each layer.
+    
+    Args:
+        attention_matrices: List of attention matrices for each layer
+        p_values: List of p values to analyze
+    
+    Returns:
+        Dictionary with p values as keys and lists of average token counts per layer
+    """
+    nucleus_stats = {p: [] for p in p_values}
+    
+    for layer_idx, layer_attention in enumerate(attention_matrices):
+        # For each layer, we'll analyze the attention distribution for each query position
+        seq_len = layer_attention.shape[0]
+        
+        layer_nucleus_counts = {p: [] for p in p_values}
+        
+        # For each query position (row in attention matrix)
+        for query_pos in range(seq_len-1, seq_len):
+            attention_dist = layer_attention[query_pos]
+            
+            # Sort attention weights in descending order
+            sorted_attention = np.sort(attention_dist)[::-1]
+            cumsum_attention = np.cumsum(sorted_attention)
+            
+            # For each p value, find how many tokens are needed to reach cumulative probability p
+            for p in p_values:
+                # Find the number of tokens needed to reach cumulative probability >= p
+                nucleus_size = np.argmax(cumsum_attention >= p) + 1
+                # Handle edge case where p is never reached (shouldn't happen with valid attention)
+                if cumsum_attention[-1] < p:
+                    nucleus_size = seq_len
+                layer_nucleus_counts[p].append(nucleus_size)
+        
+        # Average across all query positions for this layer
+        for p in p_values:
+            avg_nucleus_size = np.mean(layer_nucleus_counts[p])
+            nucleus_stats[p].append(avg_nucleus_size)
+    
+    return nucleus_stats
+
+# Function to plot top-p nucleus analysis
+def plot_top_p_nucleus(small_nucleus_stats, large_nucleus_stats, small_model_name, large_model_name, p_values=[0.9, 0.95, 0.99], save_path=None):
+    """
+    Plot the average number of tokens in top-p nucleus across layers for both models.
+    """
+    fig, axes = plt.subplots(1, len(p_values), figsize=(18, 6))
+    if len(p_values) == 1:
+        axes = [axes]
+    
+    colors = {'small': '#1f77b4', 'large': '#ff7f0e'}
+    
+    for i, p in enumerate(p_values):
+        ax = axes[i]
+        
+        # Get data for this p value
+        small_data = small_nucleus_stats[p]
+        large_data = large_nucleus_stats[p]
+        
+        # Create layer indices
+        small_layers = list(range(len(small_data)))
+        large_layers = list(range(len(large_data)))
+        
+        # Plot lines
+        ax.plot(small_layers, small_data, marker='o', linewidth=2, 
+                color=colors['small'], label=small_model_name, markersize=6)
+        ax.plot(large_layers, large_data, marker='s', linewidth=2, 
+                color=colors['large'], label=large_model_name, markersize=6)
+        
+        ax.set_title(f'Top-p Nucleus Size (p={p})', fontsize=14, fontweight='bold')
+        ax.set_xlabel('Layer', fontsize=12)
+        ax.set_ylabel('Average Number of Tokens', fontsize=12)
+        ax.grid(True, alpha=0.3)
+        ax.legend(fontsize=10)
+        
+        # Set reasonable y-axis limits
+        all_data = small_data + large_data
+        y_min = max(0, min(all_data) - 1)
+        y_max = max(all_data) + 1
+        ax.set_ylim(y_min, y_max)
+    
+    plt.suptitle('Top-p Nucleus Token Count Analysis Across Layers', fontsize=16, fontweight='bold')
+    plt.tight_layout()
+    
+    if save_path:
+        try:
+            plt.savefig(save_path, dpi=300, bbox_inches='tight')
+        except Exception as e:
+            print(f"Failed to save figure to {save_path}: {e}")
+    
+    return fig
+
 # Basic visualization function for attention comparison
 def visualize_attention(attn_data_small, attn_data_large, text, save_path=None):
     small_model_attn, small_tokens = attn_data_small
@@ -137,7 +222,10 @@ def visualize_attention(attn_data_small, attn_data_large, text, save_path=None):
     plt.tight_layout()
     
     if save_path:
-        plt.savefig(save_path)
+        try:
+            plt.savefig(save_path)
+        except Exception as e:
+            print(f"Failed to save figure to {save_path}: {e}")
     
     return fig
 
@@ -183,7 +271,10 @@ def compare_layer_attention(small_model_attn, large_model_attn, small_tokens, la
     plt.tight_layout()
     
     if save_path:
-        plt.savefig(save_path)
+        try:
+            plt.savefig(save_path)
+        except Exception as e:
+            print(f"Failed to save figure to {save_path}: {e}")
     
     return fig
 
@@ -273,7 +364,10 @@ def visualize_attention_diff(small_model_attn, large_model_attn, small_tokens, l
     plt.tight_layout()
     
     if save_path:
-        plt.savefig(save_path)
+        try:
+            plt.savefig(save_path)
+        except Exception as e:
+            print(f"Failed to save figure to {save_path}: {e}")
     
     return fig
 
@@ -378,26 +472,45 @@ def plot_attention_stats(stats_df, save_path=None):
     plt.tight_layout()
     
     if save_path:
-        plt.savefig(save_path)
+        try:
+            plt.savefig(save_path)
+        except Exception as e:
+            print(f"Failed to save figure to {save_path}: {e}")
     
     return fig
 
 # Main function to run all analyses
 def main():
     # Model IDs
-    small_model_id = "facebook/opt-125m"
-    # small_model_id = "JackFram/llama-68m"
+    small_model_id = "facebook/opt-350m"
+    # small_model_id = "JackFram/llama-160m"
     # large_model_id = "meta-llama/Llama-2-7b-hf"
     large_model_id = "facebook/opt-6.7b"
     
-    # Load the dataset
-    texts = load_text_dataset(num_samples=5)
+    # Top-p values to analyze
+    p_values = [0.9, 0.95, 0.99]
+    
+    # Example: Load data_task from a jsonl file (update path as needed)
+    data_task_path = "/home/annanyac/ml_sys_project/SpecAttn/gov_report.jsonl"  # <-- update this path as needed
+    try:
+        with open(data_task_path, "r") as f:
+            data_task = [json.loads(line) for line in f]
+    except Exception as e:
+        print(f"Failed to load data_task from {data_task_path}: {e}")
+        data_task = []
+    
+    # Load the dataset from data_task
+    texts = load_text_dataset(data_task, num_samples=5)
     
     # Load models and tokenizers
     small_model, small_tokenizer = load_model_and_tokenizer(small_model_id)
     large_model, large_tokenizer = load_model_and_tokenizer(large_model_id)
     
     print(f"Loaded both models. Starting analysis on {len(texts)} text samples...")
+    
+    # Initialize lists to store nucleus statistics across all texts
+    all_small_nucleus_stats = {p: [] for p in p_values}
+    all_large_nucleus_stats = {p: [] for p in p_values}
     
     # Process each text and analyze attention
     for i, text in enumerate(texts):
@@ -410,6 +523,26 @@ def main():
         # Get components from attention data
         small_model_attn, small_tokens = small_attn_data
         large_model_attn, large_tokens = large_attn_data
+        
+        # Calculate top-p nucleus statistics
+        small_nucleus_stats = calculate_top_p_nucleus(small_model_attn, p_values)
+        large_nucleus_stats = calculate_top_p_nucleus(large_model_attn, p_values)
+        
+        # Accumulate nucleus statistics
+        for p in p_values:
+            if i == 0:
+                all_small_nucleus_stats[p] = small_nucleus_stats[p].copy()
+                all_large_nucleus_stats[p] = large_nucleus_stats[p].copy()
+            else:
+                # Average with previous results
+                for layer_idx in range(len(all_small_nucleus_stats[p])):
+                    all_small_nucleus_stats[p][layer_idx] = (
+                        all_small_nucleus_stats[p][layer_idx] * i + small_nucleus_stats[p][layer_idx]
+                    ) / (i + 1)
+                for layer_idx in range(len(all_large_nucleus_stats[p])):
+                    all_large_nucleus_stats[p][layer_idx] = (
+                        all_large_nucleus_stats[p][layer_idx] * i + large_nucleus_stats[p][layer_idx]
+                    ) / (i + 1)
         
         # Basic visualization
         basic_viz = visualize_attention(
@@ -450,6 +583,17 @@ def main():
         )
         plt.close(stats_viz)
         
+        # Top-p nucleus visualization for this specific text
+        nucleus_viz = plot_top_p_nucleus(
+            small_nucleus_stats,
+            large_nucleus_stats,
+            "OPT-125m",
+            "OPT-6.7b",
+            p_values,
+            save_path=f"attention_viz/top_p_nucleus_{i}.png"
+        )
+        plt.close(nucleus_viz)
+        
         # Print some high-level comparative statistics
         print(f"\nComparative Statistics for: \"{text}\"")
         
@@ -463,18 +607,65 @@ def main():
         print(f"  Sparsity: {np.mean(small_last < 0.01):.4f}")
         print(f"  Entropy: {np.sum(-small_last * np.log(small_last + 1e-5)):.4f}")
         
-        print(f"Llama-2-7b (Last Layer):")
+        print(f"OPT-6.7b (Last Layer):")
         print(f"  Mean Attention: {np.mean(large_last):.4f}")
         print(f"  Max Attention: {np.max(large_last):.4f}")
         print(f"  Sparsity: {np.mean(large_last < 0.01):.4f}")
         print(f"  Entropy: {np.sum(-large_last * np.log(large_last + 1e-5)):.4f}")
+        
+        # Print top-p nucleus statistics for this text
+        print(f"\nTop-p Nucleus Statistics (Last Layer):")
+        for p in p_values:
+            small_nucleus_last = small_nucleus_stats[p][-1]
+            large_nucleus_last = large_nucleus_stats[p][-1]
+            print(f"  p={p}: OPT-125m={small_nucleus_last:.1f} tokens, OPT-6.7b={large_nucleus_last:.1f} tokens")
+    
+    # Create final averaged top-p nucleus visualization
+    final_nucleus_viz = plot_top_p_nucleus(
+        all_small_nucleus_stats,
+        all_large_nucleus_stats,
+        "OPT-125m",  
+        "OPT-6.7b",
+        p_values,
+        save_path="attention_viz/top_p_nucleus_averaged.png"
+    )
+    plt.close(final_nucleus_viz)
+    
+    # Print final averaged statistics
+    print(f"\n" + "="*60)
+    print("FINAL AVERAGED TOP-P NUCLEUS STATISTICS")
+    print("="*60)
+    
+    for p in p_values:
+        print(f"\nTop-p = {p}:")
+        print(f"  OPT-125m average nucleus sizes across layers: {[f'{x:.1f}' for x in all_small_nucleus_stats[p]]}")
+        print(f"  OPT-6.7b average nucleus sizes across layers: {[f'{x:.1f}' for x in all_large_nucleus_stats[p]]}")
+        
+        # Compare first, middle, and last layers
+        small_first = all_small_nucleus_stats[p][0]
+        small_middle = all_small_nucleus_stats[p][len(all_small_nucleus_stats[p])//2]
+        small_last = all_small_nucleus_stats[p][-1]
+        
+        large_first = all_large_nucleus_stats[p][0]
+        large_middle = all_large_nucleus_stats[p][len(all_large_nucleus_stats[p])//2]
+        large_last = all_large_nucleus_stats[p][-1]
+        
+        print(f"  Key layer comparison:")
+        print(f"    First layer: OPT-125m={small_first:.1f}, OPT-6.7b={large_first:.1f}")
+        print(f"    Middle layer: OPT-125m={small_middle:.1f}, OPT-6.7b={large_middle:.1f}")
+        print(f"    Last layer: OPT-125m={small_last:.1f}, OPT-6.7b={large_last:.1f}")
     
     # Clean up to free memory
     del small_model
     del large_model
     torch.cuda.empty_cache()
     
-    print("\nAnalysis complete. Visualizations saved to 'attention_viz/' directory.")
+    print(f"\n" + "="*60)
+    print("Analysis complete. Visualizations saved to 'attention_viz/' directory.")
+    print("Key new visualizations:")
+    print("- top_p_nucleus_averaged.png: Overall top-p nucleus analysis")
+    print("- top_p_nucleus_X.png: Per-text nucleus analysis")
+    print("="*60)
 
 if __name__ == "__main__":
     main()

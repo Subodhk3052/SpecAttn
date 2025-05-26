@@ -93,20 +93,20 @@ The implementation includes several optimizations:
 
 
 # Optimization Journey
-This section details the entire process of optimizing the SpecAttn framework. It describes the various experiments, benchamrking and new implementations done to get new insights for the optimization. This shall be useful for future work for inference optimization. 
+This section details the entire process of optimizing the SpecAttn framework. It describes the various experiments, benchmarking and new implementations done to get insights for the optimization. This shall be useful for future work for inference optimization. 
 ## Naive implementation
 In order to have **SpecAttn** to work, we need to have an optimized version sparse attention implementation. We use [BlockSparseAttentionWrapper](https://docs.flashinfer.ai/api/sparse.html) in order to first create sparse indices from arbitrary mask and then calculate the self-attention output. This is done at each layer of the verifier model.
-
-## Reducing number of planner generation
+Latency table :
+## Reducing number of planner generations
 It can be seen that SpecAttn is slower than speculative decoding with flash attention (it does surpass torch and flash attention implemetations) indicating that SpecAttn is detrimental to speculative decoding. Hence we started profiling the implementation to identify the bottlenecks. Below are some important highlights of the profiling (done using [cProfile](https://docs.python.org/3/library/profile.html)). 
 
 It can be observed that flashinfer implementation is taking up a significant protion of latency. To tackle this, we reduced the number of times we need to create the block sparse attention planner. Since we require only `num_layers_draft` (number of layers in draft model) planners, but we were creating it for every large layer, we optimized the framework by storing the planners so that it can be reduced of other verifer model, hence reducing the number of planner creations from `num_layers_verifier` `->` `num_layers_draft`. This yielded the following results, 
 
 ## Mask generation improvement
-Another thing to notice in the profiling output is that the mask generation process from draft model's attention weights also takes up significant time. In order to tackle that, we implemented an approximate sorting-free triton kernel to select the top-p nucleus indices. The idea is taken from   
+Another thing to notice in the profiling output is that the mask generation process from draft model's attention weights also takes up significant time. In order to tackle that, we implemented an approximate sorting-free triton kernel for top-p nucleus identification. The idea is taken from [Twilight](https://arxiv.org/pdf/2502.02770) work. This reduces the mask generation time significantly as shown in the below graph.
 
 ## Flashinfer's block sparse benchmarking
-
+From the profiling output, it can also be inferred that flashinfer's block sparse attention takes up significant time. Further, we need to check how much performance gain can be achieved by sparsifying the attention computation. It is surprising to see that using block sparse is detrimental to performance when cache length is higher. This indicates implementation of a better sparse attention kernels. 
 ## 
 
 ## Authors

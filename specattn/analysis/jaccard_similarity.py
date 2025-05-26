@@ -7,12 +7,16 @@ import seaborn as sns
 from datasets import load_dataset
 import os
 import json
-# small_model_id = "faceboo"
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
+
+
 small_model_id = "JackFram/llama-160m"
 large_model_id = "meta-llama/Llama-2-7b-hf"
+# small_model_id = "facebook/opt-350m"
 # large_model_id = "facebook/opt-6.7b"
 dataset_id = "wikitext"
-SAVE_DIR = f"attention_jaccard_{dataset_id}_{small_model_id.split('/')[-1]}_{large_model_id.split('/')[-1]}"
+SAVE_DIR = f"attention_efficient_mapping_{dataset_id}_{small_model_id.split('/')[-1]}_{large_model_id.split('/')[-1]}"
 COMPUTE_WEIGHT = 1.0
 # Create output directory for visualizations
 os.makedirs(f"{SAVE_DIR}", exist_ok=True)
@@ -26,21 +30,9 @@ SEQ_LENGTH = 512
 # Load a small text dataset
 def load_text_dataset(num_samples=5):
     # Option 1: Use HuggingFace dataset
-    try:
-        dataset = load_dataset(dataset_id, "wikitext-103-raw-v1", split="train")
-        # Extract just the text portion and take a small sample
-        texts = dataset.filter(lambda x: len(x["text"].split()) > SEQ_LENGTH)["text"][:num_samples]
-    except Exception as e:
-        # Option 2: Fallback to hardcoded examples if dataset loading fails
-        texts = [
-            "The new healthcare policy aims to provide coverage for all citizens by next year.",
-            "Scientists discovered a new species of deep-sea creatures near the Mariana Trench.",
-            "The stock market reached record highs following the Federal Reserve announcement.",
-            "Plants create energy through a process known as photosynthesis using sunlight.",
-            "The locally owned restaurant celebrated its tenth anniversary with special menu."
-        ][:num_samples]
-    
-    
+    dataset = load_dataset(dataset_id, "wikitext-103-raw-v1", split="train")
+    # Extract just the text portion and take a small sample
+    texts = dataset.filter(lambda x: len(x["text"].split()) > SEQ_LENGTH)["text"][:num_samples]
     return texts
 
 # Function to load model and tokenizer with single inference step capability
@@ -70,22 +62,21 @@ def load_model_and_tokenizer(model_id):
 
 
 
-def monotonic_dtw_mapping(score_array):
+def monotonic_dtw_mapping(score_array, visualize=False, save_path=None):
     """
-    Perform dynamic time warping with monotonicity constraint using an efficient
-    approach based on finding min(dp[i][j-1], dp[i-1][j-1]) and tracking the chosen path.
-    
-    Each column is mapped to exactly one row, and as columns increase,
-    the corresponding row indices must not decrease (monotonicity).
+    Perform dynamic time warping with monotonicity constraint and visualize the optimal path.
     
     Args:
         score_array: 2D numpy array where score_array[i,j] is the score of matching
-                    row i to column j
+                   row i to column j
+        visualize: Boolean flag to enable visualization
+        save_path: Path to save the visualization if needed
     
     Returns:
         Tuple containing:
         - Dictionary mapping row indices to lists of their corresponding column indices
         - Total score of the mapping
+        - If visualize=True, also returns the matplotlib figure
     """
     rows, cols = score_array.shape
     
@@ -125,6 +116,7 @@ def monotonic_dtw_mapping(score_array):
             else:
                 dp[i, j] = left
                 backtrack[i, j] = 1  # Left
+                
     # Find minimum cost in the last column
     min_idx = np.argmin(dp[1:, cols]) + 1
     total_distance = dp[min_idx, cols]
@@ -135,15 +127,19 @@ def monotonic_dtw_mapping(score_array):
     curr_row = min_idx
     curr_col = cols
     
+    # Store the path for visualization
+    path_coordinates = []
+    
     while curr_col > 0:
+        # Add current position to path (adjusted to 0-based indexing for visualization)
+        path_coordinates.append((curr_row - 1, curr_col - 1))
+        
         col_to_row[curr_col - 1] = curr_row - 1
         if backtrack[curr_row, curr_col] == 0:  # Diagonal
             curr_row -= 1
             curr_col -= 1
         else:  # Left
             curr_col -= 1
-        
-        # Map this column to the current row (0-based indexing)
     
     # Convert from column-to-row to row-to-columns mapping
     row_to_cols = {}
@@ -156,7 +152,77 @@ def monotonic_dtw_mapping(score_array):
     for row in row_to_cols:
         row_to_cols[row].sort()
     
+    # Visualize the DTW path if requested
+    if visualize:
+        fig = visualize_dtw_path(score_array, path_coordinates, row_to_cols, total_score, save_path)
+        return row_to_cols, total_score, fig
+    
     return row_to_cols, total_score
+
+def visualize_dtw_path(score_array, path_coordinates, row_to_cols, total_score, save_path=None):
+    """
+    Visualize the DTW optimal path on a grid with the score matrix as background.
+    
+    Args:
+        score_array: The original score matrix
+        path_coordinates: List of (row, col) tuples representing the path
+        row_to_cols: The mapping from rows to columns
+        total_score: The total score of the mapping
+        save_path: Path to save the visualization
+        
+    Returns:
+        The matplotlib figure
+    """
+    rows, cols = score_array.shape
+    
+    # Create figure and axes
+    fig, ax = plt.subplots(figsize=(12, 10))
+    
+    # Plot the score matrix as a heatmap
+    im = ax.imshow(score_array, cmap='viridis', aspect='auto', origin='lower')
+    plt.colorbar(im, ax=ax, label='Score')
+    
+    # Draw grid lines
+    for i in range(rows + 1):
+        ax.axhline(i - 0.5, color='gray', linestyle='-', alpha=0.3)
+    for j in range(cols + 1):
+        ax.axvline(j - 0.5, color='gray', linestyle='-', alpha=0.3)
+    
+    # Plot the path
+    path_x = [col for _, col in path_coordinates]
+    path_y = [row for row, _ in path_coordinates]
+    ax.plot(path_x, path_y, 'r-', linewidth=2.5, label='Optimal Path')
+    
+    # Plot the start and end points
+    if path_coordinates:
+        ax.plot(path_coordinates[-1][1], path_coordinates[-1][0], 'ro', markersize=10, label='Start')
+        ax.plot(path_coordinates[0][1], path_coordinates[0][0], 'rx', markersize=10, label='End')
+    
+    # Highlight cells that are part of the alignment
+    for row, cols_list in row_to_cols.items():
+        for col in cols_list:
+            rect = patches.Rectangle((col - 0.5, row - 0.5), 1, 1, linewidth=2, edgecolor='red', facecolor='none')
+            ax.add_patch(rect)
+    
+    # Add labels and title
+    ax.set_xlabel('Columns (Large Model Layers)')
+    ax.set_ylabel('Rows (Small Model Layers)')
+    ax.set_title(f'Dynamic Time Warping Alignment\nTotal Score: {total_score:.4f}')
+    
+    # Add tick labels
+    ax.set_xticks(np.arange(cols))
+    ax.set_yticks(np.arange(rows))
+    ax.set_xticklabels([f'L{j}' for j in range(cols)])
+    ax.set_yticklabels([f'S{i}' for i in range(rows)])
+    
+    plt.legend()
+    plt.tight_layout()
+    
+    if save_path:
+        plt.savefig(save_path, dpi=300)
+    
+    return fig
+
 
 def modified_dtw_mapping(score_array):
     """
@@ -396,7 +462,7 @@ def find_optimal_thresholds(small_model_attn, large_model_attn, len_tokens):
 def main():
 
     # Load the dataset
-    texts = load_text_dataset(num_samples=5)
+    texts = load_text_dataset(num_samples=20)
     
     # Load models and tokenizers
     small_model, small_tokenizer = load_model_and_tokenizer(small_model_id)
@@ -495,7 +561,7 @@ def main():
     best_mapping_argmax, best_score_argmax = modified_dtw_mapping(score_arr)
 
     # Find the best layer mapping
-    best_mapping_monotonic, best_score_monotonic = monotonic_dtw_mapping(score_arr)
+    best_mapping_monotonic, best_score_monotonic, fig = monotonic_dtw_mapping(score_arr, visualize=True, save_path=f"{SAVE_DIR}/monotonic_dtw_path.png")
 
     # Save the monotonic best mapping as a JSON file
     monotonic_best_mapping_json = {key.item(): val for key, val in best_mapping_monotonic.items()}

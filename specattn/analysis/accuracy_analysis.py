@@ -6,6 +6,8 @@ import torch.nn.functional as F
 from typing import Optional, Tuple, Dict, Any
 import json
 from datasets import load_dataset
+from tqdm import tqdm
+import os
 
 SEQ_LENGTH = 512 
 dataset_id = "wikitext"
@@ -386,21 +388,24 @@ if __name__ == "__main__":
     # Model initialization
     small_model_id = "facebook/opt-350m"
     large_model_id = "facebook/opt-6.7b"
-    
+    mapping_file = f"/zfsauton2/home/hshah2/mini_projects/attention_analysis/specAttn/LongSpec/longspec/attention_efficient_mapping_wikitext_opt-350m_opt-6.7b/monotonic_best_mapping.json"
+    # small_model_id = "JackFram/llama-160m"
+    # large_model_id = "meta-llama/Llama-2-7b-hf"
+    # mapping_file = f"/zfsauton2/home/hshah2/mini_projects/attention_analysis/specAttn/LongSpec/longspec/attention_efficient_mapping_wikitext_llama-160m_Llama-2-7b-hf/monotonic_best_mapping.json"
     spec_attn = SpecAttn(small_model_id, large_model_id, threshold=0.9)
-    
+    SAVE_DIR = f"accuracy_analysis_{dataset_id}_{small_model_id.split('/')[-1]}_{large_model_id.split('/')[-1]}"
+    os.makedirs(SAVE_DIR, exist_ok=True)    
     # Load best mapping from a file
-    mapping_file = f"attention_jaccard_wikitext_opt-350m_opt-6.7b/monotonic_best_mapping.json"
     spec_attn.load_best_mapping(mapping_file)
     
     # Create output file
     output_file = "attention_comparison_results.txt"
-    with open(output_file, "w") as f:
+    with open(os.path.join(SAVE_DIR, output_file), "w") as f:
         f.write("SPECIALIZED ATTENTION COMPARISON RESULTS\n")
         f.write("======================================\n\n")
         
         # Load the dataset
-        texts = load_text_dataset(num_samples=500)
+        texts = load_text_dataset(num_samples=100)
         
         # Initialize counters for accuracy calculation
         total_tokens = 0
@@ -409,7 +414,7 @@ if __name__ == "__main__":
         spec_standard_comparison = 0
         
         # Process each text in the dataset
-        for text in texts:
+        for text in tqdm(texts):
             # For each text, evaluate the last token prediction
             words = text.split()
             if len(words) <= 1:

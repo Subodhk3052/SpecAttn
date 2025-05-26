@@ -363,6 +363,7 @@ class LlamaAttention(nn.Module):
         
         if bsr_planner is not None:
             attn_output = self.flashinfer_attention_from_planner_impl(query_states, self.K_Cache, self.V_Cache, key_states, value_states, cache_seqlens=cache_lens,bsr=bsr_planner)
+
         
         else:
             attn_output = self.flashinfer_attention_impl(query_states, self.K_Cache, self.V_Cache, key_states, value_states, 
@@ -887,14 +888,9 @@ class LlamaModel(LlamaPreTrainedModel):
             allow = causal
 
         # build CSR index arrays
-        indptr, indices = [0], []
-        for i in range(num_q):
-            cols = torch.nonzero(allow[i], as_tuple=True)[0].tolist()
-            indices.extend(cols)
-            indptr.append(len(indices))
-        indptr_t = torch.tensor(indptr, dtype=torch.int32, device=attention_mask.device)
-        indices_t = torch.tensor(indices, dtype=torch.int32, device=attention_mask.device)
-
+        torch_csr = allow.to_sparse_csr()
+        indptr_t = torch_csr.crow_indices().to(torch.int32)
+        indices_t = torch_csr.col_indices().to(torch.int32)
         # plan wrapper
         ws = self.workspace
         bsr_planner = BlockSparseAttentionWrapper(ws)

@@ -3,6 +3,10 @@ import triton
 import triton.language as tl
 import time
 import matplotlib.pyplot as plt
+import os
+
+RESULTS_DIR = "results/sorting_free_nucleus_results"
+os.makedirs(RESULTS_DIR, exist_ok=True)
 
 """
 Sorting-free Top-p (Nucleus) Sampling Implementation
@@ -54,7 +58,6 @@ def top_p_naive(attn_weights, p):
     empty_rows = ~torch.any(nucleus_mask, dim=1)
     if torch.any(empty_rows):
         nucleus_mask[empty_rows, 0] = True
-    
     # Use advanced indexing to set True values in the mask
     for i in range(num_q):
         row_indices = indices[i][nucleus_mask[i]]
@@ -195,7 +198,7 @@ def top_p_kernel(
 # ------------------------------------------------------------------
 # Triton Kernel Wrapper
 # ------------------------------------------------------------------
-def top_p_triton(attn_weights, p, max_iter=10, block_size=128, output_mask=None):
+def top_p_triton(attn_weights, p, max_iter=5, block_size=128, output_mask=None):
     """
     Triton implementation of top-p sampling using binary search
     
@@ -233,7 +236,7 @@ def top_p_triton(attn_weights, p, max_iter=10, block_size=128, output_mask=None)
 # ------------------------------------------------------------------
 # Benchmarking
 # ------------------------------------------------------------------
-def benchmark_top_p(num_queries=256, kv_cache_size=768, p=0.9, max_iter=10, block_size=128, num_runs=10):
+def benchmark_top_p(num_queries=4, kv_cache_size=32768, p=0.9, max_iter=5, block_size=128, num_runs=10):
     """
     Benchmark different top-p implementations
     
@@ -407,12 +410,14 @@ def benchmark_sizes():
     plt.yscale('log')
     plt.legend()
     plt.grid(True)
+    plt.savefig(os.path.join(RESULTS_DIR, 'query_size_vs_time.png'))
+    plt.close()
     
     print("\n" + "="*50)
     print("Benchmarking with varying KV cache sizes (fixed queries = 256)")
     print("="*50)
     
-    kv_cache_sizes = [256, 512, 1024, 2048, 4096, 8192]
+    kv_cache_sizes = [256, 512, 1024, 2048, 4096, 8192, 16384, 32768]
     num_queries = 256
     
     naive_times = []
@@ -445,12 +450,13 @@ def benchmark_sizes():
     plt.yscale('log')
     plt.legend()
     plt.grid(True)
+    plt.savefig(os.path.join(RESULTS_DIR, 'kv_cache_size_vs_time.png'))
+    plt.close()
     
     # Plot speedup
     plt.figure(figsize=(12, 8))
     speedup_vs_naive = [naive/triton for naive, triton in zip(naive_times, triton_times)]
     speedup_vs_binary = [binary/triton for binary, triton in zip(binary_times, triton_times)]
-    
     plt.plot(kv_cache_sizes, speedup_vs_naive, 'o-', label='Speedup vs Naive PyTorch')
     plt.plot(kv_cache_sizes, speedup_vs_binary, 's-', label='Speedup vs Binary Search PyTorch')
     plt.xlabel('KV Cache Size')
@@ -459,6 +465,8 @@ def benchmark_sizes():
     plt.xscale('log')
     plt.grid(True)
     plt.legend()
+    plt.savefig(os.path.join(RESULTS_DIR, 'kv_cache_size_vs_speedup.png'))
+    plt.close()
     
     return {
         'query_sizes': query_sizes,
