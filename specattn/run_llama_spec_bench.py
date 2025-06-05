@@ -62,7 +62,7 @@ def calculate_accuracy(spec_output_ids, vanilla_output_ids):
 
 def get_args():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model_name", default="vicuna7b", type=str)
+    parser.add_argument("--model_name", default="llamaspec", type=str)
     parser.add_argument("--task", default="lcc", type=str, choices=[
         "gov_report", "qmsum", "multi_news", "lcc", "repobench-p"
     ])
@@ -243,7 +243,7 @@ if __name__ == "__main__":
                     temperature=args.temperature,
                 )
                 return 
-            cProfile.run('profile_spec_decoding()', sort='time')
+            # cProfile.run('profile_spec_decoding()', sort='time')
             
             spec_decode_output_ids, spec_decode_count, spec_decode_num, spec_decode_time, spec_decode_mask = llama_spec.spec_generate(
                 meta_prompt["input_ids"], 
@@ -292,7 +292,7 @@ if __name__ == "__main__":
                     temperature=args.temperature,
                     top_p=args.top_p,
                 )
-            cProfile.run('profile_spec_generate()', sort='time')
+            # cProfile.run('profile_spec_generate()', sort='time')
             spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_attn_generate(
                     meta_prompt["input_ids"], 
                     prompt_length=meta_prompt["length"], 

@@ -731,11 +731,9 @@ class LlamaAttention(nn.Module):
             # Update KV cache in place
             K_Cache[b, off:off+L_q] = key_states[b]
             V_Cache[b, off:off+L_q] = value_states[b]
-            # Build full KV sequence including both cache and new tokens
-            # This matches the original implementation's logic for keys_for_attn and values_for_attn
+            
             k_full = K_Cache[b, :off+L_q]  # [L_k, H, D]
             v_full = V_Cache[b, :off+L_q]  # [L_k, H, D]
-
             # Run attention operation
             out_run = bsr.run(query_states[b], k_full, v_full)  # [L_q, H, D]
 
@@ -996,7 +994,8 @@ class LlamaModel(LlamaPreTrainedModel):
         exec_type=None,
         tree_mask=None,
         induction_head=False,
-        draft_attn=None,
+        generation_step=None,
+        bsr_planner_worker=None,
         top_p=0.9,
         return_kv_reduction=False,
     ) -> Union[Tuple, BaseModelOutputWithPast]:
@@ -1018,24 +1017,25 @@ class LlamaModel(LlamaPreTrainedModel):
             position_embeddings = self.rotary_emb(hidden_states, position_ids)
         for idx, decoder_layer in enumerate(self.layers):
             kv_mask = None
-            if draft_attn is not None and exec_type == "specattn_decoding":
-                if not hasattr(self, "workspace"):
-                    self.workspace = torch.empty(1024*1024*128, dtype=torch.uint8, device=draft_attn[self.layer_mapping[idx]].device)
-                if self.layer_mapping[idx] not in self.custom_masks:
-                    self.custom_masks[self.layer_mapping[idx]] = self.get_custom_mask_triton(draft_attn[self.layer_mapping[idx]], top_p=top_p)
-                    self.bsr_planner[self.layer_mapping[idx]] = self.plan_from_mask(self.custom_masks[self.layer_mapping[idx]], cache_lens=cache_lens)
-                kv_mask = self.custom_masks[self.layer_mapping[idx]]
+            if generation_step is not None and exec_type == "specattn_decoding":
+                if self.layer_mapping[idx] not in self.bsr_planner:
+                    self.bsr_planner[self.layer_mapping[idx]] = bsr_planner_worker.get_bsr_planner_from_id(f"gen_{generation_step}_layer_{self.layer_mapping[idx]}")
+                kv_mask = None # no need for kv_mask when we have bsr planner generator
             if return_kv_reduction:
-                num_q, num_k = kv_mask.shape
-                num_kv_done += kv_mask.sum()
-                max_num_kv += num_q * num_k - (num_q * (num_q - 1) // 2) # in a causal mask
-                
+                # num_q, num_k = kv_mask.shape
+                # num_kv_done += kv_mask.sum()
+                # max_num_kv += num_q * num_k - (num_q * (num_q - 1) // 2) # in a causal mask
+                pass 
+            if exec_type == "specattn_decoding" and idx < 2:
+                tmp_exec_type = "decoding"
+            else:
+                tmp_exec_type = exec_type
             layer_outputs = decoder_layer(
                 hidden_states,
                 position_embeddings,
                 cache_lens,
                 flex_attn,
-                exec_type,
+                tmp_exec_type,
                 tree_mask,
                 induction_head,
                 kv_mask=None if exec_type != "specattn_decoding" else kv_mask, ## RED FLAG : CHANGE THIS TO KV_MASK
@@ -1050,7 +1050,6 @@ class LlamaModel(LlamaPreTrainedModel):
             kv_cache = layer_outputs[1]
         else:
             kv_cache = None
-        # add hidden states from the last decoder layer
         self.custom_masks.clear()
         self.bsr_planner.clear()
         if return_kv_reduction:

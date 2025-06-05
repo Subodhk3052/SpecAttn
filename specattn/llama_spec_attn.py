@@ -1,5 +1,7 @@
 from typing import Optional
 import time
+import queue
+import threading
 
 import torch
 from torch import nn
@@ -9,6 +11,7 @@ import json
 from llama import LlamaForCausalLM, LlamaRotaryEmbedding, LlamaRMSNorm, LlamaMLP, apply_rotary_pos_emb
 from specattn.triton_kernels.triton_tree_attn import attention as tree_attention
 from transformers import AutoModelForCausalLM, AutoTokenizer, OPTForCausalLM
+from torch.nn.utils.rnn import pad_sequence
 
 from dataclasses import dataclass
 import random
@@ -16,27 +19,28 @@ from flash_attn import flash_attn_func, flash_attn_with_kvcache
 from transformers import LlamaConfig
 from transformers.utils import ModelOutput
 from transformers.modeling_utils import PreTrainedModel
-
+from uuid import uuid4
 
 @dataclass
 class CausalLMOutputWithPast(ModelOutput):
     llm_loss: Optional[torch.FloatTensor] = None
     loss: Optional[torch.FloatTensor] = None
 
+        
 class LlamaSpecAttn(LlamaForCausalLM):
     def __init__(self, config, target_model_path, draft_model_path, mapping_path, top_p=0.9):
         super().__init__(config)
         model = LlamaForCausalLM.from_pretrained(target_model_path, torch_dtype=torch.float16, device_map="auto")
-        # self.draft_model = LlamaForCausalLM.from_pretrained(
+        self.draft_model = LlamaDraftForCausalLM.from_pretrained(
+            draft_model_path,
+            torch_dtype=torch.float16,
+            device_map="auto",
+        )
+        # self.draft_model = AutoModelForCausalLM.from_pretrained(
         #     draft_model_path,
         #     torch_dtype=self.dtype,
         #     device_map="auto",
         # )
-        self.draft_model = AutoModelForCausalLM.from_pretrained(
-            draft_model_path,
-            torch_dtype=self.dtype,
-            device_map="auto",
-        )
         self.model = model.model
         self.lm_head = model.lm_head
         self.top_p = top_p
@@ -48,7 +52,7 @@ class LlamaSpecAttn(LlamaForCausalLM):
             param.requires_grad = False
 
         for param in self.draft_model.model.parameters():
-            param.requires_grad = True
+            param.requires_grad = False
         self.load_best_mapping(mapping_path)
         self.planners = {}
         self.draft_model.eval()
@@ -196,6 +200,8 @@ class LlamaSpecAttn(LlamaForCausalLM):
         spec_buffer[:, 0] = output_ids[:, 0]
         spec_logits = output_ids.new_zeros((bsz, gamma + 1, self.vocab_size), dtype=torch.float32)
         spec_logits[:, 0] = logits
+        
+        self.draft_model(input_ids=input_ids, exec_type="prefill_torch")
 
         # spec tokens
         double_flag = False
@@ -211,38 +217,46 @@ class LlamaSpecAttn(LlamaForCausalLM):
         # record_time = time.time()
         # autoregressive decoding
         for out_index in range(1, max_gen_len):
-            # speculative decoding
-            first_zero_idx = (output_ids == 0).nonzero(as_tuple=False)[0, 1]  
-            temp_input_ids = torch.cat([input_ids, output_ids[:, :first_zero_idx]], dim=1)   
+            draft_attention_arr = []
             
+            # speculative decoding  
             for spec_steps in range(0, gamma):
                 # we should use draft_cache_lens for indexing hidden_states and output_ids, even position_ids.
                 # spec_steps is only used for checking different conditions.
                 # to avoid any confusion.
 
                 # cache lens is exactly the length of kv cache, so, it will also be the first one of position_ids.
-                if double_flag:
-                    curr_inputs = torch.cat([temp_input_ids, spec_buffer[:, 1:spec_steps+1]], dim=1)
-                else:
-                    curr_inputs = torch.cat([temp_input_ids, spec_buffer[:, 1:spec_steps+1]], dim=1)
-
-                draft_outputs = self.draft_model(input_ids=curr_inputs, output_attentions=True)
-                draft_attentions = draft_outputs.attentions
-                draft_logits = draft_outputs.logits
+                
                 if double_flag and (spec_steps == 0):
                     # double batch id, if double accept, then gather the -1 token, else, gather the -2 token.
+                    draft_outputs = self.draft_model(input_ids=next_spec_start_token[:, 0:2], exec_type="decoding_torch", cache_lens=draft_cache_lens, output_attentions=True)
+                    draft_attentions = draft_outputs.attentions
+                    draft_attention_arr.append(draft_attentions)
+                    draft_logits = draft_outputs.logits
                     draft_cache_lens += 1 + double_input
                     current_logp = F.log_softmax(draft_logits[:, -2:, :], dim=-1)
                     spec_buffer[:, spec_steps + 1] = current_logp.argmax(dim=-1)[range(bsz), double_input]
                     spec_logits[:, spec_steps + 1, :] = current_logp[range(bsz), double_input, :]
                 else:
+                    draft_outputs = self.draft_model(input_ids=spec_buffer[:, spec_steps, None], exec_type="decoding_torch", cache_lens=draft_cache_lens, output_attentions=True)
+                    draft_attentions = draft_outputs.attentions
+                    draft_logits = draft_outputs.logits
+                    draft_attention_arr.append(draft_attentions)
                     draft_cache_lens += 1
                     current_logp = F.log_softmax(draft_logits[:, -1, :], dim=-1)
                     spec_buffer[:, spec_steps + 1] = current_logp.argmax(dim=-1).view(-1,)
                     spec_logits[:, spec_steps + 1, :] = current_logp
+            bsz, num_heads, q_len, k_len = draft_attention_arr[-1][-1].shape # last layer of last step
+            draft_attention_cat = [] # would have len = num_layers
+            ## merge the attention of all steps into one
+            generation_id = str(uuid4())
+            for layer_idx in range(len(draft_attention_arr[-1])):
+                # -1:0 because we want to have only the second attention even when there is double flag since the token before it is already verified
+                draft_attention_cat.append(pad_sequence([draft_attention_arr[0][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0))
+                self.draft_model.model.bsr_planner_worker.add_task(task_id=f"gen_{generation_id}_layer_{layer_idx}", mask=draft_attention_cat[layer_idx], num_heads=self.model.config.num_attention_heads, head_dim=self.model.config.head_dim)
             
-            draft_attentions = [draft_attentions[i][:, :, -gamma:, :] for i in range(len(draft_attentions))]
-            temp_hidden_states, temp_num_kv_done, temp_max_num_kv = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attn=draft_attentions, top_p=top_p, return_kv_reduction=True)
+            
+            temp_hidden_states, temp_num_kv_done, temp_max_num_kv = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", generation_step=generation_id, bsr_planner_worker=self.draft_model.model.bsr_planner_worker, top_p=top_p, return_kv_reduction=True)
             hidden_states = temp_hidden_states.last_hidden_state
             num_kv_done += temp_num_kv_done
             max_num_kv += temp_max_num_kv
@@ -309,7 +323,7 @@ class LlamaSpecAttn(LlamaForCausalLM):
         torch.cuda.synchronize()
         end_time = time.time()
         elapsed_time = end_time - start_time
-        return output_ids, count, num, elapsed_time, spec_mask, (1-num_kv_done/max_num_kv).item()
+        return output_ids, count, num, elapsed_time, spec_mask, 0 #(1-num_kv_done/max_num_kv).item()
 
     def spec_generate(self, input_ids, prompt_length, gamma=4, max_gen_len=64, eos_id=151645, temperature=0.0):  
         assert input_ids != None, "please give the input"
@@ -331,6 +345,8 @@ class LlamaSpecAttn(LlamaForCausalLM):
         spec_logits = output_ids.new_zeros((bsz, gamma + 1, self.vocab_size), dtype=torch.float32)
         spec_logits[:, 0] = logits
 
+        # prefill draft model
+        self.draft_model(input_ids=input_ids, exec_type="prefill")
         # spec tokens
         double_flag = False
         next_spec_start_token = output_ids.new_zeros((bsz, 2))
@@ -340,33 +356,27 @@ class LlamaSpecAttn(LlamaForCausalLM):
 
         torch.cuda.synchronize()
         start_time = time.time()
-        # record_time = time.time()
         # autoregressive decoding
         for out_index in range(1, max_gen_len):
             # speculative decoding
-            first_zero_idx = (output_ids == 0).nonzero(as_tuple=False)[0, 1]  
-            temp_input_ids = torch.cat([input_ids, output_ids[:, :first_zero_idx]], dim=1)   
-            
             for spec_steps in range(0, gamma):
                 # we should use draft_cache_lens for indexing hidden_states and output_ids, even position_ids.
                 # spec_steps is only used for checking different conditions.
                 # to avoid any confusion.
 
                 # cache lens is exactly the length of kv cache, so, it will also be the first one of position_ids.
-                if double_flag:
-                    curr_inputs = torch.cat([temp_input_ids, spec_buffer[:, 1:spec_steps+1]], dim=1)
-                else:
-                    curr_inputs = torch.cat([temp_input_ids, spec_buffer[:, 1:spec_steps+1]], dim=1)
 
-                draft_outputs = self.draft_model(input_ids=curr_inputs)
-                draft_logits = draft_outputs.logits
                 if double_flag and (spec_steps == 0):
+                    draft_outputs = self.draft_model(input_ids=next_spec_start_token[:, 0:2], exec_type="decoding", cache_lens=draft_cache_lens)
+                    draft_logits = draft_outputs.logits
                     # double batch id, if double accept, then gather the -1 token, else, gather the -2 token.
                     draft_cache_lens += 1 + double_input
                     current_logp = F.log_softmax(draft_logits[:, -2:, :], dim=-1)
                     spec_buffer[:, spec_steps + 1] = current_logp.argmax(dim=-1)[range(bsz), double_input]
                     spec_logits[:, spec_steps + 1, :] = current_logp[range(bsz), double_input, :]
                 else:
+                    draft_outputs = self.draft_model(input_ids=spec_buffer[:, spec_steps, None], exec_type="decoding", cache_lens=draft_cache_lens)
+                    draft_logits = draft_outputs.logits
                     draft_cache_lens += 1
                     current_logp = F.log_softmax(draft_logits[:, -1, :], dim=-1)
                     spec_buffer[:, spec_steps + 1] = current_logp.argmax(dim=-1).view(-1,)

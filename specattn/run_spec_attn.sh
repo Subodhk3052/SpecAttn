@@ -5,12 +5,12 @@ LONG_BENCH_PATH=../
 
 # Grid search parameters
 # PROMPT_LENGTHS=(10 100 1000)
-TOP_P_VALUES=(0.95 0.98)
+TOP_P_VALUES=(0.9 0.95 0.98)
 PROMPT_LENGTHS=(128 256 512 1024 2048)
 # TOP_P_VALUES=(0.9)
 # PROMPT_LENGTHS=(512)
 NUM_DATAPOINTS=0
-MAX_GEN_LEN=256
+MAX_GEN_LEN=32
 # TOP_P_VALUES=(1.0)
 # Path to the mapping file
 # MAPPING_FILE="/zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-68m_Llama-2-7b-hf/monotonic_best_mapping.json"
@@ -47,7 +47,7 @@ for PROMPT_LENGTH in "${PROMPT_LENGTHS[@]}"; do
     
         # Run the command and capture both stdout and stderr
         {   
-            CUDA_VISIBLE_DEVICES=1 python  run_llama_spec_bench.py \
+            CUDA_VISIBLE_DEVICES=0 python  run_llama_spec_bench.py \
                 --model_name llamaspec \
                 --task $TASK \
                 --data_path_prefix $LONG_BENCH_PATH \

@@ -1,10 +1,10 @@
-specattn/results
-specattn/logs
+**/results
+**/logs
 **/bench_results*
-**/analysis/attention_viz*
-**/analysis/attention_efficient*
-**/analysis/attention_jaccard*
-data/
+**/attention_viz*
+**/attention_efficient*
+**/attention_jaccard*
+**/data/
 **/__pycache__/**
 *.txt
 *.jsonl
