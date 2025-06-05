@@ -486,6 +486,7 @@ def main():
     # small_model_id = "JackFram/llama-160m"
     # large_model_id = "meta-llama/Llama-2-7b-hf"
     large_model_id = "facebook/opt-6.7b"
+    exp_name = small_model_id.split("/")[-1] + "_" + large_model_id.split("/")[-1]
     
     # Top-p values to analyze
     p_values = [0.9, 0.95, 0.99]
@@ -549,7 +550,7 @@ def main():
             small_attn_data,
             large_attn_data,
             text,
-            save_path=f"attention_viz/basic_comparison_{i}.png"
+            save_path=f"attention_viz_{exp_name}/basic_comparison_{exp_name}_{i}.png"
         )
         plt.close(basic_viz)
         
@@ -560,7 +561,7 @@ def main():
             small_tokens,
             large_tokens,
             text,
-            save_path=f"attention_viz/layer_comparison_{i}.png"
+            save_path=f"attention_viz_{exp_name}/layer_comparison_{exp_name}_{i}.png"
         )
         plt.close(layer_viz)
         
@@ -571,7 +572,7 @@ def main():
             small_tokens,
             large_tokens,
             text,
-            save_path=f"attention_viz/attention_diff_{i}.png"
+            save_path=f"attention_viz_{exp_name}/attention_diff_{exp_name}_{i}.png"
         )
         plt.close(diff_viz)
         
@@ -579,7 +580,7 @@ def main():
         stats_df = analyze_attention_stats(small_model_attn, large_model_attn)
         stats_viz = plot_attention_stats(
             stats_df,
-            save_path=f"attention_viz/stats_comparison_{i}.png"
+            save_path=f"attention_viz_{exp_name}/stats_comparison_{exp_name}_{i}.png"
         )
         plt.close(stats_viz)
         
@@ -590,7 +591,7 @@ def main():
             "OPT-125m",
             "OPT-6.7b",
             p_values,
-            save_path=f"attention_viz/top_p_nucleus_{i}.png"
+            save_path=f"attention_viz_{exp_name}/top_p_nucleus_{exp_name}_{i}.png"
         )
         plt.close(nucleus_viz)
         
@@ -601,13 +602,13 @@ def main():
         small_last = small_model_attn[-1]
         large_last = large_model_attn[-1]
         
-        print(f"OPT-125m (Last Layer):")
+        print(f"{small_model_id} (Last Layer):")
         print(f"  Mean Attention: {np.mean(small_last):.4f}")
         print(f"  Max Attention: {np.max(small_last):.4f}")
         print(f"  Sparsity: {np.mean(small_last < 0.01):.4f}")
         print(f"  Entropy: {np.sum(-small_last * np.log(small_last + 1e-5)):.4f}")
         
-        print(f"OPT-6.7b (Last Layer):")
+        print(f"{large_model_id} (Last Layer):")
         print(f"  Mean Attention: {np.mean(large_last):.4f}")
         print(f"  Max Attention: {np.max(large_last):.4f}")
         print(f"  Sparsity: {np.mean(large_last < 0.01):.4f}")
@@ -618,7 +619,7 @@ def main():
         for p in p_values:
             small_nucleus_last = small_nucleus_stats[p][-1]
             large_nucleus_last = large_nucleus_stats[p][-1]
-            print(f"  p={p}: OPT-125m={small_nucleus_last:.1f} tokens, OPT-6.7b={large_nucleus_last:.1f} tokens")
+            print(f"  p={p}: {small_model_id}={small_nucleus_last:.1f} tokens, {large_model_id}={large_nucleus_last:.1f} tokens")
     
     # Create final averaged top-p nucleus visualization
     final_nucleus_viz = plot_top_p_nucleus(
@@ -627,7 +628,7 @@ def main():
         "OPT-125m",  
         "OPT-6.7b",
         p_values,
-        save_path="attention_viz/top_p_nucleus_averaged.png"
+        save_path=f"attention_viz_{exp_name}/top_p_nucleus_averaged.png"
     )
     plt.close(final_nucleus_viz)
     
