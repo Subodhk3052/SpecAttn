@@ -3,7 +3,7 @@ import json
 from datasets import load_dataset
 
 # Assuming output_path is defined somewhere in your script
-output_path = "/home/scratch/hshah2/longbench"  # Replace with actual path if needed
+output_path = "data/longbench"  # Replace with actual path if needed
 
 # Create the output directory if it doesn't exist
 os.makedirs(output_path, exist_ok=True)

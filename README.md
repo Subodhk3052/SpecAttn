@@ -82,7 +82,15 @@ conda activate ml_sys_project
    - Apply generated masks to limit attention computation
    - Maintain quality while reducing computational complexity
 
-### Performance Optimization
+## Draft Attention Analysis
+### Sparsity Analysis
+### Perplexity Analysis
+### Effect of head specific masks
+
+## Benchmarks
+### Flashinfer vs FlexAttention
+
+## Performance Optimization
 
 The implementation includes several optimizations:
 
