@@ -1,0 +1,15 @@
+No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+Downloading shards:   0%|          | 0/2 [00:00<?, ?it/s]Downloading shards:  50%|█████     | 1/2 [02:23<02:23, 143.91s/it]Downloading shards: 100%|██████████| 2/2 [03:25<00:00, 95.20s/it] Downloading shards: 100%|██████████| 2/2 [03:25<00:00, 102.51s/it]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:02<00:02,  2.11s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:02<00:00,  1.10s/it]
+/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:774: UserWarning: `return_dict_in_generate` is NOT set to `True`, but `output_attentions` is. When `return_dict_in_generate` is not `True`, `output_attentions` is ignored.
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama_spec_bench.py", line 122, in <module>
+    llama_spec = LlamaSpecAttn(config, target_model_name, draft_model_name, args.mapping_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama_spec_attn.py", line 50, in __init__
+    self.load_best_mapping(mapping_path)
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama_spec_attn.py", line 61, in load_best_mapping
+    with open(mapping_file, "r") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-160m_Llama-2-7b-hf/monotonic_best_mapping.json'

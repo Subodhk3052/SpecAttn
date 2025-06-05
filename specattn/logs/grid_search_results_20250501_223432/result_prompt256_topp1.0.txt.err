@@ -1,0 +1,27 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:03<00:03,  3.74s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:04<00:00,  2.19s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:04<00:00,  2.42s/it]
+Some parameters are on the meta device because they were offloaded to the cpu.
+/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:774: UserWarning: `return_dict_in_generate` is NOT set to `True`, but `output_attentions` is. When `return_dict_in_generate` is not `True`, `output_attentions` is ignored.
+  warnings.warn(
+LlamaModel is using LlamaSdpaAttention, but `torch.nn.functional.scaled_dot_product_attention` does not support `output_attentions=True`. Falling back to the manual attention implementation, but specifying the manual implementation will be required from Transformers version v5.0.0 onwards. This warning can be removed using the argument `attn_implementation="eager"` when loading the model.
+Traceback (most recent call last):
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama_spec_bench.py", line 206, in <module>
+    vanilla_torch_output_ids, vanilla_torch_num, vanilla_torch_time = llama_spec.vanilla_torch_generate(
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama_spec_attn.py", line 161, in vanilla_torch_generate
+    llm_output = self.lm_head(hidden_states[:, -1, :]).argmax(dim=-1)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/accelerate/hooks.py", line 171, in new_forward
+    args, kwargs = module._hf_hook.pre_forward(module, *args, **kwargs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/accelerate/hooks.py", line 361, in pre_forward
+    set_module_tensor_to_device(
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/accelerate/utils/modeling.py", line 337, in set_module_tensor_to_device
+    new_value = value.to(device)
+                ^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 250.00 MiB. GPU 0 has a total capacity of 23.64 GiB of which 20.06 MiB is free. Process 3748416 has 10.79 GiB memory in use. Including non-PyTorch memory, this process has 12.83 GiB memory in use. Of the allocated memory 12.18 GiB is allocated by PyTorch, and 203.50 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)

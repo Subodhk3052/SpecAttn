@@ -1,0 +1,67 @@
+Starting grid search at Thu May  8 06:25:16 PM EDT 2025
+Parameters:
+- Prompt lengths: 128 256 512 1024
+- Top-p values: 0.95 0.98
+- Task: gov_report
+- Results directory: logs/grid_search_results_20250508_182516
+- Mapping file: ../monotonic_best_mapping.json
+
+
+=======================================
+Running with prompt_length=128, top_p=0.95
+Started at: Thu May  8 06:25:16 PM EDT 2025
+Finished at: Thu May  8 06:26:33 PM EDT 2025
+Results saved to: logs/grid_search_results_20250508_182516/result_prompt128_topp0.95.txt
+
+
+=======================================
+Running with prompt_length=128, top_p=0.98
+Started at: Thu May  8 06:26:35 PM EDT 2025
+Finished at: Thu May  8 06:27:50 PM EDT 2025
+Results saved to: logs/grid_search_results_20250508_182516/result_prompt128_topp0.98.txt
+
+
+=======================================
+Running with prompt_length=256, top_p=0.95
+Started at: Thu May  8 06:27:52 PM EDT 2025
+Finished at: Thu May  8 06:29:09 PM EDT 2025
+Results saved to: logs/grid_search_results_20250508_182516/result_prompt256_topp0.95.txt
+
+
+=======================================
+Running with prompt_length=256, top_p=0.98
+Started at: Thu May  8 06:29:11 PM EDT 2025
+Finished at: Thu May  8 06:30:23 PM EDT 2025
+Results saved to: logs/grid_search_results_20250508_182516/result_prompt256_topp0.98.txt
+
+
+=======================================
+Running with prompt_length=512, top_p=0.95
+Started at: Thu May  8 06:30:25 PM EDT 2025
+Finished at: Thu May  8 06:31:50 PM EDT 2025
+Results saved to: logs/grid_search_results_20250508_182516/result_prompt512_topp0.95.txt
+
+
+=======================================
+Running with prompt_length=512, top_p=0.98
+Started at: Thu May  8 06:31:52 PM EDT 2025
+Finished at: Thu May  8 06:33:20 PM EDT 2025
+Results saved to: logs/grid_search_results_20250508_182516/result_prompt512_topp0.98.txt
+
+
+=======================================
+Running with prompt_length=1024, top_p=0.95
+Started at: Thu May  8 06:33:22 PM EDT 2025
+Finished at: Thu May  8 06:36:14 PM EDT 2025
+Results saved to: logs/grid_search_results_20250508_182516/result_prompt1024_topp0.95.txt
+
+
+=======================================
+Running with prompt_length=1024, top_p=0.98
+Started at: Thu May  8 06:36:16 PM EDT 2025
+Finished at: Thu May  8 06:39:15 PM EDT 2025
+Results saved to: logs/grid_search_results_20250508_182516/result_prompt1024_topp0.98.txt
+
+
+Grid search completed at Thu May  8 06:39:17 PM EDT 2025
+All results saved to logs/grid_search_results_20250508_182516

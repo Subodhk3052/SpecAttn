@@ -1,0 +1,484 @@
+Loaded best mapping: {11: [31], 10: [30], 9: [19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29], 8: [18], 7: [17], 6: [16], 5: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], 4: [4], 3: [3], 2: [2], 1: [1], 0: [0]}
+Comparison of models: llamaspec
+Draft model: JackFram/llama-160m
+Target model: meta-llama/Llama-2-7b-hf
+Task: gov_report
+Temperature: 0.0
+Top_p: 0.95
+Prompt length: 128
+Gamma (for specattn): 4
+
+
+         674548 function calls (549868 primitive calls) in 2.226 seconds
+
+   Ordered by: internal time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.858    0.858    2.227    2.227 llama_spec_attn.py:314(spec_generate)
+    32995    0.300    0.000    0.300    0.000 {built-in method torch._C._nn.linear}
+     9635    0.135    0.000    0.299    0.000 modeling_llama.py:69(forward)
+     4672    0.108    0.000    0.241    0.000 modeling_llama.py:202(apply_rotary_pos_emb)
+     9344    0.070    0.000    0.128    0.000 modeling_llama.py:195(rotate_half)
+     9925    0.061    0.000    0.061    0.000 {built-in method torch.cat}
+62364/2356    0.057    0.000    1.298    0.001 module.py:1740(_call_impl)
+     9635    0.050    0.000    0.050    0.000 {method 'mean' of 'torch._C.TensorBase' objects}
+     9635    0.042    0.000    0.042    0.000 {method 'pow' of 'torch._C.TensorBase' objects}
+    19969    0.041    0.000    0.041    0.000 {method 'to' of 'torch._C.TensorBase' objects}
+62364/2356    0.035    0.000    1.301    0.001 module.py:1732(_wrapped_call_impl)
+     2784    0.034    0.000    0.034    0.000 {built-in method torch._C._nn.scaled_dot_product_attention}
+     4672    0.033    0.000    0.222    0.000 modeling_llama.py:240(forward)
+     2784    0.032    0.000    0.709    0.000 modeling_llama.py:637(forward)
+     9635    0.031    0.000    0.031    0.000 {built-in method torch.rsqrt}
+     2784    0.029    0.000    0.367    0.000 modeling_llama.py:528(forward)
+   134283    0.028    0.000    0.028    0.000 module.py:1918(__getattr__)
+     1856    0.021    0.000    0.021    0.000 {built-in method flash_attn_2_cuda.fwd_kvcache}
+     1888    0.021    0.000    0.497    0.000 llama.py:766(forward)
+     4672    0.018    0.000    0.018    0.000 {built-in method torch._C._nn.silu}
+       58    0.016    0.000    0.016    0.000 {method 'cumprod' of 'torch._C.TensorBase' objects}
+    18876    0.015    0.000    0.015    0.000 {method 'view' of 'torch._C.TensorBase' objects}
+    62364    0.014    0.000    0.014    0.000 {built-in method torch._C._get_tracing_state}
+    32995    0.014    0.000    0.322    0.000 linear.py:124(forward)
+      291    0.013    0.000    0.025    0.000 modeling_llama.py:146(forward)
+       58    0.013    0.000    0.013    0.000 {method 'clamp' of 'torch._C.TensorBase' objects}
+       58    0.011    0.000    0.011    0.000 {method 'nonzero' of 'torch._C.TensorBase' objects}
+     1856    0.011    0.000    0.219    0.000 llama.py:312(decoding)
+       58    0.011    0.000    0.011    0.000 {method 'max' of 'torch._C.TensorBase' objects}
+8209/6353    0.007    0.000    0.008    0.000 configuration_utils.py:202(__getattribute__)
+      232    0.007    0.000    0.770    0.003 modeling_llama.py:860(forward)
+    11427    0.007    0.000    0.007    0.000 {method 'transpose' of 'torch._C.TensorBase' objects}
+     9692    0.006    0.000    0.006    0.000 {method 'unsqueeze' of 'torch._C.TensorBase' objects}
+     1856    0.005    0.000    0.029    0.000 flash_attn_interface.py:1469(flash_attn_with_kvcache)
+       59    0.004    0.000    0.517    0.009 llama.py:992(forward)
+     2784    0.004    0.000    0.006    0.000 cache_utils.py:408(update)
+      291    0.003    0.000    0.003    0.000 {built-in method torch.embedding}
+     1888    0.003    0.000    0.230    0.000 llama.py:102(forward)
+      439    0.003    0.000    0.003    0.000 {built-in method torch.arange}
+     1164    0.002    0.000    0.002    0.000 {method 'float' of 'torch._C.TensorBase' objects}
+      232    0.002    0.000    0.788    0.003 modeling_llama.py:1135(forward)
+     4822    0.002    0.000    0.002    0.000 {method 'size' of 'torch._C.TensorBase' objects}
+      291    0.002    0.000    0.002    0.000 {method 'argmax' of 'torch._C.TensorBase' objects}
+     4672    0.002    0.000    0.021    0.000 functional.py:2358(silu)
+     9376    0.002    0.000    0.002    0.000 {method 'stride' of 'torch._C.TensorBase' objects}
+     4672    0.002    0.000    0.023    0.000 activation.py:431(forward)
+      523    0.002    0.000    0.005    0.000 generic.py:360(__post_init__)
+     1056    0.002    0.000    0.004    0.000 module.py:1935(__setattr__)
+     5568    0.001    0.000    0.001    0.000 modeling_llama.py:263(repeat_kv)
+10338/8226    0.001    0.000    0.003    0.000 {built-in method builtins.isinstance}
+     2324    0.001    0.000    0.002    0.000 generic.py:435(__setattr__)
+      291    0.001    0.000    0.001    0.000 {method 'cos' of 'torch._C.TensorBase' objects}
+      231    0.001    0.000    0.001    0.000 {method 'eq' of 'torch._C.TensorBase' objects}
+      232    0.001    0.000    0.001    0.000 module.py:473(__init__)
+      232    0.001    0.000    0.001    0.000 {method 'log_softmax' of 'torch._C.TensorBase' objects}
+     9376    0.001    0.000    0.002    0.000 flash_attn_interface.py:19(maybe_contiguous)
+      291    0.001    0.000    0.001    0.000 {method 'sin' of 'torch._C.TensorBase' objects}
+      291    0.001    0.000    0.028    0.000 _contextlib.py:113(decorate_context)
+      523    0.001    0.000    0.001    0.000 dataclasses.py:1278(fields)
+7019/6787    0.001    0.000    0.001    0.000 {built-in method builtins.len}
+     4904    0.001    0.000    0.001    0.000 {built-in method torch._C._has_torch_function_unary}
+     5627    0.001    0.000    0.001    0.000 {method 'append' of 'list' objects}
+       32    0.001    0.000    0.007    0.000 llama.py:207(prefill)
+     1056    0.001    0.000    0.001    0.000 parameter.py:10(__instancecheck__)
+      115    0.001    0.000    0.001    0.000 {method 'any' of 'torch._C.TensorBase' objects}
+      116    0.001    0.000    0.001    0.000 {method 'sum' of 'torch._C.TensorBase' objects}
+      987    0.001    0.000    0.001    0.000 generic.py:441(__setitem__)
+      291    0.001    0.000    0.001    0.000 {method 'expand' of 'torch._C.TensorBase' objects}
+     2784    0.001    0.000    0.001    0.000 {method 'contiguous' of 'torch._C.TensorBase' objects}
+      291    0.001    0.000    0.001    0.000 autocast_mode.py:218(__init__)
+      232    0.001    0.000    0.001    0.000 cache_utils.py:467(to_legacy_cache)
+  697/233    0.001    0.000    0.001    0.000 generic.py:428(__getitem__)
+       32    0.000    0.000    0.000    0.000 {built-in method flash_attn_2_cuda.fwd}
+      291    0.000    0.000    0.001    0.000 autocast_mode.py:345(__enter__)
+     1056    0.000    0.000    0.001    0.000 parameter.py:216(__instancecheck__)
+      291    0.000    0.000    0.001    0.000 autocast_mode.py:358(__exit__)
+      873    0.000    0.000    0.000    0.000 {built-in method torch.get_autocast_dtype}
+     4235    0.000    0.000    0.000    0.000 {built-in method builtins.getattr}
+      232    0.000    0.000    0.003    0.000 modeling_llama.py:983(_update_causal_mask)
+      232    0.000    0.000    0.005    0.000 deprecation.py:114(wrapped_func)
+      232    0.000    0.000    0.001    0.000 modeling_attn_mask_utils.py:239(_ignore_causal_mask_sdpa)
+     1046    0.000    0.000    0.001    0.000 {built-in method builtins.all}
+      232    0.000    0.000    0.004    0.000 cache_utils.py:376(__init__)
+     3168    0.000    0.000    0.000    0.000 {method 'get' of 'dict' objects}
+       70    0.000    0.000    0.000    0.000 {method 'new_zeros' of 'torch._C.TensorBase' objects}
+      582    0.000    0.000    0.000    0.000 {built-in method torch.set_autocast_enabled}
+       45    0.000    0.000    0.000    0.000 {built-in method torch.rsub}
+       59    0.000    0.000    0.000    0.000 {method 'clone' of 'torch._C.TensorBase' objects}
+       32    0.000    0.000    0.002    0.000 {built-in method torch._ops.flash_attn._flash_attn_forward}
+     2847    0.000    0.000    0.000    0.000 dataclasses.py:1293(<genexpr>)
+      232    0.000    0.000    0.003    0.000 <string>:2(__init__)
+     1164    0.000    0.000    0.000    0.000 generic.py:374(<genexpr>)
+       32    0.000    0.000    0.002    0.000 {built-in method apply}
+     2556    0.000    0.000    0.000    0.000 {method 'keys' of 'collections.OrderedDict' objects}
+      291    0.000    0.000    0.003    0.000 sparse.py:189(forward)
+      291    0.000    0.000    0.000    0.000 grad_mode.py:75(__init__)
+      582    0.000    0.000    0.001    0.000 grad_mode.py:184(__init__)
+      232    0.000    0.000    0.001    0.000 generic.py:454(to_tuple)
+      232    0.000    0.000    0.000    0.000 import_utils.py:749(is_torchdynamo_compiling)
+      291    0.000    0.000    0.001    0.000 _contextlib.py:146(clone)
+      291    0.000    0.000    0.001    0.000 grad_mode.py:80(__enter__)
+      582    0.000    0.000    0.000    0.000 {built-in method torch.set_autocast_dtype}
+     2324    0.000    0.000    0.000    0.000 generic.py:370(<genexpr>)
+      582    0.000    0.000    0.000    0.000 {built-in method torch._C._set_grad_enabled}
+        2    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_synchronize}
+      291    0.000    0.000    0.003    0.000 functional.py:2437(embedding)
+      291    0.000    0.000    0.000    0.000 grad_mode.py:84(__exit__)
+       32    0.000    0.000    0.001    0.000 custom_ops.py:316(backend_impl)
+      464    0.000    0.000    0.001    0.000 configuration_utils.py:349(_attn_implementation)
+      292    0.000    0.000    0.000    0.000 container.py:354(__iter__)
+      232    0.000    0.000    0.001    0.000 functional.py:2220(log_softmax)
+      232    0.000    0.000    0.000    0.000 {built-in method torch._C._log_api_usage_once}
+       32    0.000    0.000    0.002    0.000 flash_attn_interface.py:813(forward)
+     2112    0.000    0.000    0.000    0.000 {function _ParameterMeta.__instancecheck__ at 0x7f6c5ca31080}
+       59    0.000    0.000    0.000    0.000 generic.py:98(_get_frameworks_and_test_func)
+      696    0.000    0.000    0.001    0.000 generic.py:458(<genexpr>)
+      291    0.000    0.000    0.000    0.000 _contextlib.py:154(__new__)
+      938    0.000    0.000    0.000    0.000 {method 'values' of 'dict' objects}
+      464    0.000    0.000    0.000    0.000 cache_utils.py:452(get_seq_length)
+      288    0.000    0.000    0.000    0.000 custom_ops.py:810(iter_tensors)
+      905    0.000    0.000    0.000    0.000 {built-in method torch.is_grad_enabled}
+      232    0.000    0.000    0.000    0.000 _trace.py:1323(is_tracing)
+      291    0.000    0.000    0.000    0.000 {built-in method torch.is_autocast_enabled}
+      232    0.000    0.000    0.002    0.000 cache_utils.py:33(__init__)
+      291    0.000    0.000    0.000    0.000 {built-in method torch._C._get_privateuse1_backend_name}
+     1632    0.000    0.000    0.000    0.000 _jit_internal.py:103(is_scripting)
+      291    0.000    0.000    0.000    0.000 {built-in method torch._C._is_autocast_available}
+      466    0.000    0.000    0.000    0.000 {built-in method builtins.hasattr}
+      291    0.000    0.000    0.000    0.000 {built-in method torch.clear_autocast_cache}
+      704    0.000    0.000    0.000    0.000 custom_ops.py:813(check)
+       59    0.000    0.000    0.000    0.000 generic.py:80(infer_framework_from_repr)
+      582    0.000    0.000    0.000    0.000 {built-in method torch.is_autocast_cache_enabled}
+      582    0.000    0.000    0.000    0.000 {built-in method torch.set_autocast_cache_enabled}
+      352    0.000    0.000    0.000    0.000 {method 'untyped_storage' of 'torch._C.TensorBase' objects}
+      232    0.000    0.000    0.000    0.000 configuration_utils.py:328(use_return_dict)
+      291    0.000    0.000    0.000    0.000 autocast_mode.py:28(is_autocast_available)
+      416    0.000    0.000    0.000    0.000 utils.py:34(<genexpr>)
+       32    0.000    0.000    0.000    0.000 utils.py:32(unwrap_dead_wrappers)
+      232    0.000    0.000    0.000    0.000 __init__.py:292(is_compiling)
+       32    0.000    0.000    0.002    0.000 function.py:559(apply)
+       91    0.000    0.000    0.000    0.000 {method 'int' of 'torch._C.TensorBase' objects}
+      232    0.000    0.000    0.000    0.000 {built-in method torch._C._is_tracing}
+      291    0.000    0.000    0.000    0.000 {built-in method torch.autocast_decrement_nesting}
+       59    0.000    0.000    0.000    0.000 generic.py:119(is_tensor)
+      465    0.000    0.000    0.000    0.000 {method 'items' of 'collections.OrderedDict' objects}
+      291    0.000    0.000    0.000    0.000 {built-in method torch._C._has_torch_function_variadic}
+      232    0.000    0.000    0.000    0.000 cache_utils.py:401(__len__)
+      291    0.000    0.000    0.000    0.000 {built-in method __new__ of type object at 0x937ea0}
+      291    0.000    0.000    0.000    0.000 {built-in method torch.autocast_increment_nesting}
+       45    0.000    0.000    0.000    0.000 _tensor.py:33(wrapped)
+       64    0.000    0.000    0.000    0.000 eval_frame.py:101(_maybe_set_eval_frame)
+       59    0.000    0.000    0.000    0.000 generic.py:154(_is_torch)
+      292    0.000    0.000    0.000    0.000 {built-in method builtins.iter}
+        1    0.000    0.000    2.227    2.227 {built-in method builtins.exec}
+       32    0.000    0.000    0.001    0.000 flash_attn_interface.py:81(_flash_attn_forward)
+       32    0.000    0.000    0.002    0.000 flash_attn_interface.py:1140(flash_attn_func)
+        1    0.000    0.000    2.227    2.227 run_llama_spec_bench.py:236(profile_spec_decoding)
+       45    0.000    0.000    0.000    0.000 _tensor.py:1026(__rsub__)
+       59    0.000    0.000    0.000    0.000 generic.py:160(is_torch_tensor)
+      291    0.000    0.000    0.000    0.000 import_utils.py:313(is_torch_available)
+       96    0.000    0.000    0.000    0.000 {built-in method torch._C._functorch.unwrap_if_dead}
+      352    0.000    0.000    0.000    0.000 {built-in method builtins.id}
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+       32    0.000    0.000    0.001    0.000 eval_frame.py:628(_fn)
+       59    0.000    0.000    0.000    0.000 {method 'startswith' of 'str' objects}
+      128    0.000    0.000    0.000    0.000 {method 'add' of 'set' objects}
+       32    0.000    0.000    0.002    0.000 _ops.py:1105(__call__)
+      118    0.000    0.000    0.000    0.000 {method 'clear' of 'dict' objects}
+       32    0.000    0.000    0.001    0.000 _compile.py:22(inner)
+       32    0.000    0.000    0.001    0.000 custom_ops.py:362(wrapped_fn)
+        1    0.000    0.000    0.000    0.000 llama.py:1093(set_max_gen_len)
+       32    0.000    0.000    0.000    0.000 {built-in method torch._C._are_functorch_transforms_active}
+        2    0.000    0.000    0.000    0.000 __init__.py:944(synchronize)
+       64    0.000    0.000    0.000    0.000 {built-in method torch._C._dynamo.eval_frame.set_eval_frame}
+       45    0.000    0.000    0.000    0.000 {built-in method torch._C._has_torch_function}
+       59    0.000    0.000    0.000    0.000 {method 'extend' of 'list' objects}
+        2    0.000    0.000    0.000    0.000 <frozen os>:709(__getitem__)
+       32    0.000    0.000    0.000    0.000 function.py:592(_is_setup_context_defined)
+        2    0.000    0.000    0.000    0.000 _utils.py:9(_get_device_index)
+       64    0.000    0.000    0.000    0.000 _utils_internal.py:271(justknobs_check)
+        2    0.000    0.000    0.000    0.000 _utils.py:733(_get_device_attr)
+        2    0.000    0.000    0.000    0.000 _utils.py:773(_get_device_index)
+        2    0.000    0.000    0.000    0.000 __init__.py:116(is_available)
+        2    0.000    0.000    0.000    0.000 __init__.py:112(_nvml_based_avail)
+        2    0.000    0.000    0.000    0.000 _utils.py:747(_get_current_device_index)
+        4    0.000    0.000    0.000    0.000 __init__.py:242(is_initialized)
+        2    0.000    0.000    0.000    0.000 <frozen _collections_abc>:804(get)
+        2    0.000    0.000    0.000    0.000 __init__.py:439(__init__)
+        4    0.000    0.000    0.000    0.000 __init__.py:289(_lazy_init)
+        2    0.000    0.000    0.000    0.000 <frozen os>:791(encode)
+        2    0.000    0.000    0.000    0.000 <frozen os>:808(getenv)
+        2    0.000    0.000    0.000    0.000 __init__.py:938(current_device)
+        2    0.000    0.000    0.000    0.000 _utils.py:718(_get_available_device_type)
+        2    0.000    0.000    0.000    0.000 __init__.py:443(__enter__)
+        2    0.000    0.000    0.000    0.000 _utils.py:749(<lambda>)
+        2    0.000    0.000    0.000    0.000 {method 'encode' of 'str' objects}
+        2    0.000    0.000    0.000    0.000 __init__.py:446(__exit__)
+        2    0.000    0.000    0.000    0.000 __init__.py:107(_is_compiled)
+        4    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_isInBadFork}
+        2    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_getDevice}
+        1    0.000    0.000    2.227    2.227 <string>:1(<module>)
+        2    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_exchangeDevice}
+        2    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_getDeviceCount}
+        2    0.000    0.000    0.000    0.000 {built-in method time.time}
+        2    0.000    0.000    0.000    0.000 {method 'lower' of 'str' objects}
+        2    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_maybeExchangeDevice}
+
+
+         18553 function calls (16147 primitive calls) in 0.057 seconds
+
+   Ordered by: internal time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.014    0.014    0.057    0.057 llama_spec_attn.py:177(spec_attn_generate)
+       48    0.010    0.000    0.018    0.000 modeling_llama.py:307(forward)
+      565    0.005    0.000    0.005    0.000 {built-in method torch._C._nn.linear}
+        4    0.004    0.001    0.004    0.001 modeling_llama.py:1048(_prepare_4d_causal_attention_mask_with_cache_position)
+      165    0.002    0.000    0.005    0.000 modeling_llama.py:69(forward)
+       80    0.002    0.000    0.004    0.000 modeling_llama.py:202(apply_rotary_pos_emb)
+       96    0.002    0.000    0.002    0.000 {built-in method torch.matmul}
+      160    0.001    0.000    0.002    0.000 modeling_llama.py:195(rotate_half)
+      171    0.001    0.000    0.001    0.000 {built-in method torch.cat}
+  1070/42    0.001    0.000    0.042    0.001 module.py:1740(_call_impl)
+      392    0.001    0.000    0.001    0.000 {method 'to' of 'torch._C.TensorBase' objects}
+      166    0.001    0.000    0.001    0.000 {method 'mean' of 'torch._C.TensorBase' objects}
+      165    0.001    0.000    0.001    0.000 {method 'pow' of 'torch._C.TensorBase' objects}
+       32    0.001    0.000    0.007    0.000 llama.py:207(prefill)
+  1070/42    0.001    0.000    0.042    0.001 module.py:1732(_wrapped_call_impl)
+       80    0.001    0.000    0.004    0.000 modeling_llama.py:240(forward)
+      165    0.001    0.000    0.001    0.000 {built-in method torch.rsqrt}
+       48    0.001    0.000    0.024    0.001 modeling_llama.py:637(forward)
+     2340    0.000    0.000    0.000    0.000 module.py:1918(__getattr__)
+       32    0.000    0.000    0.000    0.000 {built-in method flash_attn_2_cuda.fwd}
+       32    0.000    0.000    0.012    0.000 llama.py:766(forward)
+       71    0.000    0.000    0.000    0.000 {method 'new_zeros' of 'torch._C.TensorBase' objects}
+       48    0.000    0.000    0.000    0.000 {method 'contiguous' of 'torch._C.TensorBase' objects}
+       80    0.000    0.000    0.000    0.000 {built-in method torch._C._nn.silu}
+       32    0.000    0.000    0.002    0.000 {built-in method torch._ops.flash_attn._flash_attn_forward}
+     1070    0.000    0.000    0.000    0.000 {built-in method torch._C._get_tracing_state}
+        6    0.000    0.000    0.001    0.000 modeling_llama.py:146(forward)
+       32    0.000    0.000    0.002    0.000 {built-in method apply}
+       42    0.000    0.000    0.000    0.000 {built-in method torch.arange}
+      565    0.000    0.000    0.006    0.000 linear.py:124(forward)
+      145    0.000    0.000    0.001    0.000 module.py:1935(__setattr__)
+      276    0.000    0.000    0.000    0.000 {method 'view' of 'torch._C.TensorBase' objects}
+       48    0.000    0.000    0.000    0.000 {method 'softmax' of 'torch._C.TensorBase' objects}
+  248/204    0.000    0.000    0.000    0.000 configuration_utils.py:202(__getattribute__)
+1931/1641    0.000    0.000    0.000    0.000 {built-in method builtins.isinstance}
+        1    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_synchronize}
+       32    0.000    0.000    0.001    0.000 custom_ops.py:316(backend_impl)
+      246    0.000    0.000    0.000    0.000 {method 'transpose' of 'torch._C.TensorBase' objects}
+       32    0.000    0.000    0.002    0.000 flash_attn_interface.py:813(forward)
+        1    0.000    0.000    0.000    0.000 {built-in method torch.empty}
+        4    0.000    0.000    0.029    0.007 modeling_llama.py:860(forward)
+      288    0.000    0.000    0.000    0.000 custom_ops.py:810(iter_tensors)
+       48    0.000    0.000    0.000    0.000 functional.py:1401(dropout)
+      164    0.000    0.000    0.000    0.000 {method 'unsqueeze' of 'torch._C.TensorBase' objects}
+      704    0.000    0.000    0.000    0.000 custom_ops.py:813(check)
+       48    0.000    0.000    0.018    0.000 modeling_llama.py:528(forward)
+        2    0.000    0.000    0.013    0.007 llama.py:992(forward)
+      145    0.000    0.000    0.000    0.000 parameter.py:10(__instancecheck__)
+      416    0.000    0.000    0.000    0.000 utils.py:34(<genexpr>)
+      352    0.000    0.000    0.000    0.000 {method 'untyped_storage' of 'torch._C.TensorBase' objects}
+       48    0.000    0.000    0.000    0.000 cache_utils.py:408(update)
+      163    0.000    0.000    0.000    0.000 {method 'size' of 'torch._C.TensorBase' objects}
+       32    0.000    0.000    0.002    0.000 function.py:559(apply)
+       32    0.000    0.000    0.000    0.000 utils.py:32(unwrap_dead_wrappers)
+      145    0.000    0.000    0.000    0.000 parameter.py:216(__instancecheck__)
+       52    0.000    0.000    0.000    0.000 {method 'reshape' of 'torch._C.TensorBase' objects}
+        6    0.000    0.000    0.000    0.000 {built-in method torch.embedding}
+       32    0.000    0.000    0.007    0.000 llama.py:102(forward)
+       48    0.000    0.000    0.000    0.000 {built-in method torch.dropout}
+        4    0.000    0.000    0.000    0.000 {built-in method torch.full}
+       24    0.000    0.000    0.000    0.000 {method 'float' of 'torch._C.TensorBase' objects}
+       64    0.000    0.000    0.000    0.000 eval_frame.py:101(_maybe_set_eval_frame)
+      438    0.000    0.000    0.000    0.000 {method 'get' of 'dict' objects}
+        1    0.000    0.000    0.057    0.057 {built-in method builtins.exec}
+       32    0.000    0.000    0.001    0.000 flash_attn_interface.py:81(_flash_attn_forward)
+       80    0.000    0.000    0.000    0.000 functional.py:2358(silu)
+        4    0.000    0.000    0.029    0.007 modeling_llama.py:1135(forward)
+       80    0.000    0.000    0.000    0.000 activation.py:431(forward)
+        9    0.000    0.000    0.000    0.000 generic.py:360(__post_init__)
+        5    0.000    0.000    0.000    0.000 {method 'argmax' of 'torch._C.TensorBase' objects}
+      343    0.000    0.000    0.000    0.000 {built-in method builtins.getattr}
+       32    0.000    0.000    0.002    0.000 flash_attn_interface.py:1140(flash_attn_func)
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+       96    0.000    0.000    0.000    0.000 {built-in method torch._C._functorch.unwrap_if_dead}
+      352    0.000    0.000    0.000    0.000 {built-in method builtins.id}
+        6    0.000    0.000    0.000    0.000 {method 'cos' of 'torch._C.TensorBase' objects}
+        4    0.000    0.000    0.000    0.000 {built-in method torch.triu}
+       32    0.000    0.000    0.001    0.000 eval_frame.py:628(_fn)
+        1    0.000    0.000    0.000    0.000 __init__.py:298(__init__)
+       96    0.000    0.000    0.000    0.000 modeling_llama.py:263(repeat_kv)
+       40    0.000    0.000    0.000    0.000 generic.py:435(__setattr__)
+       48    0.000    0.000    0.000    0.000 functional.py:2103(softmax)
+        6    0.000    0.000    0.001    0.000 _contextlib.py:113(decorate_context)
+      180    0.000    0.000    0.000    0.000 {built-in method torch._C._has_torch_function_unary}
+        4    0.000    0.000    0.000    0.000 module.py:473(__init__)
+        6    0.000    0.000    0.000    0.000 {method 'sin' of 'torch._C.TensorBase' objects}
+       96    0.000    0.000    0.000    0.000 {method 'stride' of 'torch._C.TensorBase' objects}
+        1    0.000    0.000    0.000    0.000 {method 'nonzero' of 'torch._C.TensorBase' objects}
+      290    0.000    0.000    0.000    0.000 {function _ParameterMeta.__instancecheck__ at 0x7f6c5ca31080}
+      128    0.000    0.000    0.000    0.000 {method 'add' of 'set' objects}
+        4    0.000    0.000    0.000    0.000 {method 'log_softmax' of 'torch._C.TensorBase' objects}
+       96    0.000    0.000    0.000    0.000 flash_attn_interface.py:19(maybe_contiguous)
+       32    0.000    0.000    0.002    0.000 _ops.py:1105(__call__)
+       32    0.000    0.000    0.001    0.000 _compile.py:22(inner)
+        1    0.000    0.000    0.000    0.000 llama.py:910(get_custom_mask_triton)
+  123/119    0.000    0.000    0.000    0.000 {built-in method builtins.len}
+       10    0.000    0.000    0.000    0.000 {method 'expand' of 'torch._C.TensorBase' objects}
+       48    0.000    0.000    0.000    0.000 {built-in method math.sqrt}
+        6    0.000    0.000    0.000    0.000 autocast_mode.py:218(__init__)
+        4    0.000    0.000    0.004    0.001 modeling_llama.py:983(_update_causal_mask)
+        9    0.000    0.000    0.000    0.000 dataclasses.py:1278(fields)
+       32    0.000    0.000    0.000    0.000 {built-in method torch._C._are_functorch_transforms_active}
+        1    0.000    0.000    0.000    0.000 llama.py:1093(set_max_gen_len)
+       32    0.000    0.000    0.001    0.000 custom_ops.py:362(wrapped_fn)
+       48    0.000    0.000    0.000    0.000 _VF.py:27(__getattr__)
+       25    0.000    0.000    0.000    0.000 generic.py:441(__setitem__)
+        6    0.000    0.000    0.000    0.000 autocast_mode.py:345(__enter__)
+     17/5    0.000    0.000    0.000    0.000 generic.py:428(__getitem__)
+       97    0.000    0.000    0.000    0.000 {method 'append' of 'list' objects}
+        1    0.000    0.000    0.057    0.057 run_llama_spec_bench.py:284(profile_spec_generate)
+        6    0.000    0.000    0.000    0.000 autocast_mode.py:358(__exit__)
+       64    0.000    0.000    0.000    0.000 {built-in method torch._C._dynamo.eval_frame.set_eval_frame}
+        2    0.000    0.000    0.000    0.000 {method 'clone' of 'torch._C.TensorBase' objects}
+       81    0.000    0.000    0.000    0.000 {method 'values' of 'dict' objects}
+       18    0.000    0.000    0.000    0.000 {built-in method torch.get_autocast_dtype}
+        4    0.000    0.000    0.000    0.000 cache_utils.py:467(to_legacy_cache)
+        1    0.000    0.000    0.000    0.000 {method 'write' of '_io.TextIOWrapper' objects}
+       50    0.000    0.000    0.000    0.000 {built-in method torch.is_grad_enabled}
+        4    0.000    0.000    0.000    0.000 deprecation.py:114(wrapped_func)
+       18    0.000    0.000    0.000    0.000 {built-in method builtins.all}
+        1    0.000    0.000    0.000    0.000 {method 'squeeze' of 'torch._C.TensorBase' objects}
+        6    0.000    0.000    0.000    0.000 _contextlib.py:146(clone)
+        4    0.000    0.000    0.000    0.000 cache_utils.py:376(__init__)
+        6    0.000    0.000    0.000    0.000 sparse.py:189(forward)
+        1    0.000    0.000    0.000    0.000 __init__.py:944(synchronize)
+       12    0.000    0.000    0.000    0.000 {built-in method torch.set_autocast_enabled}
+       32    0.000    0.000    0.000    0.000 function.py:592(_is_setup_context_defined)
+        1    0.000    0.000    0.000    0.000 sorting_free_nucleus.py:199(top_p_triton)
+        1    0.000    0.000    0.000    0.000 {method 'int' of 'torch._C.TensorBase' objects}
+        1    0.000    0.000    0.000    0.000 __init__.py:1541(warning)
+        6    0.000    0.000    0.000    0.000 grad_mode.py:80(__enter__)
+        6    0.000    0.000    0.000    0.000 grad_mode.py:75(__init__)
+       12    0.000    0.000    0.000    0.000 grad_mode.py:184(__init__)
+        1    0.000    0.000    0.000    0.000 __init__.py:1645(makeRecord)
+        4    0.000    0.000    0.000    0.000 generic.py:454(to_tuple)
+       15    0.000    0.000    0.000    0.000 {built-in method builtins.hasattr}
+        6    0.000    0.000    0.000    0.000 functional.py:2437(embedding)
+        1    0.000    0.000    0.000    0.000 __init__.py:1660(_log)
+        1    0.000    0.000    0.000    0.000 __init__.py:1148(emit)
+       20    0.000    0.000    0.000    0.000 generic.py:374(<genexpr>)
+       12    0.000    0.000    0.000    0.000 configuration_utils.py:349(_attn_implementation)
+        1    0.000    0.000    0.000    0.000 __init__.py:1011(handle)
+       49    0.000    0.000    0.000    0.000 dataclasses.py:1293(<genexpr>)
+        7    0.000    0.000    0.000    0.000 container.py:354(__iter__)
+       44    0.000    0.000    0.000    0.000 {method 'keys' of 'collections.OrderedDict' objects}
+       12    0.000    0.000    0.000    0.000 {built-in method torch.set_autocast_dtype}
+        1    0.000    0.000    0.000    0.000 __init__.py:1790(isEnabledFor)
+        3    0.000    0.000    0.000    0.000 __init__.py:200(_is_internal_frame)
+        4    0.000    0.000    0.000    0.000 <string>:2(__init__)
+        6    0.000    0.000    0.000    0.000 grad_mode.py:84(__exit__)
+        1    0.000    0.000    0.000    0.000 __init__.py:1611(findCaller)
+       12    0.000    0.000    0.000    0.000 {built-in method torch._C._set_grad_enabled}
+        6    0.000    0.000    0.000    0.000 _contextlib.py:154(__new__)
+        1    0.000    0.000    0.000    0.000 generic.py:98(_get_frameworks_and_test_func)
+       64    0.000    0.000    0.000    0.000 _utils_internal.py:271(justknobs_check)
+        1    0.000    0.000    0.000    0.000 __init__.py:1746(callHandlers)
+        4    0.000    0.000    0.000    0.000 cache_utils.py:33(__init__)
+       40    0.000    0.000    0.000    0.000 generic.py:370(<genexpr>)
+        4    0.000    0.000    0.000    0.000 functional.py:2220(log_softmax)
+        1    0.000    0.000    0.000    0.000 _utils.py:9(_get_device_index)
+        1    0.000    0.000    0.000    0.000 _utils.py:733(_get_device_attr)
+        1    0.000    0.000    0.000    0.000 __init__.py:1686(handle)
+       16    0.000    0.000    0.000    0.000 generic.py:458(<genexpr>)
+        1    0.000    0.000    0.000    0.000 <frozen posixpath>:117(splitext)
+        1    0.000    0.000    0.000    0.000 __init__.py:234(_acquireLock)
+        6    0.000    0.000    0.000    0.000 {built-in method torch.is_autocast_enabled}
+        1    0.000    0.000    0.000    0.000 <frozen os>:709(__getitem__)
+        1    0.000    0.000    0.000    0.000 __init__.py:690(format)
+        6    0.000    0.000    0.000    0.000 {built-in method torch._C._get_privateuse1_backend_name}
+        4    0.000    0.000    0.000    0.000 {built-in method torch._C._log_api_usage_once}
+        1    0.000    0.000    0.000    0.000 __init__.py:116(is_available)
+        1    0.000    0.000    0.000    0.000 __init__.py:988(format)
+        6    0.000    0.000    0.000    0.000 autocast_mode.py:28(is_autocast_available)
+        1    0.000    0.000    0.000    0.000 generic.py:80(infer_framework_from_repr)
+        1    0.000    0.000    0.000    0.000 <frozen posixpath>:169(basename)
+        1    0.000    0.000    0.000    0.000 _utils.py:773(_get_device_index)
+        6    0.000    0.000    0.000    0.000 {built-in method torch._C._is_autocast_available}
+        1    0.000    0.000    0.000    0.000 generic.py:119(is_tensor)
+        6    0.000    0.000    0.000    0.000 {built-in method torch.clear_autocast_cache}
+        1    0.000    0.000    0.000    0.000 {built-in method _asyncio.current_task}
+        1    0.000    0.000    0.000    0.000 __init__.py:668(usesTime)
+       26    0.000    0.000    0.000    0.000 _jit_internal.py:103(is_scripting)
+        8    0.000    0.000    0.000    0.000 cache_utils.py:452(get_seq_length)
+        1    0.000    0.000    0.000    0.000 __init__.py:170(<lambda>)
+        1    0.000    0.000    0.000    0.000 logging.py:319(warning_once)
+        1    0.000    0.000    0.000    0.000 _utils.py:747(_get_current_device_index)
+        1    0.000    0.000    0.000    0.000 __init__.py:112(_nvml_based_avail)
+        3    0.000    0.000    0.000    0.000 <frozen posixpath>:52(normcase)
+        2    0.000    0.000    0.000    0.000 __init__.py:242(is_initialized)
+       12    0.000    0.000    0.000    0.000 {built-in method torch.is_autocast_cache_enabled}
+        1    0.000    0.000    0.000    0.000 _utils.py:718(_get_available_device_type)
+        1    0.000    0.000    0.000    0.000 __init__.py:455(_format)
+       12    0.000    0.000    0.000    0.000 {built-in method torch.set_autocast_cache_enabled}
+        1    0.000    0.000    0.000    0.000 __init__.py:447(usesTime)
+        1    0.000    0.000    0.000    0.000 __init__.py:439(__init__)
+        1    0.000    0.000    0.000    0.000 <frozen os>:791(encode)
+       13    0.000    0.000    0.000    0.000 {method 'items' of 'collections.OrderedDict' objects}
+        1    0.000    0.000    0.000    0.000 <frozen _collections_abc>:804(get)
+        4    0.000    0.000    0.000    0.000 configuration_utils.py:328(use_return_dict)
+        2    0.000    0.000    0.000    0.000 __init__.py:831(filter)
+        6    0.000    0.000    0.000    0.000 {built-in method __new__ of type object at 0x937ea0}
+        1    0.000    0.000    0.000    0.000 <frozen os>:808(getenv)
+        6    0.000    0.000    0.000    0.000 {built-in method torch.autocast_decrement_nesting}
+        2    0.000    0.000    0.000    0.000 __init__.py:289(_lazy_init)
+        1    0.000    0.000    0.000    0.000 generic.py:160(is_torch_tensor)
+        1    0.000    0.000    0.000    0.000 __init__.py:107(_is_compiled)
+        1    0.000    0.000    0.000    0.000 __init__.py:443(__enter__)
+        1    0.000    0.000    0.000    0.000 threading.py:1182(name)
+        1    0.000    0.000    0.000    0.000 __init__.py:243(_releaseLock)
+        1    0.000    0.000    0.057    0.057 <string>:1(<module>)
+        6    0.000    0.000    0.000    0.000 {built-in method torch._C._has_torch_function_variadic}
+        1    0.000    0.000    0.000    0.000 __init__.py:462(format)
+        7    0.000    0.000    0.000    0.000 {built-in method builtins.iter}
+        1    0.000    0.000    0.000    0.000 __init__.py:975(release)
+        1    0.000    0.000    0.000    0.000 <frozen genericpath>:133(_splitext)
+        6    0.000    0.000    0.000    0.000 {built-in method torch.autocast_increment_nesting}
+        2    0.000    0.000    0.000    0.000 {method 'acquire' of '_thread.RLock' objects}
+        3    0.000    0.000    0.000    0.000 {method 'rfind' of 'str' objects}
+        4    0.000    0.000    0.000    0.000 cache_utils.py:401(__len__)
+        1    0.000    0.000    0.000    0.000 __init__.py:674(formatMessage)
+        1    0.000    0.000    0.000    0.000 __init__.py:968(acquire)
+        1    0.000    0.000    0.000    0.000 jit.py:339(__getitem__)
+        1    0.000    0.000    0.000    0.000 __init__.py:938(current_device)
+        1    0.000    0.000    0.000    0.000 __init__.py:446(__exit__)
+        1    0.000    0.000    0.000    0.000 _utils.py:749(<lambda>)
+        1    0.000    0.000    0.000    0.000 __init__.py:129(getLevelName)
+        1    0.000    0.000    0.000    0.000 threading.py:1485(current_thread)
+        1    0.000    0.000    0.000    0.000 generic.py:154(_is_torch)
+        2    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_isInBadFork}
+        1    0.000    0.000    0.000    0.000 __init__.py:383(getMessage)
+        5    0.000    0.000    0.000    0.000 {built-in method posix.fspath}
+        1    0.000    0.000    0.000    0.000 {built-in method sys._getframe}
+        2    0.000    0.000    0.000    0.000 {method 'release' of '_thread.RLock' objects}
+        1    0.000    0.000    0.000    0.000 process.py:189(name)
+        1    0.000    0.000    0.000    0.000 __init__.py:1776(getEffectiveLevel)
+        1    0.000    0.000    0.000    0.000 {method 'flush' of '_io.TextIOWrapper' objects}
+        2    0.000    0.000    0.000    0.000 {built-in method time.time}
+        1    0.000    0.000    0.000    0.000 {built-in method posix.getpid}
+        1    0.000    0.000    0.000    0.000 process.py:37(current_process)
+        1    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_getDeviceCount}
+        1    0.000    0.000    0.000    0.000 {method 'encode' of 'str' objects}
+        1    0.000    0.000    0.000    0.000 {method 'find' of 'str' objects}
+        1    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_getDevice}
+        1    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_exchangeDevice}
+        1    0.000    0.000    0.000    0.000 {built-in method torch._C._cuda_maybeExchangeDevice}
+        1    0.000    0.000    0.000    0.000 {method 'startswith' of 'str' objects}
+        2    0.000    0.000    0.000    0.000 {method 'clear' of 'dict' objects}
+        1    0.000    0.000    0.000    0.000 __init__.py:1369(disable)
+        2    0.000    0.000    0.000    0.000 {built-in method _thread.get_ident}
+        1    0.000    0.000    0.000    0.000 <frozen posixpath>:41(_get_sep)
+        1    0.000    0.000    0.000    0.000 {method 'lower' of 'str' objects}
+        1    0.000    0.000    0.000    0.000 {method 'extend' of 'list' objects}
+        1    0.000    0.000    0.000    0.000 import_utils.py:313(is_torch_available)
+
+

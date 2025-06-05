@@ -1,0 +1,9 @@
+No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  2.74it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.81it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  2.79it/s]
+/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:774: UserWarning: `return_dict_in_generate` is NOT set to `True`, but `output_attentions` is. When `return_dict_in_generate` is not `True`, `output_attentions` is ignored.
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama_spec_bench.py", line 126, in <module>
+    data_task = [json.loads(line) for line in open(data_path).readlines()]
+                                              ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/scratch/hshah2/longbench/gov_report.jsonl'

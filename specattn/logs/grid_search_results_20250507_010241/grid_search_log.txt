@@ -1,0 +1,95 @@
+Starting grid search at Wed May  7 01:02:41 AM EDT 2025
+Parameters:
+- Prompt lengths: 128 256 512 1024
+- Top-p values: 0.9 0.95
+- Task: gov_report
+- Results directory: logs/grid_search_results_20250507_010241
+- Mapping file: ../monotonic_best_mapping.json
+
+
+=======================================
+Running with prompt_length=128, top_p=0.9
+Started at: Wed May  7 01:02:41 AM EDT 2025
+Finished at: Wed May  7 01:06:36 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_prompt128_topp0.9.txt
+
+
+=======================================
+Running with prompt_length=128, top_p=0.95
+Started at: Wed May  7 01:06:38 AM EDT 2025
+Finished at: Wed May  7 01:09:53 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_prompt128_topp0.95.txt
+
+
+=======================================
+Running with prompt_length=256, top_p=0.9
+Started at: Wed May  7 01:09:55 AM EDT 2025
+Finished at: Wed May  7 01:13:28 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_prompt256_topp0.9.txt
+
+
+=======================================
+Running with prompt_length=256, top_p=0.95
+Started at: Wed May  7 01:13:30 AM EDT 2025
+Finished at: Wed May  7 01:16:55 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_prompt256_topp0.95.txt
+
+
+=======================================
+Running with prompt_length=512, top_p=0.9
+Started at: Wed May  7 01:16:57 AM EDT 2025
+Finished at: Wed May  7 01:20:54 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_prompt512_topp0.9.txt
+
+
+=======================================
+Running with prompt_length=512, top_p=0.95
+Started at: Wed May  7 01:20:56 AM EDT 2025
+Finished at: Wed May  7 01:24:47 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_prompt512_topp0.95.txt
+
+
+=======================================
+Running with prompt_length=1024, top_p=0.9
+Started at: Wed May  7 01:24:50 AM EDT 2025
+Finished at: Wed May  7 01:31:27 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_prompt1024_topp0.9.txt
+
+
+=======================================
+Running with prompt_length=1024, top_p=0.95
+Started at: Wed May  7 01:31:29 AM EDT 2025
+Finished at: Wed May  7 01:38:08 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_prompt1024_topp0.95.txt
+
+
+=======================================
+Running additional tests with CUDA_VISIBLE_DEVICES=1 and top_p=1.0
+
+-----------------------------------
+Running with CUDA_VISIBLE_DEVICES=1, prompt_length=128, top_p=1.0
+Started at: Wed May  7 01:38:10 AM EDT 2025
+Finished at: Wed May  7 01:41:25 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_cuda1_prompt128_topp1.0.txt
+
+-----------------------------------
+Running with CUDA_VISIBLE_DEVICES=1, prompt_length=256, top_p=1.0
+Started at: Wed May  7 01:41:27 AM EDT 2025
+Finished at: Wed May  7 01:44:52 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_cuda1_prompt256_topp1.0.txt
+
+-----------------------------------
+Running with CUDA_VISIBLE_DEVICES=1, prompt_length=512, top_p=1.0
+Started at: Wed May  7 01:44:54 AM EDT 2025
+Finished at: Wed May  7 01:48:47 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_cuda1_prompt512_topp1.0.txt
+
+-----------------------------------
+Running with CUDA_VISIBLE_DEVICES=1, prompt_length=1024, top_p=1.0
+Started at: Wed May  7 01:48:49 AM EDT 2025
+Finished at: Wed May  7 01:55:35 AM EDT 2025
+Results saved to: logs/grid_search_results_20250507_010241/result_cuda1_prompt1024_topp1.0.txt
+
+
+Grid search completed at Wed May  7 01:55:37 AM EDT 2025
+All results saved to logs/grid_search_results_20250507_010241

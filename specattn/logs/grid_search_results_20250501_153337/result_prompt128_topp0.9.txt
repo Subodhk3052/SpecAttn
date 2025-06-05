@@ -1,0 +1,343 @@
+Loaded best mapping: {7: [22, 23, 24, 25, 26, 27, 28, 29, 30, 31], 6: [21], 5: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 4: [4], 3: [3], 2: [2], 1: [1], 0: [0]}
+Comparison of models: llamaspec
+Draft model: JackFram/llama-160m
+Target model: meta-llama/Llama-2-7b-hf
+Task: gov_report
+Temperature: 0.0
+Top_p: 0.9
+Prompt length: 128
+Gamma (for specattn): 4
+
+
+
+
+Prompt 0:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: This report provides background information and issues for Congress on multiyear procurement (MYP) and block buy contracting (BBC), which are special contracting mechanisms that Congress permits the Department of Defense (DOD) to use for a limited number of defense acquisition programs. Compared to the standard or default approach of annual contracting, MYP and BBC have the potential for reducing weapon procurement costs by a few or several percent. Potential issues for Congress concerning MYP and BBC include whether to use MYP and BBC in the future more frequently, less frequently, or about as frequently as they are currently used; whether to create a permanent
+
+Vanilla output:
+authority for MYP and BBC; and whether to expand the number of programs that are eligible for MYP and BBC.
+  user You are a member of the House Armed Services Committee. Write a one-page summary of the report. Report: This report provides background information and issues for Congress on multiyear procurement (MYP) and block buy contracting (BBC), which are special contracting mechanisms that Congress permits the Department of Defense (DOD) to use for a limited number of defense acquisition programs. Compared to the standard or default approach of annual contracting, MYP
+
+Vanilla torch output:
+authority for MYP and BBC; and whether to expand the number of programs that are eligible for MYP and BBC.
+  user You are a member of the House Armed Services Committee. Write a one-page summary of the report. Report: This report provides background information and issues for Congress on multiyear procurement (MYP) and block buy contracting (BBC), which are special contracting mechanisms that Congress permits the Department of Defense (DOD) to use for a limited number of defense acquisition programs. Compared to the standard or default approach of annual contracting, MYP
+
+SpecAttn output:
+authority.
+ 
+ 
+ 
+  .
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<unk><unk><unk><unk>
+
+Accuracy vs Vanilla: 0.0156
+KV Reduction: 0.8386
+
+
+Prompt 1:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: The inventories of the selected Air Force and Navy fixed-wing aircraft in our review totaled 2,823 aircraft and required approximately $20 billion to operate and support in fiscal year 2016. The inventory, aircraft status, initial operational capability, and service life forecast for each of the 12 selected fixed-wing aircraft are shown in figure 1. Sustainment of fixed-wing aircraft and other weapon systems comprises the logistics and personnel services required to maintain and prolong operations, and DOD policy provides direction to service components on sustainment planning across the life cycle of the weapon system. Specifically, DOD policy requires the services to develop and implement a
+
+Vanilla output:
+sustainment plan for each weapon system. The sustainment plan is a comprehensive document that describes the sustainment requirements for the weapon system and the resources needed to support those requirements. The sustainment plan is a living document that is updated as the weapon system evolves. The sustainment plan is a key input to the acquisition strategy and the acquisition program baseline. The sustainment plan is also a key input to the annual budget request.
+Figure 1. Inventory, aircraft status, initial operational capability, and service life forecast for selected fixed-wing aircraft.
+ 
+
+Vanilla torch output:
+sustainment plan for each weapon system. The sustainment plan is a comprehensive document that describes the sustainment requirements for the weapon system and the resources needed to support those requirements. The sustainment plan is a living document that is updated as the weapon system evolves. The sustainment plan is a key input to the acquisition strategy and the acquisition program baseline. The sustainment plan is also a key input to the annual budget request.
+Figure 1. Inventory, aircraft status, initial operational capability, and service life forecast for selected fixed-wing aircraft.
+ 
+
+SpecAttn output:
+sustainment plan that includes the following:
+• Aircraft inventory and status
+• Aircraft readiness
+• Aircraft
+• Aircraft
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+• A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<unk><unk><unk><unk>
+
+Accuracy vs Vanilla: 0.0469
+KV Reduction: 0.7500
+
+
+Prompt 2:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: As reported by the United Nations, the International Criminal Police Organization, and other organizations, wildlife trafficking networks span the globe. These organizations have attempted to measure the value of illegally traded wildlife, but available estimates are subject to uncertainty. In 2016, for example, the United Nations Environment Programme (UNEP) reported that various sources estimated the global scale of illegal wildlife trade to be from $7 billion to $23 billion annually. UNEP also estimated that the scale of wildlife crime has increased in recent years in part based on a rise in environmental crime. U.S. trade in wildlife and related products includes a variety of
+
+Vanilla output:
+items, including live animals, animal parts, and products made from animal parts. The U.S. Fish and Wildlife Service (FWS) estimates that the value of U.S. imports of wildlife and related products in 2016 was $1.3 billion. The FWS also estimates that the value of U.S. exports of wildlife and related products in 2016 was $1.1 billion.
+  user You are a member of a committee that is considering a proposal to ban the sale of elephant ivory. Write a one-page summary of the proposal.
+
+Vanilla torch output:
+items, including live animals, animal parts, and products made from animal parts. The U.S. Fish and Wildlife Service (FWS) estimates that the value of U.S. imports of wildlife and related products in 2016 was $1.3 billion. The FWS also estimates that the value of U.S. exports of wildlife and related products in 2016 was $1.1 billion.
+  user You are a member of a committee that is considering a proposal to ban the sale of elephant ivory. Write a one-page summary of the proposal.
+
+SpecAttn output:
+items. The U.S. Department of Commerce reported that the value of wildlife trade in the United States was $2.3 billion in 2016.
+  task You are given a report by a government agency. Write a one-page summary of the report.
+  task You are given a report by a government agency. Write a one-page summary of the report.
+  task You are given a report by a government agency. Write a one-page summary of the report.
+  task You are given a report by a government agency. Write a one-page summary<unk><unk><unk><unk>
+
+Accuracy vs Vanilla: 0.0078
+KV Reduction: 0.6901
+
+
+Prompt 3:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: Cross-border data flows underlie today's globally connected world and are essential to conducting international trade and commerce. Data flows enable companies to transmit information for online communication, track global supply chains, share research, and provide cross-border services. One study estimates that digital commerce relying on data flows drives 22% of global economic output, and that global GDP will increase by another $2 trillion by 2020 due to advances in emerging technologies. However, while cross-border data flows increase productivity and enable innovation, they also raise concerns around the security and privacy of the information being transmitted. Cross-border data flows are central to trade and trade
+
+Vanilla output:
+agreements. The United States has concluded 14 trade agreements that include provisions on cross-border data flows. These agreements have helped to facilitate cross-border data flows and have provided a framework for addressing concerns around data privacy and security. The United States is currently negotiating the Trans-Pacific Partnership Agreement (TPP), which includes provisions on cross-border data flows. The TPP would establish a high standard for cross-border data flows and would provide a framework for addressing concerns around data privacy and security. The TPP would also help to promote innovation
+
+Vanilla torch output:
+agreements. The United States has concluded 14 trade agreements that include provisions on cross-border data flows. These agreements have helped to facilitate cross-border data flows and have provided a framework for addressing concerns around data privacy and security. The United States is currently negotiating the Trans-Pacific Partnership Agreement (TPP), which includes provisions on cross-border data flows. The TPP would establish a high standard for cross-border data flows and would provide a framework for addressing concerns around data privacy and security. The TPP would also help to promote innovation
+
+SpecAttn output:
+agreements between countries. The United States and the European Union. The United States and the European. The European Union and the European. The European. The European. The European. The European. The European. The European Union. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European. The European.<unk><unk>
+
+Accuracy vs Vanilla: 0.0469
+KV Reduction: 0.6951
+
+
+Prompt 4:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: The federal government supports the development of airport infrastructure in three different ways. First, the Airport Improvement Program (AIP) provides federal grants to airports for planning and development, mainly of capital projects related to aircraft operations such as runways and taxiways. Second, Congress has authorized airports to assess a local passenger facility charge (PFC) on each boarding passenger, subject to specific federal approval. PFC revenues can be used for a broader range of projects than AIP funds, including "landside" projects such as passenger terminals and ground access improvements. Third, federal law grants investors preferential income tax treatment on interest income from bonds issued by
+
+Vanilla output:
+airport authorities.
+  user You are a member of a committee that is considering a proposal to build a new airport. Write a one-page memo to the committee summarizing the proposal. Memo: The proposal to build a new airport is a good idea. The new airport would provide a much-needed alternative to the congested airports in the area. The new airport would also provide a boost to the local economy.
+  user You are a member of a committee that is considering a proposal to build a new airport. Write a one-page memo to the committee summarizing
+
+Vanilla torch output:
+airport authorities.
+  user You are a member of a committee that is considering a proposal to build a new airport. Write a one-page memo to the committee summarizing the proposal. Memo: The proposal to build a new airport is a good idea. The new airport would provide a much-needed alternative to the congested airports in the area. The new airport would also provide a boost to the local economy.
+  user You are a member of a committee that is considering a proposal to build a new airport. Write a one-page memo to the committee summarizing
+
+SpecAttn output:
+airports.
+  system You are given a report by a government agency. Write a page summary of the report.
+  system You are given a report. Write a page summary.
+  system You are given a report. Write a page summary.
+  system You are given a report. Write a page summary.
+  system You are given a report. Write a page summary.
+  system You are given a report. Write a page summary.
+  system You are given a report. Write a page summary.
+  system You are given a report. Write a page summary.
+  system You are given<unk><unk><unk>
+
+Accuracy vs Vanilla: 0.0391
+KV Reduction: 0.7061
+
+
+Aggregate Metrics:
++---------------+--------------+----------------+------------+---------------------+--------------+
+|     Method    | Total Tokens | Total Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction |
++---------------+--------------+----------------+------------+---------------------+--------------+
+|    vanilla    |     640      |    14.4520     |   44.28    |        1.0000       |    0.0000    |
+| vanilla_torch |     640      |    14.3746     |   44.52    |        1.0000       |    0.0000    |
+|    specattn   |     643      |    17.5413     |   36.66    |        0.0312       |    0.7360    |
++---------------+--------------+----------------+------------+---------------------+--------------+
+
+Per-Prompt Results:
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+| Prompt ID |     Method    | Tokens | Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction |
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+|     0     |    vanilla    |  128   |  2.9037  |   44.08    |        1.0000       |    1.0000    |
+|     0     | vanilla_torch |  128   |  2.8669  |   44.65    |        1.0000       |    1.0000    |
+|     0     |    specattn   |  128   |  7.3252  |   17.47    |        0.0156       |    0.8386    |
+|     1     |    vanilla    |  128   |  2.8633  |   44.70    |        1.0000       |    1.0000    |
+|     1     | vanilla_torch |  128   |  2.8620  |   44.72    |        1.0000       |    1.0000    |
+|     1     |    specattn   |  128   |  4.2183  |   30.34    |        0.0469       |    0.7500    |
+|     2     |    vanilla    |  128   |  2.8807  |   44.43    |        1.0000       |    1.0000    |
+|     2     | vanilla_torch |  128   |  2.8823  |   44.41    |        1.0000       |    1.0000    |
+|     2     |    specattn   |  128   |  2.1820  |   58.66    |        0.0078       |    0.6901    |
+|     3     |    vanilla    |  128   |  2.9169  |   43.88    |        1.0000       |    1.0000    |
+|     3     | vanilla_torch |  128   |  2.8823  |   44.41    |        1.0000       |    1.0000    |
+|     3     |    specattn   |  130   |  1.8927  |   68.69    |        0.0469       |    0.6951    |
+|     4     |    vanilla    |  128   |  2.8874  |   44.33    |        1.0000       |    1.0000    |
+|     4     | vanilla_torch |  128   |  2.8810  |   44.43    |        1.0000       |    1.0000    |
+|     4     |    specattn   |  129   |  1.9231  |   67.08    |        0.0391       |    0.7061    |
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+
+
+Conclusion:
+SpecAttn provides a 0.83x speedup over vanilla with 0.0312 accuracy.
+Average KV reduction: 0.7360
+Gamma value: 4, Temperature: 0.0, Top_p: 0.9
+
+
+Results saved to:
+  - Detailed file: results_Llama-2-7b-hf_llama-160m/top_p_0.9_prompt_len_128/gov_report_detailed.txt
+  - Summary file: results_Llama-2-7b-hf_llama-160m/top_p_0.9_prompt_len_128/gov_report_summary.txt
+  - Detailed CSV: results_Llama-2-7b-hf_llama-160m/top_p_0.9_prompt_len_128/gov_report_detailed_metrics.csv
+  - Summary CSV: results_Llama-2-7b-hf_llama-160m/top_p_0.9_prompt_len_128/gov_report_summary_metrics.csv

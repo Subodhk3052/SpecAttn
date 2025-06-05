@@ -1,0 +1,1 @@
+./run_spec_attn.sh: line 36: 76776 Killed                  CUDA_VISIBLE_DEVICES=1 python llama_spec_bench.py --model_name llamaspec --task $TASK --data_path_prefix $LONG_BENCH_PATH --prompt_len $PROMPT_LENGTH --test_length 100 --max_gen_len $PROMPT_LENGTH --temperature 0 --mapping_file $MAPPING_FILE --top_p $TOP_P --test_no_spec

@@ -1,0 +1,18 @@
+Starting grid search at Thu May  1 02:29:48 EDT 2025
+Parameters:
+- Prompt lengths: 10
+- Top-p values: 0.99
+- Task: gov_report
+- Results directory: logs/grid_search_results_20250501_022948
+- Mapping file: /zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-160m_Llama-2-7b-hf/monotonic_best_mapping.json
+
+
+=======================================
+Running with prompt_length=10, top_p=0.99
+Started at: Thu May  1 02:29:48 EDT 2025
+Finished at: Thu May  1 02:30:59 EDT 2025
+Results saved to: logs/grid_search_results_20250501_022948/result_prompt10_topp0.99.txt
+
+
+Grid search completed at Thu May  1 02:31:01 EDT 2025
+All results saved to logs/grid_search_results_20250501_022948

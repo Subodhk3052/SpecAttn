@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama_spec_bench.py", line 122, in <module>
+    llama_spec = LlamaSpecAttn(config, target_model_name, draft_model_name, args.mapping_file)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/ml_sys_project/SpecAttn/longspec/llama_spec_attn.py", line 29, in __init__
+    model = LlamaForCausalLM.from_pretrained(target_model_path, torch_dtype=torch.float16, device_map="auto")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/annanyac/miniconda3/envs/ml_sys_project/lib/python3.12/site-packages/transformers/modeling_utils.py", line 3577, in from_pretrained
+    raise ImportError(
+ImportError: Using `low_cpu_mem_usage=True` or a `device_map` requires Accelerate: `pip install 'accelerate>=0.26.0'`

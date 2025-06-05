@@ -1,0 +1,25 @@
+FlashInfer Execution Time Breakdown
+=================================
+
+Configuration: num_queries=256, cache_seq_len=1024, num_heads=16, head_dim=64, sparsity=0.5
+
+Component Breakdown:
+-------------------
+Component,Time (ms),% of Total
+KV Cache Update,0.020,1.5%
+Build Attention Mask,0.027,2.1%
+Create Sparse Indices,1.000,76.2%
+Create Workspace & Plan,0.094,7.2%
+BSR Run,0.171,13.1%
+
+Total Setup Time: 1.142 ms (86.9%)
+Total BSR Run Time: 0.171 ms (13.1%)
+Total Execution Time: 1.313 ms
+
+Analysis:
+---------
+1. The most expensive component is 'Create Sparse Indices' (1.000 ms).
+2. Setup costs account for 86.9% of the total execution time.
+3. RECOMMENDATION: Optimizing setup costs should be prioritized over optimizing the BSR run itself.
+
+A pie chart visualization has been saved to 'flashinfer_breakdown_pie.png'.

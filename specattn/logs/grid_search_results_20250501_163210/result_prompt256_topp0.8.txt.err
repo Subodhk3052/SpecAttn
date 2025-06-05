@@ -1,0 +1,1 @@
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]./run_spec_attn.sh: line 36: 3555968 Killed                  CUDA_VISIBLE_DEVICES=0 python llama_spec_bench.py --model_name llamaspec --task $TASK --data_path_prefix $LONG_BENCH_PATH --prompt_len $PROMPT_LENGTH --test_length 100 --max_gen_len $PROMPT_LENGTH --temperature 0 --mapping_file $MAPPING_FILE --top_p $TOP_P

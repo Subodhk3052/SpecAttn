@@ -1,0 +1,19 @@
+Starting grid search at Sun May  4 06:50:28 PM EDT 2025
+Parameters:
+- Prompt lengths: 128 256 512 1024
+- Top-p values: 1.0
+- Task: gov_report
+- Results directory: logs/grid_search_results_20250504_185028
+- Mapping file: ../monotonic_best_mapping.json
+
+
+=======================================
+Running with prompt_length=128, top_p=1.0
+Started at: Sun May  4 06:50:28 PM EDT 2025
+Finished at: Sun May  4 06:51:49 PM EDT 2025
+Results saved to: logs/grid_search_results_20250504_185028/result_prompt128_topp1.0.txt
+
+
+=======================================
+Running with prompt_length=256, top_p=1.0
+Started at: Sun May  4 06:51:51 PM EDT 2025

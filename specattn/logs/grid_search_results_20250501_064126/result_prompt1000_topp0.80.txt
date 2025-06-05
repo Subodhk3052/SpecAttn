@@ -1,0 +1,600 @@
+Loaded best mapping: {7: [22, 23, 24, 25, 26, 27, 28, 29, 30, 31], 6: [21], 5: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], 4: [4], 3: [3], 2: [2], 1: [1], 0: [0]}
+Comparison of models: llamaspec
+Draft model: JackFram/llama-160m
+Target model: meta-llama/Llama-2-7b-hf
+Task: gov_report
+Temperature: 0.0
+Top_p: 0.8
+Prompt length: 1000
+Gamma (for specattn): 4
+
+
+
+
+Prompt 0:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: This report provides background information and issues for Congress on multiyear procurement (MYP) and block buy contracting (BBC), which are special contracting mechanisms that Congress permits the Department of Defense (DOD) to use for a limited number of defense acquisition programs. Compared to the standard or default approach of annual contracting, MYP and BBC have the potential for reducing weapon procurement costs by a few or several percent. Potential issues for Congress concerning MYP and BBC include whether to use MYP and BBC in the future more frequently, less frequently, or about as frequently as they are currently used; whether to create a permanent statute to govern the use of BBC, analogous to the permanent statute that governs the use of MYP; and whether the Coast Guard should begin making use of MYP and BBC. Congress's decisions on these issues could affect defense acquisition practices, defense funding requirements, and the defense industrial base. A contract that the Air Force has for the procurement of Evolved Expendable Launch Vehicle (EELV) Launch Services (ELS) has sometimes been referred to as a block buy, but it is not an example of block buy contracting as discussed in this report. The Air Force in this instance is using the term block buy to mean something different. This report does not discuss the ELS contract. (For additional discussion, see " Terminology Alert: Block Buy Contracting vs. Block Buys " below.) In discussing MYP, BBC, and incremental funding, it can be helpful to distinguish contracting mechanisms from funding approaches. The two are often mixed together in discussions of DOD acquisition, sometimes leading to confusion. Stated briefly Funding approaches are ways that Congress can appropriate funding for weapon procurement programs, so that DOD can then put them under contract. Examples of funding approaches include traditional full funding (the standard or default approach), incremental funding, and advance appropriations. Any of these funding approaches might make use of advance procurement (AP) funding. Contracting mechanisms are ways for DOD to contract for the procurement of weapons systems, once funding for those systems has been appropriated by Congress. Examples of contracting mechanisms include annual contracting (the standard or default DOD approach), MYP, and BBC. Contracting mechanisms can materially change the total procurement cost of a ship. The use of a particular funding approach in a defense acquisition program does not dictate the use of a particular contracting mechanism. Defense acquisition programs consequently can be implemented using various combinations of funding approaches and contracting mechanisms. Most DOD weapon acquisition programs use a combination of traditional full funding and annual contracting. A few programs, particularly certain Navy shipbuilding programs, use incremental funding as their funding approach. A limited number of DOD programs use MYP as their contracting approach, and to date three Navy shipbuilding programs have used BBC as their contracting approach. The situation is summarized in Table 1 . This report focuses on the contracting approaches of MYP and BBC and how they compare to annual contracting. Other CRS reports discuss the funding approaches of traditional full funding, incremental funding, and advance appropriations. What is MYP, and how does it differ from annual contracting? MYP, also known as multiyear contracting, is an alternative to the standard or default DOD approach of annual contracting. Under annual contracting, DOD uses one or more contracts for each year's worth of procurement of a given kind of item. Under MYP, DOD instead uses a single contract for two to five years' worth of procurement of a given kind of item, without having to exercise a contract option for each year after the first year. DOD needs congressional approval for each use of MYP. To illustrate the basic difference between MYP and annual contracting, consider a hypothetical DOD program to procure 20 single-engine aircraft of a certain kind over the 5-year period FY2018-FY2022, at a rate of 4 aircraft per year: Under annual contracting , DOD would issue one or more contracts for each year's procurement of four aircraft. After Congress funds the procurement of the first four aircraft in FY2018, DOD would issue one or more contracts (or exercise a contract option) for those four aircraft. The next year, after Congress funds the procurement of the next four aircraft in FY2019, DOD would issue one or more contracts (or exercise a contract option) for those four aircraft, and so on. Under MYP , DOD would issue one contract covering all 20 aircraft to be procured during the 5-year period FY2018-FY2022. DOD would award this contract in FY2018, at the beginning of the five-year period, following congressional approval to use MYP for the program, and congressional appropriation of the FY2018 funding for the program. To continue the implementation of the contract over the next four years, DOD would request the FY2019 funding for the program as part of DOD's proposed FY2019 budget, the FY2020 funding as part of DOD's proposed FY2020 budget, and so on. How much can MYP save? Compared with estimated costs under annual contracting, estimated savings for programs being proposed for MYP have ranged from less than 5% to more than 15%, depending on the particulars of the program in question, with many estimates falling in the range of 5% to 10%. In practice, actual savings from using MYP rather than annual contracting can be difficult to observe or verify because of cost growth during the execution of the contract that was caused by developments independent of the use of MYP rather than annual contracting. A February 2012 briefing by the Cost Assessment and Program Evaluation (CAPE) office within the Office of the Secretary of Defense (OSD) states that "MYP savings analysis is difficult due to the lack of actual costs on the alternative acquisition path, i.e., the path not taken." The briefing states that CAPE up to that point had assessed MYP savings for four aircraft procurement programs—F/A-18E/F strike
+
+Vanilla output:
+fighters, C-17 transport aircraft, C-130J transport aircraft, and P-8A maritime patrol aircraft—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other programs. The briefing states that CAPE had assessed MYP savings for three shipbuilding programs—Littoral Combat Ship (LCS), DDG-1000 destroyer, and DDG-51 destroyer—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other shipbuilding programs. The briefing states that CAPE had assessed MYP savings for two missile defense programs—Aegis Ballistic Missile Defense (BMD) and Terminal High Altitude Area Defense (THAAD)—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other missile defense programs. The briefing states that CAPE had assessed MYP savings for two space programs—Space Tracking and Surveillance System (STSS) and Space-Based Infrared System (SBIRS)—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other space programs. The briefing states that CAPE had assessed MYP savings for two intelligence programs—National Geospatial-Intelligence Program (NGP) and National Reconnaissance Office (NRO)—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other intelligence programs. The briefing states that CAPE had assessed MYP savings for two cyber programs—Cyber Command and Cyber Protection Team—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other cyber programs. The briefing states that CAPE had assessed MYP savings for two command and control programs—Joint Tactical Radio System (JTRS) and Joint Network Node (JNN)—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other command and control programs. The briefing states that CAPE had assessed MYP savings for two airborne electronic attack programs—EA-18G Growler and EA-6B Prowler—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other airborne electronic attack programs. The briefing states that CAPE had assessed MYP savings for two airborne intelligence, surveillance, and reconnaissance programs—Global Hawk and Predator—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other airborne intelligence, surveillance, and reconnaissance programs. The briefing states that CAPE had assessed MYP savings for two airborne command and control programs—E-8 Joint Surveillance Target Attack Radar System (JSTARS) and E-3 Sentry—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other airborne command and control programs. The briefing states that CAPE had assessed MYP savings for two airborne communications programs—E-11A and E-18G—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other airborne communications programs. The briefing states that CAPE had assessed MYP savings for two airborne electronic warfare programs—EA-18G Growler and EA-6B Prowler—and found that the estimated savings ranged from 5% to 15
+
+Vanilla torch output:
+fighters, C-17 transport aircraft, C-130J transport aircraft, and P-8A maritime patrol aircraft—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other programs. The briefing states that CAPE had assessed MYP savings for three shipbuilding programs—Littoral Combat Ship (LCS), DDG-1000 destroyer, and DDG-51 destroyer—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other shipbuilding programs. The briefing states that CAPE had assessed MYP savings for two missile defense programs—Aegis Ballistic Missile Defense (BMD) and Terminal High Altitude Area Defense (THAAD)—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other missile defense programs. The briefing states that CAPE had assessed MYP savings for two space programs—Space Tracking and Surveillance System (STSS) and Space-Based Infrared System (SBIRS)—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other space programs. The briefing states that CAPE had assessed MYP savings for two intelligence programs—National Geospatial-Intelligence Program (NGP) and National Reconnaissance Office (NRO)—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other intelligence programs. The briefing states that CAPE had assessed MYP savings for two cyber programs—Cyber Command and Cyber Protection Team—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other cyber programs. The briefing states that CAPE had assessed MYP savings for two command and control programs—Joint Tactical Radio System (JTRS) and Joint Network Node (JNN)—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other command and control programs. The briefing states that CAPE had assessed MYP savings for two airborne electronic attack programs—EA-18G Growler and EA-6B Prowler—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other airborne electronic attack programs. The briefing states that CAPE had assessed MYP savings for two airborne intelligence, surveillance, and reconnaissance programs—Global Hawk and Predator—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other airborne intelligence, surveillance, and reconnaissance programs. The briefing states that CAPE had assessed MYP savings for two airborne command and control programs—E-8 Joint Surveillance Target Attack Radar System (JSTARS) and E-3 Sentry—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other airborne command and control programs. The briefing states that CAPE had assessed MYP savings for two airborne communications programs—E-11A and E-18G—and found that the estimated savings ranged from 5% to 15%. The briefing states that CAPE had not assessed MYP savings for any other airborne communications programs. The briefing states that CAPE had assessed MYP savings for two airborne electronic warfare programs—EA-18G Growler and EA-6B Prowler—and found that the estimated savings ranged from 5% to 15
+
+SpecAttn output:
+fighters, C-130 transport aircraft, C-130 transport aircraft system. The report states that "the results of the four programs system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system system
+Terminology Alert
+  *   *
+  *   *
+  *
+  *   *
+  *   *
+  *   *
+  *   *
+  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *<unk><unk><unk><unk>
+
+Accuracy vs Vanilla: 0.0090
+KV Reduction: 0.7615
+
+
+Prompt 1:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: The inventories of the selected Air Force and Navy fixed-wing aircraft in our review totaled 2,823 aircraft and required approximately $20 billion to operate and support in fiscal year 2016. The inventory, aircraft status, initial operational capability, and service life forecast for each of the 12 selected fixed-wing aircraft are shown in figure 1. Sustainment of fixed-wing aircraft and other weapon systems comprises the logistics and personnel services required to maintain and prolong operations, and DOD policy provides direction to service components on sustainment planning across the life cycle of the weapon system. Specifically, DOD policy requires the services to develop and implement a sustainment strategy, such as a Life-cycle Sustainment Plan, for sustaining its weapon systems. According to DOD’s policy, this strategy should be the basis for all sustainment efforts, including sustainment metrics mapped to key performance parameters and key system attributes, such as aircraft availability, to manage sustainment performance. The policy states that, after initial operating capability, programs should update the sustainment plan whenever there are major changes to its strategy for sustaining the weapon system, or every 5 years, whichever occurs first. The Air Force and the Navy also have guidance that implements the requirements of the DOD guidance. These services’ guidance include sustainment-planning requirements for life-cycle sustainment and assurance of affordability. There are a variety of DOD offices that have roles and responsibilities related to sustaining fixed-wing aircraft. For instance, the Under Secretary of Defense for Acquisition and Sustainment (USD ), is the principal staff assistant and advisor to the Secretary of Defense for all matters concerning acquisition and sustainment. Specifically, USD (A&S) is responsible for establishing policies for logistics, maintenance, and sustainment support for all elements of DOD, including fixed-wing aircraft. The Assistant Secretary of Defense for Logistics and Materiel Readiness (ASD ) serves as the principal staff assistant and advisor to the USD (A&S) on logistics and materiel readiness within DOD. Specifically, the ASD (L&MR) is responsible for (1) establishing DOD policies and procedures for logistics, maintenance, materiel readiness, strategic mobility, and sustainment support; (2) providing related guidance to the Secretaries of the military departments, including developing the Life- cycle Sustainment Plan outline; and (3) monitoring and reviewing programs associated with these areas, among other duties and responsibilities. For the Air Force, the Air Force Materiel Command develops, acquires, and sustains weapon systems through research, development, testing, evaluation, acquisition, maintenance, and program management of the systems and their components. This command provides acquisition and life-cycle management services and logistics support, among other things. The Air Force Life Cycle Management Center within the Air Force Materiel Command is responsible for the life-cycle management of weapon systems from inception to retirement. A Program Executive Officer—responsible for managing a specific portfolio of weapon systems—is responsible for each of the selected fixed-wing aircraft. The Program Executive Officer oversees the program office that manages each weapon system. For the Navy and Marine Corps, the Naval Air Systems Command is responsible for providing the full life-cycle support of naval aviation aircraft, weapons, and systems. This support includes research, design, development and systems engineering; acquisition; test and evaluation; training facilities and equipment; repair and modification; and in-service engineering and logistics support. As with the Air Force, Program Executive Officers oversee their assigned program managers. DOD relies on program managers to lead the development, delivery, and sustainment of individual weapon systems through their life cycles. The program managers are the designated individuals with responsibility for and authority to accomplish the program’s sustainment objectives to meet the users’ operational needs. Product support managers, who work within the program offices, are responsible for developing and implementing support strategies for weapon systems that maintain readiness and control life-cycle costs. Weapon systems are sustained under various arrangements that may include contractors, DOD organic facilities, or some combination of the two. For example, the Air Force Sustainment Center provides depot maintenance through its Air Logistics Complexes for weapon systems. Naval Air Systems Command is responsible for the Navy Fleet Readiness Centers, which provide depot-level maintenance for Navy and Marine Corps fixed-wing aircraft. Additionally, the Air Force Sustainment Center and the Navy Supply Systems Command, as well as the Defense Logistics Agency, manage inventories of repair parts, and individual weapon systems programs are typically supported by a complex supplier network that includes a prime contractor, subcontractors, and various tiers of parts suppliers. On the other hand, sustainment responsibilities—in their entirety or particular elements—may be contracted out as part of a public-private partnership or a performance-based logistics agreement, such as with the F-22 Raptor. The Air Force and Navy monitor the readiness status of selected fixed- wing aircraft through numerous performance metrics. Specifically, the Air Force measures how well a fleet is performing by calculating the availability of the fleets’ aircraft, which is the number of aircraft that are available for flight operations. The Navy measures its aircraft availability through two metrics: (1) Ready-Basic-Aircraft (RBA)—the number of aircraft that are able to safely fly—and (2) Ready-for-Tasking (RFT)—the number of aircraft that are able to conduct specific missions. Both the Air Force and Navy have established goals associated with aircraft availability. In addition to measuring the availability of the aircraft against the associated goals, the Air Force and Navy track the reasons for aircraft not being available or able to conduct missions. Specifically, the Air Force and Navy track the following: Aircraft in depot: Aircraft unavailable to conduct missions because of scheduled or unscheduled depot maintenance or modification. Not mission capable maintenance: Aircraft that are not in depot and not capable of performing any of their assigned missions because of maintenance. Not mission capable supply: Aircraft that are not in depot and not capable of performing any of their assigned missions because of the lack of a repair part. In addition to these three metrics, the Air Force also tracks the following: Not mission capable for
+
+Vanilla output:
+other reasons: Aircraft that are not in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. Not mission capable for other reasons, not in depot: Aircraft that are not in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy tracks the following metrics: Not mission capable for other reasons: Aircraft that are not in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. Not mission capable for other reasons, not in depot: Aircraft that are not in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot: Aircraft that are in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. Not mission capable for other reasons, in depot, not mission capable: Aircraft that are in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. Not mission capable for other reasons, in depot, mission capable, not mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. Not mission capable for other reasons, in depot, mission capable, mission capable, not mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, not mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, mission capable, not mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, mission capable, mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, mission capable, mission capable, not mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, mission capable, mission capable, mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons,
+
+Vanilla torch output:
+other reasons: Aircraft that are not in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. Not mission capable for other reasons, not in depot: Aircraft that are not in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy tracks the following metrics: Not mission capable for other reasons: Aircraft that are not in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. Not mission capable for other reasons, not in depot: Aircraft that are not in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot: Aircraft that are in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. Not mission capable for other reasons, in depot, not mission capable: Aircraft that are in depot and not capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. Not mission capable for other reasons, in depot, mission capable, not mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. Not mission capable for other reasons, in depot, mission capable, mission capable, not mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, not mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, mission capable, not mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, mission capable, mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, mission capable, mission capable, not mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons, such as lack of crew, lack of fuel, or lack of aircrew training. The Navy also tracks the following metrics: Not mission capable for other reasons, in depot, mission capable, mission capable, mission capable, mission capable, mission capable, mission capable: Aircraft that are in depot and capable of performing any of their assigned missions because of other reasons,
+
+SpecAttn output:
+other reasons: Aircraft that are not mission capable for other reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons reasons.
+ 1.
+ 1.
+ 1.
+ 1.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+. 1.
+. 1.
+. 1.
+. 1.
+. 1.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+
+.
+.
+.
+
+.
+.
+.
+
+.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+MS
+
+
+
+
+
+MS
+
+
+
+
+
+
+
+
+
+MS
+
+
+
+
+
+MSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMS<unk><unk><unk><unk>
+
+Accuracy vs Vanilla: 0.0090
+KV Reduction: 0.7749
+
+
+Prompt 2:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: As reported by the United Nations, the International Criminal Police Organization, and other organizations, wildlife trafficking networks span the globe. These organizations have attempted to measure the value of illegally traded wildlife, but available estimates are subject to uncertainty. In 2016, for example, the United Nations Environment Programme (UNEP) reported that various sources estimated the global scale of illegal wildlife trade to be from $7 billion to $23 billion annually. UNEP also estimated that the scale of wildlife crime has increased in recent years in part based on a rise in environmental crime. U.S. trade in wildlife and related products includes a variety of species, such as live reptiles, birds, and mammals, as well as elephant ivory, according to law enforcement reports and government and nongovernmental officials. FWS and NOAA data on wildlife products seized at U.S. ports provide examples of the diversity of illegally traded plants, fish, and wildlife imported into or exported from the United States. For example, from 2007 to 2016, the top 10 plant, fish, and wildlife shipments seized nationally by FWS were coral, crocodiles, conchs, deer, pythons, sea turtles, mollusks, ginseng, clams, and seahorses. During that time, FWS reported that more than one-third of the wildlife shipments it seized were confiscated while being imported from or exported to Mexico (14 percent), China (13 percent), or Canada (9 percent). FWS and NOAA law enforcement offices are responsible for enforcing certain laws and treaties prohibiting wildlife trafficking. FWS Office of Law Enforcement. This office enforces certain U.S. laws and regulations as well as treaties prohibiting the trafficking of terrestrial wildlife, freshwater species, and birds. Among other things, the office aims to prevent the unlawful import, export, and interstate commerce of foreign fish and wildlife, as well as to protect U.S. plants, fish, and wildlife from unlawful exploitation. As of fiscal year 2016, the office had a budget of $74.7 million and employed 205 special agents to investigate wildlife crime, including international and domestic wildlife trafficking rings. Most of these special agents report to one of eight regional offices, which receive national oversight, support, training, and policy guidance from the FWS Office of Law Enforcement headquarters. The office’s headquarters houses a special investigative unit focused on conducting complex, large- scale criminal investigations of wildlife traffickers. In addition, the FWS Office of Law Enforcement has deployed special agents to serve as international attachés at seven U.S. embassies. These attachés provide countertrafficking expertise to embassy staff, work with host government officials to build law enforcement capacity, and contribute directly to casework or criminal investigations of wildlife traffickers. According to FWS data, the FWS Office of Law Enforcement opened more than 7,000 investigations on wildlife trafficking and other illegal activities in fiscal year 2016, including nearly 5,000 cases involving Endangered Species Act violations and nearly 1,500 cases involving Lacey Act violations. FWS Office of Law Enforcement investigations have disrupted wildlife trafficking operations. For example, Operation Crash—an ongoing rhino horn and elephant ivory-trafficking investigation launched in 2011—has led to over 30 convictions and more than $2 million in fines. NOAA Office of Law Enforcement. This office enforces certain U.S. laws and regulations as well as treaties prohibiting the trafficking of marine wildlife, including fish, as well as anadromous fish. Among other things, the office aims to prevent the illegal, unregulated, and unreported harvesting and trade of fish as well as the trafficking of protected marine wildlife. As of fiscal year 2016, the office had a budget of $68.6 million and employed 77 special agents to investigate wildlife crimes within its jurisdiction. These agents report to one of five regional offices, and those offices receive national oversight, support, and policy guidance from the NOAA Office of Law Enforcement headquarters. According to NOAA data, the NOAA Office of Law Enforcement initiated more than 5,000 investigations in fiscal year 2016. About half of those investigations involved violations of the Magnuson-Stevens Fishery Conservation and Management Act, as amended, and some of the 5,000 investigations involved violations of the Endangered Species Act or the Lacey Act. NOAA Office of Law Enforcement investigations have disrupted wildlife trafficking operations. For example, in fiscal year 2016, a NOAA Office of Law Enforcement investigation led to the conviction of a company and five individuals for illegally trafficking whale bone carvings, walrus ivory carvings, black coral carvings, and other products derived from protected species into the United States. The FWS and NOAA law enforcement offices collaborate with other government agencies and organizations to combat wildlife trafficking. Both agencies work with other federal, state, and tribal law enforcement officers as well as their international counterparts as needed during wildlife trafficking investigations. For example, FWS and NOAA work with U.S. Customs and Border Protection, U.S. Immigration and Customs Enforcement, and the U.S. Department of Agriculture to maintain import and export controls and interdict smuggled wildlife and related products at U.S. ports of entry. In addition, FWS and NOAA collaborate with Department of Justice prosecutors on criminal cases that result from agency investigations. Both agencies also collaborate with nongovernmental organizations to combat wildlife trafficking. For example, FWS and NOAA officials said that nongovernmental organizations have, in some cases, offered financial rewards (in addition to rewards offered by FWS and NOAA) for information on a wildlife crime. In addition, some nongovernmental organizations proactively provide information to FWS and NOAA on wildlife trafficking activities in the United States or foreign countries that violate U.S. laws. For example, in 2017, a nongovernmental organization created a website to collect tips on wildlife crime and to connect the sources of those tips with relevant U.S. authorities for potential financial rewards. FWS may pay financial rewards from moneys in two accounts. Law Enforcement Reward Account. FWS may pay rewards under the Endangered Species Act, the Lacey Act, and the Rhinoceros and Tiger Conservation Act from moneys in the agency’s Law Enforcement Reward Account. The moneys in this
+
+Vanilla output:
+account are derived from fines, forfeitures, and other penalties collected from individuals convicted of violating these laws. FWS may pay rewards for information that leads to the arrest and conviction of individuals who commit wildlife crimes. FWS may pay rewards of up to $10,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes. FWS may pay rewards of up to $25,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer. FWS may pay rewards of up to $50,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and
+
+Vanilla torch output:
+account are derived from fines, forfeitures, and other penalties collected from individuals convicted of violating these laws. FWS may pay rewards for information that leads to the arrest and conviction of individuals who commit wildlife crimes. FWS may pay rewards of up to $10,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes. FWS may pay rewards of up to $25,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer. FWS may pay rewards of up to $50,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and that occur in a foreign country. FWS may pay rewards of up to $100,000 for information that leads to the arrest and conviction of individuals who commit wildlife crimes that involve the death or serious bodily injury of a law enforcement officer and
+
+SpecAttn output:
+account are derived from fines, forfeitures, and penalties collected under the acts. The moneys in the account are available for expenditure for the purpose of paying rewards under the acts. The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The The MS The MS The MS The The MS The MS The MS The MS The MS The MS The MS The MS The MS The MS The MS The MS The MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MSMS MS MS MS MS MS MS MS MS MS MS MSMS MS MS MS MS MS MSMS MS MS MS MS MSMSMS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MSMSMS MS MS MS MSMSMS MS MS MS MSMSMSMSMS MSMS MSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMSMS<unk><unk><unk>
+
+Accuracy vs Vanilla: 0.0140
+KV Reduction: 0.7517
+
+
+Prompt 3:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: Cross-border data flows underlie today's globally connected world and are essential to conducting international trade and commerce. Data flows enable companies to transmit information for online communication, track global supply chains, share research, and provide cross-border services. One study estimates that digital commerce relying on data flows drives 22% of global economic output, and that global GDP will increase by another $2 trillion by 2020 due to advances in emerging technologies. However, while cross-border data flows increase productivity and enable innovation, they also raise concerns around the security and privacy of the information being transmitted. Cross-border data flows are central to trade and trade negotiations as organizations rely on the transmission of information to use cloud services, and to send nonpersonal corporate data as well as personal data to partners, subsidiaries, and customers. U.S. policymakers are considering various policy options to address online privacy, some of which could affect cross-border data flows. For example, new consumer rights to control their personal data may impact how companies can use such data. To enable international data flows and trade, the United States has aimed to eliminate trade barriers and establish enforceable international rules and best practices that allow policymakers to achieve public policy objectives, including promoting online security and privacy. Building consensus for international rules and norms on data flows and privacy has become increasingly important as recent incidents have heightened the public's awareness of the risk of personal data stored online. For example, the 2018 Cambridge Analytica scandal drew attention because the firm reportedly acquired and used data on more than 87 million Facebook accounts in an effort to influence voters in the 2016 U.S. presidential election and the UK referendum on continued European Union (EU) membership ("Brexit"). In addition, security concerns have been raised about data breaches, such as those that exposed the personal data of half a million Google users or 500 million Marriot hotel customers. Organizations value consumers' personal online data for a variety of reasons. For example, companies may seek to facilitate business transactions, analyze marketing information, detect disease patterns from medical histories, discover fraudulent payments, improve proprietary algorithms, or develop competitive innovations. Some analysts compare data to oil or gold, but unlike those valuable substances, data can be reused, analyzed, shared, and combined with other information; it is not a scarce resource. However, personal data is considered personal private property. Individuals often want to control who accesses their data and how it is used. Experts suggest that data may therefore be considered both a benefit and a liability that organizations hold. Data has value, but an organization takes on risk by collecting personal data; they become responsible for protecting users' privacy and not misusing the information. Data privacy concerns may become more urgent as the amount of online information organizations access and collect, and the level of global data flows, continue to expand. Countries vary in their policies and laws on these issues. The United States has traditionally supported open data flows and has regulated privacy at a sectoral level to cover data, such as health records, rather than create a comprehensive policy. U.S. trade policy has sought to balance the goals of consumer privacy, security, and open commerce, including eliminating trade barriers and opening markets. Other countries are developing data privacy policies that affect international trade as some governments or groups seek to limit data flows outside of an organization or across national borders for a number of reasons. Blocking international data flows may impede the ability of a firm to do business or of an individual to conduct a transaction, creating a form of trade protectionism. Research demonstrates not only the economic gains from digital trade and international data flows, but also the real economic costs of restrictions on such flows. For many policymakers, the crux of the issue is: How can governments protect individual privacy in the least trade-restrictive way possible? The question is similar to concerns raised about ensuring cybersecurity while allowing the free flow of data. In recent years, Congress has examined multiple issues related to cross-border data flows and online privacy. In the 115 th Congress, congressional committees held hearings on these topics, introduced multiple bills, and conducted oversight over federal laws on related issues such as data breach notification. Members are introducing new bills and holding hearings in the 116 th Congress. Congress may consider the proposed U.S.-Mexico-Canada Agreement (USMCA) and examine the digital trade chapter as an example of how to address the issues through trade agreements. In most circumstances, a consumer expects both privacy and security when conducting an online transaction. However, users' expectations and values may vary and there is no globally accepted standard or definition of data privacy in the online world. In addressing online privacy, Congress may need to define personal data and differentiate between sensitive and nonsensitive personal data. In general, data privacy can be defined by an individual's ability to prevent access to personally identifiable information (PII). According to the U.S. Office of Management and Budget (OMB) guidance to federal agencies, PII refers to information that can be used to distinguish or trace an individual's identity, either alone or when combined with other information that is linked or linkable to a specific individual. Since electronic data can be readily shared and combined, some data not traditionally considered PII may have become more sensitive. For example, the OMB definition does not specifically mention data on location tracking, purchase history, o r preferences, but these digital data points can be tracked by a device such as a mobile phone or laptop that an individual carries or logs into. The EU definition of PII attempts to capture the breadth of data available in the online world: "personal data" means any information relating to an identified or identifiable natural person ('data subject'); an identifiable natural person is one who can be identified,
+
+Vanilla output:
+directly or indirectly, in particular by reference to an identifier such as a name, an identification number, location data, an online identifier or to one or more factors specific to the physical, physiological, genetic, mental, economic, cultural or social identity of that natural person. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it
+
+Vanilla torch output:
+directly or indirectly, in particular by reference to an identifier such as a name, an identification number, location data, an online identifier or to one or more factors specific to the physical, physiological, genetic, mental, economic, cultural or social identity of that natural person. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it includes data that can be used to identify an individual, such as location data, and data that can be used to identify an individual indirectly, such as an online identifier. The EU definition also includes data that can be used to identify an individual's economic, cultural, or social identity. The EU definition of PII is broader than the U.S. definition because it
+
+SpecAttn output:
+directly or indirectly, in particular by reference to the data subject's link, such as by means of any other means of any other means of any other means of any other means of any other means of any other means of any other means of any other means of any other means of any other means of any other means of any other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other other 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+MS
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MS MSMS MS MS MS MS MS MS MS MS MS MSMS MS MS MS MS MS MSMS MS MS MS MS MSMS MS MS MS MS<unk><unk><unk><unk>
+
+Accuracy vs Vanilla: 0.0130
+KV Reduction: 0.7961
+
+
+Prompt 4:
+<s>system You are a helpful assistant</s> <s>user You are given a report by a government agency. Write a one-page summary of the report. Report: The federal government supports the development of airport infrastructure in three different ways. First, the Airport Improvement Program (AIP) provides federal grants to airports for planning and development, mainly of capital projects related to aircraft operations such as runways and taxiways. Second, Congress has authorized airports to assess a local passenger facility charge (PFC) on each boarding passenger, subject to specific federal approval. PFC revenues can be used for a broader range of projects than AIP funds, including "landside" projects such as passenger terminals and ground access improvements. Third, federal law grants investors preferential income tax treatment on interest income from bonds issued by state and local governments for airport improvements (subject to compliance with federal rules). Airports may also draw on state and local funds and on operating revenues, such as lease payments and landing fees. A federal role in airport infrastructure first developed during World War II. Prior to the war, airports were a local or private responsibility, with federal support limited to the tax exclusion of municipal bond interest. National defense needs led to the first major federal support for airport construction. After the war, the Federal Airport Act of 1946 (P.L. 79-377) continued federal a id, although at lower levels than during the war years. Initially, much of this spending supported conversion of military airports to civilian use. In the 1960s, substantial funding also was used to upgrade and extend runways for use by commercial jets. In 1970, Congress responded to increasing congestion, both in the air and on the ground at U.S. airports, by passing two laws. The first, the Airport and Airway Development Act, established the forerunner programs of AIP: the Airport Development Aid Program and the Planning Grant Program. The second, the Airport and Airway Revenue Act of 1970, dealt with the revenue side of airport development, establishing the Airport and Airway Trust Fund (AATF, also referred to as the Aviation Trust Fund, and in this report, the trust fund). The Airport and Airway Improvement Act of 1982 ( P.L. 97-248 ; the 1982 Act) created the current AIP and reactivated the trust fund. For a more detailed legislative history of AIP, see Appendix A of this report. Eight years later, amid concerns that the existing sources of funds for airport development would be insufficient to meet national airport needs, the Aviation Safety and Capacity Expansion Act of 1990 (Title IX of the Omnibus Budget Reconciliation Act of 1990, P.L. 101-508 ) allowed the Secretary of Transportation to authorize public agencies that control commercial airports to impose a passenger facility charge on each paying passenger boarding an aircraft at their airports. Different airports use different combinations of AIP funding, PFCs, tax-exempt bonds, state and local grants, and airport revenues to finance particular projects. Small airports are more likely to be dependent on AIP grants than large or medium-sized airports. Larger airports are much more likely to issue tax-exempt bonds or finance capital projects with the proceeds of PFCs. Each of these funding sources places various legislative, regulatory, or contractual constraints on airports that use it. The availability and conditions of one source of funding may also influence the availability and terms of other funding sources. In a 2015 study, the U.S. Government Accountability Office (GAO) found that airport-generated net income financed about 38% of airports' capital spending, AIP 33%, PFCs 18%, capital contributions by airport sponsor (often a state or municipality) or by other sources such as an airline or tenant 6%, and state grants nearly 5%. AIP provides federal grants to airports for airport development and planning. Participants range from very large publicly owned commercial airports to small general aviation airports that may be privately owned but are available for public use. AIP funding is usually limited to construction of improvements related to aircraft operations, such as runways and taxiways. Commercial revenue-producing facilities are generally not eligible for AIP funding, nor are operating costs. The structure of AIP funds distribution reflects congressional priorities and the objectives of assuring airport safety and security, increasing airport capacity, reducing congestion, helping fund noise and environmental mitigation costs, and financing small state and community airports. The main financial advantage of AIP to airports is that, as a grant program, it can provide funds for capital projects without the financial burden of debt financing, although airports are required to provide a modest local match to the federal funds. Limitations on the use of AIP grants include the range of projects that AIP can fund and the requirement that recipients adhere to all program regulations and grant assurances. Federal law requires the Secretary of Transportation to publish a national plan for the development of public-use airports in the United States. This appears as a biannual Federal Aviation Administration (FAA) publication called the National Plan of Integrated Airport System s (NPIAS) . For an airport to receive AIP funds, it must be listed in the NPIAS. AIP program structure and authorizations are set in FAA authorization acts. Modifications have been made to AIP through the years, but the basic program structure remains the same. The most recent act, the FAA Reauthorization Act of 2018 ( P.L. 115-254 ), authorized AIP funding through FY2023. The trust fund was designed to assure an adequate and consistent source of funds for federal airport and airway programs. It is the primary funding source for most FAA activities in addition to federal grants to airports. These include facilities and equipment (F&E); research, engineering, and development (R, E&D); and FAA operations and maintenance (O&M). Congress determines how much the trust fund will be allowed to expend for various purposes, including the AIP. The money flowing into the Airport and Airway Trust Fund comes from a variety of aviation-related taxes. These taxes were authorized by the Taxpayer Relief Act of 1997 ( P.L. 105-34 ) and reauthorized by the 2018 FAA reauthorization
+
+Vanilla output:
+act. The taxes include a tax on aviation fuel, a tax on the value of an aircraft, and a tax on the value of imported aircraft. The tax on aviation fuel is levied on the sale of aviation fuel at a rate of $21.60 per 1,000 gallons. The tax on the value of an aircraft is levied on the sale of an aircraft at a rate of 7.5% of the value of the aircraft. The tax on the value of imported aircraft is levied on the sale of an imported aircraft at a rate of 7.5% of the value of the aircraft. The taxes are collected by the Internal Revenue Service (IRS) and deposited into the trust fund. The trust fund is also replenished by the proceeds of tax-exempt bonds issued by state and local governments for airport development. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is
+
+Vanilla torch output:
+act. The taxes include a tax on aviation fuel, a tax on the value of an aircraft, and a tax on the value of imported aircraft. The tax on aviation fuel is levied on the sale of aviation fuel at a rate of $21.60 per 1,000 gallons. The tax on the value of an aircraft is levied on the sale of an aircraft at a rate of 7.5% of the value of the aircraft. The tax on the value of imported aircraft is levied on the sale of an imported aircraft at a rate of 7.5% of the value of the aircraft. The taxes are collected by the Internal Revenue Service (IRS) and deposited into the trust fund. The trust fund is also replenished by the proceeds of tax-exempt bonds issued by state and local governments for airport development. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is not a direct source of funding for airports. Instead, it is a source of funds for the FAA to make grants to airports. The trust fund is
+
+SpecAttn output:
+act. The  The federal government supports the development of airport infrastructure in three ways. First, the Airport Improvement Program (AIP) provides federal grants to airports for planning and development, mainly of capital projects related to aircraft operations such as runways and taxiways. Second, Congress has authorized airports to to assess a local passenger facility charge (PFC) on each boarding passenger, subject to federal approval. PFC revenues can be used for a broader range of projects than AIP funds, including "landside" projects such as passenger terminals and access improvements. Third, the federal government has given investors preferential income tax treatment on interest income from bonds issued by state and local governments for airport improvements (subject to compliance with federal rules). Airports may also be on local or private responsibility, with support limited to the tax exemption of bond interest. National defense needs. In the 1960s, the Airport and Airway Development Act of 1980 (P.L. 96-296) continued the Airport Improvement Program and added a new program, the Airport and Airway Trust Fund, to finance the Trust Fund. The Trust Fund is financed by a tax on aviation fuel and by a tax on international air transportation. The Airport and Airway Trust Fund is used to finance the Airport Improvement Program and the Airport Improvnesss. The Airport and Airway Trust Fund is used to finance the Airport and Airway Trust Fund. The Airport and Airway Trust Fund is used to fund the Airport and Trust Fund. The Airport and Trust Fund is used to. The Airport and Trust Fund is used to fund the Airport and Trust Fund. The Airport and Trust Fund is used to fund the Airport and Trust Fund. The Airport and Trust Fund is used to fund the Airport and Trust Fund. The Airport and Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Airport Trust Fund is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the Trust Fund. The Air Force Base is used to fund the trust fund. The Air Force Base is used to fund the trust fund. The Air Force Base is used to fund the trust fund. The Air Force Base is used to fund the trust fund. The Air Force Base is used to fund the trust fund. The Air Force Base is used to fund the trust fund. The Air Force<unk><unk><unk><unk>
+
+Accuracy vs Vanilla: 0.0280
+KV Reduction: 0.7675
+
+
+Aggregate Metrics:
++---------------+--------------+----------------+------------+---------------------+--------------+
+|     Method    | Total Tokens | Total Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction |
++---------------+--------------+----------------+------------+---------------------+--------------+
+|    vanilla    |     5000     |    126.2261    |   39.61    |        1.0000       |    0.0000    |
+| vanilla_torch |     5000     |    126.3083    |   39.59    |        1.0000       |    0.0000    |
+|    specattn   |     5001     |    639.0813    |    7.83    |        0.0146       |    0.7703    |
++---------------+--------------+----------------+------------+---------------------+--------------+
+
+Per-Prompt Results:
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+| Prompt ID |     Method    | Tokens | Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction |
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+|     0     |    vanilla    |  1000  | 25.1182  |   39.81    |        1.0000       |    1.0000    |
+|     0     | vanilla_torch |  1000  | 25.1851  |   39.71    |        1.0000       |    1.0000    |
+|     0     |    specattn   |  1000  | 95.5885  |   10.46    |        0.0090       |    0.7615    |
+|     1     |    vanilla    |  1000  | 25.1192  |   39.81    |        1.0000       |    1.0000    |
+|     1     | vanilla_torch |  1000  | 25.1226  |   39.80    |        1.0000       |    1.0000    |
+|     1     |    specattn   |  1000  | 118.9002 |    8.41    |        0.0090       |    0.7749    |
+|     2     |    vanilla    |  1000  | 25.5652  |   39.12    |        1.0000       |    1.0000    |
+|     2     | vanilla_torch |  1000  | 25.6689  |   38.96    |        1.0000       |    1.0000    |
+|     2     |    specattn   |  1001  | 154.1126 |    6.50    |        0.0140       |    0.7517    |
+|     3     |    vanilla    |  1000  | 25.0349  |   39.94    |        1.0000       |    1.0000    |
+|     3     | vanilla_torch |  1000  | 24.9923  |   40.01    |        1.0000       |    1.0000    |
+|     3     |    specattn   |  1000  | 133.8323 |    7.47    |        0.0130       |    0.7961    |
+|     4     |    vanilla    |  1000  | 25.3885  |   39.39    |        1.0000       |    1.0000    |
+|     4     | vanilla_torch |  1000  | 25.3393  |   39.46    |        1.0000       |    1.0000    |
+|     4     |    specattn   |  1000  | 136.6476 |    7.32    |        0.0280       |    0.7675    |
++-----------+---------------+--------+----------+------------+---------------------+--------------+
+
+
+Conclusion:
+SpecAttn provides a 0.20x speedup over vanilla with 0.0146 accuracy.
+Average KV reduction: 0.7703
+Gamma value: 4, Temperature: 0.0, Top_p: 0.8
+
+
+Results saved to:
+  - Detailed file: results_Llama-2-7b-hf_llama-160m/top_p_0.8_prompt_len_1000/gov_report_detailed.txt
+  - Summary file: results_Llama-2-7b-hf_llama-160m/top_p_0.8_prompt_len_1000/gov_report_summary.txt
+  - Detailed CSV: results_Llama-2-7b-hf_llama-160m/top_p_0.8_prompt_len_1000/gov_report_detailed_metrics.csv
+  - Summary CSV: results_Llama-2-7b-hf_llama-160m/top_p_0.8_prompt_len_1000/gov_report_summary_metrics.csv
