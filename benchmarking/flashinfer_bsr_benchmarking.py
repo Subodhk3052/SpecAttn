@@ -3,15 +3,22 @@ import time
 import numpy as np
 import matplotlib.pyplot as plt
 from flashinfer import BlockSparseAttentionWrapper
-import cProfile
-import pstats
-import io
-from line_profiler import LineProfiler
-import contextlib
-
-# Import the Triton sparse attention kernel
 import triton
 import triton.language as tl
+import os
+
+# Macro/constant for results directory
+RESULTS_DIR = "results"
+os.makedirs(RESULTS_DIR, exist_ok=True)
+
+# FlexAttention imports (PyTorch 2.5+ required)
+try:
+    from torch.nn.attention.flex_attention import flex_attention, create_block_mask
+    _HAS_FLEX_ATTENTION = True
+except ImportError:
+    _HAS_FLEX_ATTENTION = False
+    flex_attention = None
+    create_block_mask = None
 
 # ---------------------------------------------
 # Triton Sparse Attention Kernel
@@ -118,7 +125,7 @@ def sparse_attention_triton(
     v: torch.Tensor,
     row_ptr: torch.Tensor,
     col_idx: torch.Tensor,
-    scale: float | None = None,
+    scale: float = None,
     BLOCK_K: int = 32,
 ):
     """CSR‑masked scaled‑dot‑prod attention (forward, fp32 math)"""
@@ -480,40 +487,45 @@ def prepare_triton_inputs(
     
     return query, k_full, v_full, allow, scale
 
-def create_attention_mask(num_queries, cache_seq_len, sparsity=0.5, random_seed=42):
-    """
-    Create a random attention mask with the specified sparsity.
-    
-    Args:
-        num_queries: Number of query tokens
-        cache_seq_len: Length of the cache sequence
-        sparsity: Fraction of connections to mask out (0.0 = dense, 1.0 = fully masked)
-        random_seed: Seed for reproducibility
-        
-    Returns:
-        mask: Boolean tensor of shape [num_queries, num_queries + cache_seq_len]
-    """
-    
-    # total_seq_len = num_queries + cache_seq_len
-    
-    # # Set random seed for reproducibility
-    # np.random.seed(random_seed)
-    
-    # # Create a random boolean mask
-    # rand_values = np.random.rand(num_queries, total_seq_len)
-    # mask = torch.tensor(rand_values >= sparsity, dtype=torch.bool)
-    total_seq_len = num_queries + cache_seq_len
-    
-    # Set random seed for reproducibility
-    np.random.seed(random_seed)
-    
-    # Create a single random boolean row
-    rand_row = np.random.rand(total_seq_len)
+# Set global random seed and generate global random mask for FlexAttention
+GLOBAL_RANDOM_SEED = 42
+
+def generate_global_mask(num_queries, total_seq_len, sparsity, device):
+    torch.manual_seed(GLOBAL_RANDOM_SEED)
+    rand_row = torch.rand(total_seq_len, device=device)
     mask_row = rand_row >= sparsity
-    # Repeat the row along dim 0 for num_queries
-    mask = torch.tensor(np.tile(mask_row, (num_queries, 1)), dtype=torch.bool)
-    
+    # mask shape: [num_queries, total_seq_len]
+    mask = mask_row.unsqueeze(0).expand(num_queries, total_seq_len)
     return mask
+
+def flex_attention_impl(query, key, value, mask, device="cuda", block_mask=None):
+    """
+    FlexAttention implementation with block mask for sparsity.
+    Args:
+        query: [batch_size, seq_len, num_heads, head_dim]
+        key: [batch_size, kv_seq_len, num_heads, head_dim]
+        value: [batch_size, kv_seq_len, num_heads, head_dim]
+        mask: torch.BoolTensor [seq_len, kv_seq_len] or [num_queries, total_seq_len]
+        device: device string
+        block_mask: precomputed block mask (optional)
+    Returns:
+        attn_output: [batch_size, seq_len, num_heads, head_dim]
+    """
+    if not _HAS_FLEX_ATTENTION:
+        raise RuntimeError("FlexAttention is not available. Please use PyTorch 2.5+ and a compatible CUDA version.")
+    B, L_q, H, D = query.shape
+    _, L_k, _, _ = key.shape
+    # FlexAttention expects [B, H, L, D]
+    q_flex = query.permute(0, 2, 1, 3).contiguous()
+    k_flex = key.permute(0, 2, 1, 3).contiguous()
+    v_flex = value.permute(0, 2, 1, 3).contiguous()
+    if block_mask is None:
+        def mask_mod(b, h, q_idx, kv_idx):
+            return mask[q_idx, kv_idx]
+        block_mask = create_block_mask(mask_mod, B=None, H=None, Q_LEN=L_q, KV_LEN=L_k, device=device)
+    out = flex_attention(q_flex, k_flex, v_flex, block_mask=block_mask)
+    # Return to [B, L, H, D]
+    return out.permute(0, 2, 1, 3).contiguous()
 
 def benchmark_attention_implementations(
     batch_size=1,
@@ -528,29 +540,13 @@ def benchmark_attention_implementations(
     verbose=True
 ):
     """
-    Benchmark four attention implementations:
+    Benchmark six attention implementations:
     1. Naive PyTorch attention
     2. Full FlashInfer (including all setup costs)
     3. BSR-only FlashInfer (just the core bsr.run operation)
     4. Triton sparse attention
-    
-    Args:
-        batch_size: Batch size (fixed to 1 for this benchmark)
-        num_heads: Number of attention heads
-        head_dim: Dimension of each attention head
-        num_queries: Number of query tokens
-        cache_seq_len: Length of the cache sequence
-        sparsity: Fraction of connections to mask out
-        causal: Whether to apply causal masking
-        num_runs: Number of runs for timing
-        device: Device to run on ("cuda" or "cpu")
-        verbose: Whether to print detailed results
-        
-    Returns:
-        times_naive: List of execution times for naive PyTorch
-        times_full_flashinfer: List of execution times for full FlashInfer
-        times_bsr_only: List of execution times for BSR-only FlashInfer
-        times_triton: List of execution times for Triton sparse attention
+    5. FlexAttention (with block mask creation)
+    6. FlexAttention (no block mask creation)
     """
     assert batch_size == 1, "Batch size must be 1 for this benchmark"
     
@@ -566,7 +562,7 @@ def benchmark_attention_implementations(
     V_Cache = torch.randn(batch_size, kv_cache_size, num_heads, head_dim, dtype=torch.float16, device=device)
     
     # Create attention mask [num_queries, num_queries + cache_seq_len]
-    attention_mask = create_attention_mask(num_queries, cache_seq_len, sparsity=sparsity).to(device)
+    attention_mask = generate_global_mask(num_queries, num_queries + cache_seq_len, sparsity, device)
     
     # Reference calculation with naive PyTorch
     K_Cache_copy = K_Cache.clone()
@@ -606,6 +602,7 @@ def benchmark_attention_implementations(
         query, key, value, K_Cache.clone(), V_Cache.clone(),
         cache_seq_len, attention_mask, causal, device=device
     )
+    
     
     # ---------- Time naive PyTorch implementation ----------
     times_naive = []
@@ -688,6 +685,45 @@ def benchmark_attention_implementations(
         end = time.time()
         times_triton.append((end - start) * 1000)  # ms
     
+    # ---------- Time FlexAttention implementation (with block mask creation) ----------
+    times_flex = []
+    times_flex_noblockmask = []
+    block_mask = None
+    if _HAS_FLEX_ATTENTION:
+        # Prepare inputs for FlexAttention: [B, L, H, D]
+        flex_query = query
+        flex_key = k_full_expanded
+        flex_value = v_full_expanded
+        # Warm-up run (with block mask creation)
+        _ = flex_attention_impl(flex_query, flex_key, flex_value, attention_mask, device=device)
+        torch.cuda.synchronize()
+        for _ in range(num_runs):
+            torch.cuda.synchronize()
+            start = time.time()
+            out_flex = flex_attention_impl(flex_query, flex_key, flex_value, attention_mask, device=device)
+            torch.cuda.synchronize()
+            end = time.time()
+            times_flex.append((end - start) * 1000)  # ms
+        # Precompute block mask for no-blockmask-overhead timing
+        def mask_mod(b, h, q_idx, kv_idx):
+            return attention_mask[q_idx, kv_idx]
+        block_mask = create_block_mask(mask_mod, B=None, H=None, Q_LEN=flex_query.shape[1], KV_LEN=flex_key.shape[1], device=device)
+        # Warm-up run (no block mask creation)
+        _ = flex_attention_impl(flex_query, flex_key, flex_value, attention_mask, device=device, block_mask=block_mask)
+        torch.cuda.synchronize()
+        for _ in range(num_runs):
+            torch.cuda.synchronize()
+            start = time.time()
+            out_flex_noblockmask = flex_attention_impl(flex_query, flex_key, flex_value, attention_mask, device=device, block_mask=block_mask)
+            torch.cuda.synchronize()
+            end = time.time()
+            times_flex_noblockmask.append((end - start) * 1000)  # ms
+    else:
+        times_flex = [float('nan')] * num_runs
+        times_flex_noblockmask = [float('nan')] * num_runs
+        out_flex = None
+        out_flex_noblockmask = None
+    
     # Check correctness between all implementations
     abs_diff_naive_full = torch.abs(out_naive - out_full_flashinfer).max().item()
     rel_diff_naive_full = abs_diff_naive_full / (torch.abs(out_naive).max().item() + 1e-6)
@@ -704,9 +740,15 @@ def benchmark_attention_implementations(
     abs_diff_triton_bsr = torch.abs(out_triton - out_bsr_only).max().item()
     rel_diff_triton_bsr = abs_diff_triton_bsr / (torch.abs(out_triton).max().item() + 1e-6)
     
+    abs_diff_naive_flex = torch.abs(out_naive - out_flex).max().item() if out_flex is not None else float('nan')
+    rel_diff_naive_flex = abs_diff_naive_flex / (torch.abs(out_naive).max().item() + 1e-6) if out_flex is not None else float('nan')
+    
+    abs_diff_naive_flex_noblockmask = torch.abs(out_naive - out_flex_noblockmask).max().item() if _HAS_FLEX_ATTENTION and out_flex_noblockmask is not None else float('nan')
+    rel_diff_naive_flex_noblockmask = abs_diff_naive_flex_noblockmask / (torch.abs(out_naive).max().item() + 1e-6) if _HAS_FLEX_ATTENTION and out_flex_noblockmask is not None else float('nan')
+    
     is_correct = (rel_diff_naive_full < 1e-2 and rel_diff_naive_bsr < 1e-2 and 
                   rel_diff_full_bsr < 1e-2 and rel_diff_naive_triton < 1e-2 and 
-                  rel_diff_triton_bsr < 1e-2)
+                  rel_diff_triton_bsr < 1e-2 and (rel_diff_naive_flex < 1e-2 if out_flex is not None else True) and (rel_diff_naive_flex_noblockmask < 1e-2 if out_flex_noblockmask is not None else True))
     
     if verbose:
         print(f"Naive PyTorch average time: {np.mean(times_naive):.3f} ms (std: {np.std(times_naive):.3f})")
@@ -728,51 +770,47 @@ def benchmark_attention_implementations(
         print(f"Max relative difference (Naive vs Triton): {rel_diff_naive_triton:.6f}")
         print(f"Max absolute difference (Triton vs BSR-only): {abs_diff_triton_bsr:.6f}")
         print(f"Max relative difference (Triton vs BSR-only): {rel_diff_triton_bsr:.6f}")
+        print(f"FlexAttention (with block mask creation) average time: {np.mean(times_flex):.3f} ms (std: {np.std(times_flex):.3f})")
+        print(f"FlexAttention (no block mask creation) average time: {np.mean(times_flex_noblockmask):.3f} ms (std: {np.std(times_flex_noblockmask):.3f})")
+        print(f"Speedup (Naive vs FlexAttention): {np.mean(times_naive) / np.mean(times_flex):.2f}x")
+        print(f"Speedup (Naive vs FlexAttention no block mask): {np.mean(times_naive) / np.mean(times_flex_noblockmask):.2f}x")
+        print(f"Max absolute difference (Naive vs FlexAttention no block mask): {abs_diff_naive_flex_noblockmask:.6f}")
+        print(f"Max relative difference (Naive vs FlexAttention no block mask): {rel_diff_naive_flex_noblockmask:.6f}")
         print(f"Results match within tolerance: {is_correct}")
     
-    return times_naive, times_full_flashinfer, times_bsr_only, times_triton
+    return times_naive, times_full_flashinfer, times_bsr_only, times_triton, times_flex, times_flex_noblockmask
 
-def plot_benchmarks(config_list, naive_times, full_flashinfer_times, bsr_only_times, triton_times,
+def plot_benchmarks(config_list, naive_times, full_flashinfer_times, bsr_only_times, triton_times, flex_times, flex_noblockmask_times,
                     metric='num_queries', title=None, save_path=None):
     """
-    Plot benchmark results comparing the four implementations.
-    
-    Args:
-        config_list: List of configuration values (x-axis)
-        naive_times: List of naive PyTorch execution times
-        full_flashinfer_times: List of full FlashInfer execution times
-        bsr_only_times: List of BSR-only FlashInfer execution times
-        triton_times: List of Triton sparse attention execution times
-        metric: Name of the configuration parameter being varied
-        title: Optional title override
-        save_path: Path to save the plot (if None, will use default naming)
+    Plot benchmark results comparing the six implementations.
     """
     plt.figure(figsize=(12, 8))
     plt.plot(config_list, naive_times, 'o-', label='Naive PyTorch', linewidth=2)
     plt.plot(config_list, full_flashinfer_times, 's-', label='Full FlashInfer', linewidth=2)
     plt.plot(config_list, bsr_only_times, '^-', label='BSR-only FlashInfer', linewidth=2)
     plt.plot(config_list, triton_times, 'd-', label='Triton Sparse Attention', linewidth=2)
-    
+    plt.plot(config_list, flex_times, 'x-', label='FlexAttention (with block mask creation)', linewidth=2)
+    plt.plot(config_list, flex_noblockmask_times, '+-', label='FlexAttention (no block mask creation)', linewidth=2)
     plt.xlabel(metric.replace('_', ' ').title())
     plt.ylabel('Execution Time (ms)')
     plt.title(title or f'Attention Performance: Implementation Comparison ({metric})')
     plt.grid(True, alpha=0.3)
     plt.legend()
-    
-    # Add speedup text for naive vs implementations
-    y_offset = max(max(naive_times), max(full_flashinfer_times), max(bsr_only_times), max(triton_times)) * 0.05
-    for i, (x, y1, y2, y3, y4) in enumerate(zip(config_list, naive_times, full_flashinfer_times, bsr_only_times, triton_times)):
+    y_offset = max(max(naive_times), max(full_flashinfer_times), max(bsr_only_times), max(triton_times), max(flex_times), max(flex_noblockmask_times)) * 0.05
+    for i, (x, y1, y2, y3, y4, y5, y6) in enumerate(zip(config_list, naive_times, full_flashinfer_times, bsr_only_times, triton_times, flex_times, flex_noblockmask_times)):
         speedup_full = y1 / y2
         speedup_bsr = y1 / y3
         speedup_triton = y1 / y4
-        
-        plt.annotate(f'Full: {speedup_full:.1f}x\nBSR: {speedup_bsr:.1f}x\nTriton: {speedup_triton:.1f}x', 
+        speedup_flex = y1 / y5
+        speedup_flex_noblockmask = y1 / y6
+        plt.annotate(f'Full: {speedup_full:.1f}x\nBSR: {speedup_bsr:.1f}x\nTriton: {speedup_triton:.1f}x\nFlex: {speedup_flex:.1f}x\nFlexNBM: {speedup_flex_noblockmask:.1f}x', 
                     xy=(x, y1 - y_offset), 
                     ha='center',
                     fontsize=7)
-    
     plt.tight_layout()
     save_name = save_path or f'attention_benchmark_{metric}.png'
+    save_name = os.path.join(RESULTS_DIR, os.path.basename(save_name))
     plt.savefig(save_name)
     plt.close()
 
@@ -783,6 +821,7 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
     Args:
         output_file: Path to the output file
     """
+    output_file = os.path.join(RESULTS_DIR, os.path.basename(output_file))
     with open(output_file, 'w') as f:
         f.write("Enhanced FlashInfer + Triton Benchmark Results\n")
         f.write("=============================================\n\n")
@@ -803,14 +842,16 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
         # Baseline benchmark with default params
         f.write("Baseline Benchmark (Default Parameters)\n")
         f.write("-------------------------------------\n")
-        base_naive, base_full, base_bsr, base_triton = benchmark_attention_implementations(**base_params)
+        base_naive, base_full, base_bsr, base_triton, base_flex, base_flex_noblockmask = benchmark_attention_implementations(**base_params)
         
         f.write(f"Configuration: {base_params}\n")
         f.write(f"Naive PyTorch: {np.mean(base_naive):.3f} ms (std: {np.std(base_naive):.3f})\n")
         f.write(f"Full FlashInfer: {np.mean(base_full):.3f} ms (std: {np.std(base_full):.3f})\n")
         f.write(f"BSR-only FlashInfer: {np.mean(base_bsr):.3f} ms (std: {np.std(base_bsr):.3f})\n")
         f.write(f"Triton Sparse Attention: {np.mean(base_triton):.3f} ms (std: {np.std(base_triton):.3f})\n")
-        f.write(f"Speedup (Naive vs Full): {np.mean(base_naive) / np.mean(base_full):.2f}x\n")
+        f.write(f"FlexAttention (with block mask creation): {np.mean(base_flex):.3f} ms (std: {np.std(base_flex):.3f})\n")
+        f.write(f"FlexAttention (no block mask creation): {np.mean(base_flex_noblockmask):.3f} ms (std: {np.std(base_flex_noblockmask):.3f})\n")
+        f.write(f"Speedup (Naive vs Full FlashInfer): {np.mean(base_naive) / np.mean(base_full):.2f}x\n")
         f.write(f"Speedup (Naive vs BSR-only): {np.mean(base_naive) / np.mean(base_bsr):.2f}x\n")
         f.write(f"Speedup (Naive vs Triton): {np.mean(base_naive) / np.mean(base_triton):.2f}x\n")
         f.write(f"FlashInfer setup overhead: {np.mean(base_full) - np.mean(base_bsr):.3f} ms\n")
@@ -822,77 +863,93 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
         full_times_q = []
         bsr_times_q = []
         triton_times_q = []
+        flex_times_q = []
+        flex_noblockmask_times_q = []
         
         f.write("\nVarying Number of Queries\n")
         f.write("----------------------\n")
-        f.write("queries,naive_ms,full_flashinfer_ms,bsr_only_ms,triton_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,naive_vs_triton_speedup,setup_overhead_ms,setup_percentage\n")
+        f.write("queries,naive_ms,full_flashinfer_ms,bsr_only_ms,triton_ms,flex_ms,flex_noblockmask_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,naive_vs_triton_speedup,naive_vs_flex_speedup,naive_vs_flex_noblockmask_speedup,setup_overhead_ms,setup_percentage\n")
         
         for q in query_sizes:
             print(f"Testing with {q} queries...")
             params = base_params.copy()
             params['num_queries'] = q
             
-            naive_times, full_times, bsr_times, triton_times = benchmark_attention_implementations(**params)
+            naive_times, full_times, bsr_times, triton_times, flex_times, flex_noblockmask_times = benchmark_attention_implementations(**params)
             
             naive_avg = np.mean(naive_times)
             full_avg = np.mean(full_times)
             bsr_avg = np.mean(bsr_times)
             triton_avg = np.mean(triton_times)
+            flex_avg = np.mean(flex_times)
+            flex_noblockmask_avg = np.mean(flex_noblockmask_times)
             
             naive_times_q.append(naive_avg)
             full_times_q.append(full_avg)
             bsr_times_q.append(bsr_avg)
             triton_times_q.append(triton_avg)
+            flex_times_q.append(flex_avg)
+            flex_noblockmask_times_q.append(flex_noblockmask_avg)
             
             speedup_full = naive_avg / full_avg
             speedup_bsr = naive_avg / bsr_avg
             speedup_triton = naive_avg / triton_avg
+            speedup_flex = naive_avg / flex_avg
+            speedup_flex_noblockmask = naive_avg / flex_noblockmask_avg
             setup_overhead = full_avg - bsr_avg
             setup_pct = setup_overhead / full_avg * 100
             
-            f.write(f"{q},{naive_avg:.3f},{full_avg:.3f},{bsr_avg:.3f},{triton_avg:.3f},{speedup_full:.2f},{speedup_bsr:.2f},{speedup_triton:.2f},{setup_overhead:.3f},{setup_pct:.1f}\n")
+            f.write(f"{q},{naive_avg:.3f},{full_avg:.3f},{bsr_avg:.3f},{triton_avg:.3f},{flex_avg:.3f},{flex_noblockmask_avg:.3f},{speedup_full:.2f},{speedup_bsr:.2f},{speedup_triton:.2f},{speedup_flex:.2f},{speedup_flex_noblockmask:.2f},{setup_overhead:.3f},{setup_pct:.1f}\n")
         
         # Plot num_queries results
-        plot_benchmarks(query_sizes, naive_times_q, full_times_q, bsr_times_q, triton_times_q, 'num_queries')
+        plot_benchmarks(query_sizes, naive_times_q, full_times_q, bsr_times_q, triton_times_q, flex_times_q, flex_noblockmask_times_q, 'num_queries')
         
         # 2. Vary cache sequence length
-        cache_lengths = [256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 65536*2, 65536*4]
+        cache_lengths = [256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536]
         naive_times_c = []
         full_times_c = []
         bsr_times_c = []
         triton_times_c = []
+        flex_times_c = []
+        flex_noblockmask_times_c = []
         
         f.write("\nVarying Cache Sequence Length\n")
         f.write("---------------------------\n")
-        f.write("cache_len,naive_ms,full_flashinfer_ms,bsr_only_ms,triton_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,naive_vs_triton_speedup,setup_overhead_ms,setup_percentage\n")
+        f.write("cache_len,naive_ms,full_flashinfer_ms,bsr_only_ms,triton_ms,flex_ms,flex_noblockmask_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,naive_vs_triton_speedup,naive_vs_flex_speedup,naive_vs_flex_noblockmask_speedup,setup_overhead_ms,setup_percentage\n")
         
         for c in cache_lengths:
             print(f"Testing with cache length {c}...")
             params = base_params.copy()
             params['cache_seq_len'] = c
             
-            naive_times, full_times, bsr_times, triton_times = benchmark_attention_implementations(**params)
+            naive_times, full_times, bsr_times, triton_times, flex_times, flex_noblockmask_times = benchmark_attention_implementations(**params)
             
             naive_avg = np.mean(naive_times)
             full_avg = np.mean(full_times)
             bsr_avg = np.mean(bsr_times)
             triton_avg = np.mean(triton_times)
+            flex_avg = np.mean(flex_times)
+            flex_noblockmask_avg = np.mean(flex_noblockmask_times)
             
             naive_times_c.append(naive_avg)
             full_times_c.append(full_avg)
             bsr_times_c.append(bsr_avg)
             triton_times_c.append(triton_avg)
+            flex_times_c.append(flex_avg)
+            flex_noblockmask_times_c.append(flex_noblockmask_avg)
             
             speedup_full = naive_avg / full_avg
             speedup_bsr = naive_avg / bsr_avg
             speedup_triton = naive_avg / triton_avg
+            speedup_flex = naive_avg / flex_avg
+            speedup_flex_noblockmask = naive_avg / flex_noblockmask_avg
             setup_overhead = full_avg - bsr_avg
             setup_pct = setup_overhead / full_avg * 100
             
-            f.write(f"{c},{naive_avg:.3f},{full_avg:.3f},{bsr_avg:.3f},{triton_avg:.3f},{speedup_full:.2f},{speedup_bsr:.2f},{speedup_triton:.2f},{setup_overhead:.3f},{setup_pct:.1f}\n")
+            f.write(f"{c},{naive_avg:.3f},{full_avg:.3f},{bsr_avg:.3f},{triton_avg:.3f},{flex_avg:.3f},{flex_noblockmask_avg:.3f},{speedup_full:.2f},{speedup_bsr:.2f},{speedup_triton:.2f},{speedup_flex:.2f},{speedup_flex_noblockmask:.2f},{setup_overhead:.3f},{setup_pct:.1f}\n")
         
         # Plot cache_seq_len results
-        plot_benchmarks(cache_lengths, naive_times_c, full_times_c, bsr_times_c, triton_times_c, 'cache_seq_len')
+        plot_benchmarks(cache_lengths, naive_times_c, full_times_c, bsr_times_c, triton_times_c, flex_times_c, flex_noblockmask_times_c, 'cache_seq_len')
         
         # 3. Vary sparsity level
         sparsity_levels = [0.0, 0.25, 0.5, 0.75, 0.9, 0.95]
@@ -900,38 +957,46 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
         full_times_s = []
         bsr_times_s = []
         triton_times_s = []
+        flex_times_s = []
+        flex_noblockmask_times_s = []
         
         f.write("\nVarying Sparsity Level\n")
         f.write("--------------------\n")
-        f.write("sparsity,naive_ms,full_flashinfer_ms,bsr_only_ms,triton_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,naive_vs_triton_speedup,setup_overhead_ms,setup_percentage\n")
+        f.write("sparsity,naive_ms,full_flashinfer_ms,bsr_only_ms,triton_ms,flex_ms,flex_noblockmask_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,naive_vs_triton_speedup,naive_vs_flex_speedup,naive_vs_flex_noblockmask_speedup,setup_overhead_ms,setup_percentage\n")
         
         for s in sparsity_levels:
             print(f"Testing with sparsity {s:.2f}...")
             params = base_params.copy()
             params['sparsity'] = s
             
-            naive_times, full_times, bsr_times, triton_times = benchmark_attention_implementations(**params)
+            naive_times, full_times, bsr_times, triton_times, flex_times, flex_noblockmask_times = benchmark_attention_implementations(**params)
             
             naive_avg = np.mean(naive_times)
             full_avg = np.mean(full_times)
             bsr_avg = np.mean(bsr_times)
             triton_avg = np.mean(triton_times)
+            flex_avg = np.mean(flex_times)
+            flex_noblockmask_avg = np.mean(flex_noblockmask_times)
             
             naive_times_s.append(naive_avg)
             full_times_s.append(full_avg)
             bsr_times_s.append(bsr_avg)
             triton_times_s.append(triton_avg)
+            flex_times_s.append(flex_avg)
+            flex_noblockmask_times_s.append(flex_noblockmask_avg)
             
             speedup_full = naive_avg / full_avg
             speedup_bsr = naive_avg / bsr_avg
             speedup_triton = naive_avg / triton_avg
+            speedup_flex = naive_avg / flex_avg
+            speedup_flex_noblockmask = naive_avg / flex_noblockmask_avg
             setup_overhead = full_avg - bsr_avg
             setup_pct = setup_overhead / full_avg * 100
             
-            f.write(f"{s:.2f},{naive_avg:.3f},{full_avg:.3f},{bsr_avg:.3f},{triton_avg:.3f},{speedup_full:.2f},{speedup_bsr:.2f},{speedup_triton:.2f},{setup_overhead:.3f},{setup_pct:.1f}\n")
+            f.write(f"{s:.2f},{naive_avg:.3f},{full_avg:.3f},{bsr_avg:.3f},{triton_avg:.3f},{flex_avg:.3f},{flex_noblockmask_avg:.3f},{speedup_full:.2f},{speedup_bsr:.2f},{speedup_triton:.2f},{speedup_flex:.2f},{speedup_flex_noblockmask:.2f},{setup_overhead:.3f},{setup_pct:.1f}\n")
         
         # Plot sparsity results
-        plot_benchmarks(sparsity_levels, naive_times_s, full_times_s, bsr_times_s, triton_times_s, 'sparsity')
+        plot_benchmarks(sparsity_levels, naive_times_s, full_times_s, bsr_times_s, triton_times_s, flex_times_s, flex_noblockmask_times_s, 'sparsity')
         
         # 4. Vary number of heads
         head_counts = [8, 16, 32, 64]
@@ -939,38 +1004,46 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
         full_times_h = []
         bsr_times_h = []
         triton_times_h = []
+        flex_times_h = []
+        flex_noblockmask_times_h = []
         
         f.write("\nVarying Number of Attention Heads\n")
         f.write("-------------------------------\n")
-        f.write("num_heads,naive_ms,full_flashinfer_ms,bsr_only_ms,triton_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,naive_vs_triton_speedup,setup_overhead_ms,setup_percentage\n")
+        f.write("num_heads,naive_ms,full_flashinfer_ms,bsr_only_ms,triton_ms,flex_ms,flex_noblockmask_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,naive_vs_triton_speedup,naive_vs_flex_speedup,naive_vs_flex_noblockmask_speedup,setup_overhead_ms,setup_percentage\n")
         
         for h in head_counts:
             print(f"Testing with {h} heads...")
             params = base_params.copy()
             params['num_heads'] = h
             
-            naive_times, full_times, bsr_times, triton_times = benchmark_attention_implementations(**params)
+            naive_times, full_times, bsr_times, triton_times, flex_times, flex_noblockmask_times = benchmark_attention_implementations(**params)
             
             naive_avg = np.mean(naive_times)
             full_avg = np.mean(full_times)
             bsr_avg = np.mean(bsr_times)
             triton_avg = np.mean(triton_times)
+            flex_avg = np.mean(flex_times)
+            flex_noblockmask_avg = np.mean(flex_noblockmask_times)
             
             naive_times_h.append(naive_avg)
             full_times_h.append(full_avg)
             bsr_times_h.append(bsr_avg)
             triton_times_h.append(triton_avg)
+            flex_times_h.append(flex_avg)
+            flex_noblockmask_times_h.append(flex_noblockmask_avg)
             
             speedup_full = naive_avg / full_avg
             speedup_bsr = naive_avg / bsr_avg
             speedup_triton = naive_avg / triton_avg
+            speedup_flex = naive_avg / flex_avg
+            speedup_flex_noblockmask = naive_avg / flex_noblockmask_avg
             setup_overhead = full_avg - bsr_avg
             setup_pct = setup_overhead / full_avg * 100
             
-            f.write(f"{h},{naive_avg:.3f},{full_avg:.3f},{bsr_avg:.3f},{triton_avg:.3f},{speedup_full:.2f},{speedup_bsr:.2f},{speedup_triton:.2f},{setup_overhead:.3f},{setup_pct:.1f}\n")
+            f.write(f"{h},{naive_avg:.3f},{full_avg:.3f},{bsr_avg:.3f},{triton_avg:.3f},{flex_avg:.3f},{flex_noblockmask_avg:.3f},{speedup_full:.2f},{speedup_bsr:.2f},{speedup_triton:.2f},{speedup_flex:.2f},{speedup_flex_noblockmask:.2f},{setup_overhead:.3f},{setup_pct:.1f}\n")
         
         # Plot num_heads results
-        plot_benchmarks(head_counts, naive_times_h, full_times_h, bsr_times_h, triton_times_h, 'num_heads')
+        plot_benchmarks(head_counts, naive_times_h, full_times_h, bsr_times_h, triton_times_h, flex_times_h, flex_noblockmask_times_h, 'num_heads')
         
         # 5. Vary head dimension
         dim_sizes = [32, 64, 128]
@@ -978,38 +1051,46 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
         full_times_d = []
         bsr_times_d = []
         triton_times_d = []
+        flex_times_d = []
+        flex_noblockmask_times_d = []
         
         f.write("\nVarying Head Dimension\n")
         f.write("--------------------\n")
-        f.write("head_dim,naive_ms,full_flashinfer_ms,bsr_only_ms,triton_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,naive_vs_triton_speedup,setup_overhead_ms,setup_percentage\n")
+        f.write("head_dim,naive_ms,full_flashinfer_ms,bsr_only_ms,triton_ms,flex_ms,flex_noblockmask_ms,naive_vs_full_speedup,naive_vs_bsr_speedup,naive_vs_triton_speedup,naive_vs_flex_speedup,naive_vs_flex_noblockmask_speedup,setup_overhead_ms,setup_percentage\n")
         
         for d in dim_sizes:
             print(f"Testing with head dimension {d}...")
             params = base_params.copy()
             params['head_dim'] = d
             
-            naive_times, full_times, bsr_times, triton_times = benchmark_attention_implementations(**params)
+            naive_times, full_times, bsr_times, triton_times, flex_times, flex_noblockmask_times = benchmark_attention_implementations(**params)
             
             naive_avg = np.mean(naive_times)
             full_avg = np.mean(full_times)
             bsr_avg = np.mean(bsr_times)
             triton_avg = np.mean(triton_times)
+            flex_avg = np.mean(flex_times)
+            flex_noblockmask_avg = np.mean(flex_noblockmask_times)
             
             naive_times_d.append(naive_avg)
             full_times_d.append(full_avg)
             bsr_times_d.append(bsr_avg)
             triton_times_d.append(triton_avg)
+            flex_times_d.append(flex_avg)
+            flex_noblockmask_times_d.append(flex_noblockmask_avg)
             
             speedup_full = naive_avg / full_avg
             speedup_bsr = naive_avg / bsr_avg
             speedup_triton = naive_avg / triton_avg
+            speedup_flex = naive_avg / flex_avg
+            speedup_flex_noblockmask = naive_avg / flex_noblockmask_avg
             setup_overhead = full_avg - bsr_avg
             setup_pct = setup_overhead / full_avg * 100
             
-            f.write(f"{d},{naive_avg:.3f},{full_avg:.3f},{bsr_avg:.3f},{triton_avg:.3f},{speedup_full:.2f},{speedup_bsr:.2f},{speedup_triton:.2f},{setup_overhead:.3f},{setup_pct:.1f}\n")
+            f.write(f"{d},{naive_avg:.3f},{full_avg:.3f},{bsr_avg:.3f},{triton_avg:.3f},{flex_avg:.3f},{flex_noblockmask_avg:.3f},{speedup_full:.2f},{speedup_bsr:.2f},{speedup_triton:.2f},{speedup_flex:.2f},{speedup_flex_noblockmask:.2f},{setup_overhead:.3f},{setup_pct:.1f}\n")
         
         # Plot head_dim results
-        plot_benchmarks(dim_sizes, naive_times_d, full_times_d, bsr_times_d, triton_times_d, 'head_dim')
+        plot_benchmarks(dim_sizes, naive_times_d, full_times_d, bsr_times_d, triton_times_d, flex_times_d, flex_noblockmask_times_d, 'head_dim')
         
         # Summary analysis
         f.write("\nSummary Analysis\n")
@@ -1020,15 +1101,21 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
         all_full = [np.mean(base_full)] + full_times_q + full_times_c + full_times_s + full_times_h + full_times_d
         all_bsr = [np.mean(base_bsr)] + bsr_times_q + bsr_times_c + bsr_times_s + bsr_times_h + bsr_times_d
         all_triton = [np.mean(base_triton)] + triton_times_q + triton_times_c + triton_times_s + triton_times_h + triton_times_d
+        all_flex = [np.mean(base_flex)] + flex_times_q + flex_times_c + flex_times_s + flex_times_h + flex_times_d
+        all_flex_noblockmask = [np.mean(base_flex_noblockmask)] + flex_noblockmask_times_q + flex_noblockmask_times_c + flex_noblockmask_times_s + flex_noblockmask_times_h + flex_noblockmask_times_d
         
         avg_naive = np.mean(all_naive)
         avg_full = np.mean(all_full)
         avg_bsr = np.mean(all_bsr)
         avg_triton = np.mean(all_triton)
+        avg_flex = np.mean(all_flex)
+        avg_flex_noblockmask = np.mean(all_flex_noblockmask)
         
         avg_full_speedup = avg_naive / avg_full
         avg_bsr_speedup = avg_naive / avg_bsr
         avg_triton_speedup = avg_naive / avg_triton
+        avg_flex_speedup = avg_naive / avg_flex
+        avg_flex_noblockmask_speedup = avg_naive / avg_flex_noblockmask
         avg_setup_overhead = avg_full - avg_bsr
         avg_setup_pct = avg_setup_overhead / avg_full * 100
         
@@ -1036,12 +1123,16 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
         f.write(f"  Naive PyTorch: {avg_naive:.3f} ms\n")
         f.write(f"  Full FlashInfer: {avg_full:.3f} ms\n")
         f.write(f"  BSR-only FlashInfer: {avg_bsr:.3f} ms\n")
-        f.write(f"  Triton Sparse Attention: {avg_triton:.3f} ms\n\n")
+        f.write(f"  Triton Sparse Attention: {avg_triton:.3f} ms\n")
+        f.write(f"  FlexAttention (with block mask creation): {avg_flex:.3f} ms\n")
+        f.write(f"  FlexAttention (no block mask creation): {avg_flex_noblockmask:.3f} ms\n")
         
         f.write(f"Average speedups:\n")
         f.write(f"  Naive vs Full FlashInfer: {avg_full_speedup:.2f}x\n")
         f.write(f"  Naive vs BSR-only FlashInfer: {avg_bsr_speedup:.2f}x\n")
-        f.write(f"  Naive vs Triton Sparse Attention: {avg_triton_speedup:.2f}x\n\n")
+        f.write(f"  Naive vs Triton Sparse Attention: {avg_triton_speedup:.2f}x\n")
+        f.write(f"  Naive vs FlexAttention (with block mask creation): {avg_flex_speedup:.2f}x\n")
+        f.write(f"  Naive vs FlexAttention (no block mask creation): {avg_flex_noblockmask_speedup:.2f}x\n")
         
         f.write(f"Average setup overhead: {avg_setup_overhead:.3f} ms\n")
         f.write(f"Average setup percentage: {avg_setup_pct:.1f}%\n\n")
@@ -1060,7 +1151,9 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
             ("Naive PyTorch", avg_naive),
             ("Full FlashInfer", avg_full),
             ("BSR-only FlashInfer", avg_bsr),
-            ("Triton Sparse Attention", avg_triton)
+            ("Triton Sparse Attention", avg_triton),
+            ("FlexAttention (with block mask creation)", avg_flex),
+            ("FlexAttention (no block mask creation)", avg_flex_noblockmask)
         ]
         implementations.sort(key=lambda x: x[1])
         
@@ -1085,21 +1178,23 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
     
     metrics = ['queries', 'cache_len', 'sparsity', 'heads', 'head_dim']
     data_values = [
-        (query_sizes, naive_times_q, full_times_q, bsr_times_q, triton_times_q),
-        (cache_lengths, naive_times_c, full_times_c, bsr_times_c, triton_times_c),
-        (sparsity_levels, naive_times_s, full_times_s, bsr_times_s, triton_times_s),
-        (head_counts, naive_times_h, full_times_h, bsr_times_h, triton_times_h),
-        (dim_sizes, naive_times_d, full_times_d, bsr_times_d, triton_times_d)
+        (query_sizes, naive_times_q, full_times_q, bsr_times_q, triton_times_q, flex_times_q, flex_noblockmask_times_q),
+        (cache_lengths, naive_times_c, full_times_c, bsr_times_c, triton_times_c, flex_times_c, flex_noblockmask_times_c),
+        (sparsity_levels, naive_times_s, full_times_s, bsr_times_s, triton_times_s, flex_times_s, flex_noblockmask_times_s),
+        (head_counts, naive_times_h, full_times_h, bsr_times_h, triton_times_h, flex_times_h, flex_noblockmask_times_h),
+        (dim_sizes, naive_times_d, full_times_d, bsr_times_d, triton_times_d, flex_times_d, flex_noblockmask_times_d)
     ]
     
     for i, (title, data) in enumerate(zip(metrics, data_values)):
         plt.subplot(2, 3, i+1)
-        x_vals, n_times, f_times, b_times, t_times = data
+        x_vals, n_times, f_times, b_times, t_times, fx_times, fx_noblockmask_times = data
         
         plt.plot(x_vals, n_times, 'o-', label='Naive PyTorch', linewidth=2)
         plt.plot(x_vals, f_times, 's-', label='Full FlashInfer', linewidth=2)
         plt.plot(x_vals, b_times, '^-', label='BSR-only FlashInfer', linewidth=2)
         plt.plot(x_vals, t_times, 'd-', label='Triton Sparse Attention', linewidth=2)
+        plt.plot(x_vals, fx_times, 'x-', label='FlexAttention (with block mask creation)', linewidth=2)
+        plt.plot(x_vals, fx_noblockmask_times, '+-', label='FlexAttention (no block mask creation)', linewidth=2)
         
         plt.title(f'Varying {title}')
         plt.xlabel(title)
@@ -1110,7 +1205,8 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
             plt.legend()
     
     plt.tight_layout()
-    plt.savefig('enhanced_flashinfer_benchmark_summary.png', dpi=300, bbox_inches='tight')
+    summary_path = os.path.join(RESULTS_DIR, 'enhanced_flashinfer_benchmark_summary.png')
+    plt.savefig(summary_path, dpi=300, bbox_inches='tight')
     plt.close()
 
 def analyze_triton_vs_flashinfer(output_file="triton_vs_flashinfer_analysis.txt"):
@@ -1120,19 +1216,18 @@ def analyze_triton_vs_flashinfer(output_file="triton_vs_flashinfer_analysis.txt"
     Args:
         output_file: Path to the output file
     """
-    # Use specific parameters to analyze different aspects
+    output_file = os.path.join(RESULTS_DIR, os.path.basename(output_file))
     base_params = {
         'batch_size': 1,
         'num_heads': 16,
         'head_dim': 64,
-        'num_queries': 128,
-        'cache_seq_len': 2048,
-        'sparsity': 0.5,
-        'num_runs': 20,
+        'num_queries': 64,
+        'cache_seq_len': 1024,
+        'sparsity': 0.7,
         'causal': False,
+        'num_runs': 10,
         'verbose': False
     }
-    
     with open(output_file, 'w') as f:
         f.write("Triton vs FlashInfer Detailed Analysis\n")
         f.write("=====================================\n\n")
@@ -1152,7 +1247,7 @@ def analyze_triton_vs_flashinfer(output_file="triton_vs_flashinfer_analysis.txt"
             params = base_params.copy()
             params['sparsity'] = sparsity
             
-            naive_times, full_times, bsr_only_times, triton_sparse_times = benchmark_attention_implementations(**params)
+            naive_times, full_times, bsr_only_times, triton_sparse_times, flex_times, flex_noblockmask_times = benchmark_attention_implementations(**params)
             
             triton_avg = np.mean(triton_sparse_times)
             bsr_avg = np.mean(bsr_only_times)
@@ -1209,7 +1304,7 @@ def analyze_triton_vs_flashinfer(output_file="triton_vs_flashinfer_analysis.txt"
             print(f"Testing problem size: {num_q} queries, {cache_len} cache length")
             
             try:
-                _, _, bsr_only_times, triton_sparse_times = benchmark_attention_implementations(**params)
+                _, _, bsr_only_times, triton_sparse_times, flex_times, flex_noblockmask_times = benchmark_attention_implementations(**params)
                 
                 triton_avg = np.mean(triton_sparse_times)
                 bsr_avg = np.mean(bsr_only_times)
@@ -1272,7 +1367,8 @@ def analyze_triton_vs_flashinfer(output_file="triton_vs_flashinfer_analysis.txt"
         plt.legend()
     
     plt.tight_layout()
-    plt.savefig('triton_vs_flashinfer_sparsity_comparison.png', dpi=300, bbox_inches='tight')
+    sparsity_plot_path = os.path.join(RESULTS_DIR, 'triton_vs_flashinfer_sparsity_comparison.png')
+    plt.savefig(sparsity_plot_path, dpi=300, bbox_inches='tight')
     plt.close()
 
 if __name__ == "__main__":
