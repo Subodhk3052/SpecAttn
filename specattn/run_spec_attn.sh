@@ -1,20 +1,20 @@
 #!/bin/bash
 
 # Path to LongBench dataset
-LONG_BENCH_PATH=../
+LONG_BENCH_PATH=../data/longbench/
 
 # Grid search parameters
 # PROMPT_LENGTHS=(10 100 1000)
-TOP_P_VALUES=(0.9 0.95 0.98)
-PROMPT_LENGTHS=(128 256 512 1024 2048)
-# TOP_P_VALUES=(0.9)
-# PROMPT_LENGTHS=(512)
-NUM_DATAPOINTS=0
+# TOP_P_VALUES=(0.9 0.95 0.98)
+# PROMPT_LENGTHS=(128 256 512 1024 2048)
+TOP_P_VALUES=(0.9)
+PROMPT_LENGTHS=(512)
+NUM_DATAPOINTS=1
 MAX_GEN_LEN=32
 # TOP_P_VALUES=(1.0)
 # Path to the mapping file
 # MAPPING_FILE="/zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-68m_Llama-2-7b-hf/monotonic_best_mapping.json"
-MAPPING_FILE="../monotonic_best_mapping.json"
+MAPPING_FILE="monotonic_mappings/monotonic_best_mapping.json"
 # Task name
 TASK="gov_report"
 

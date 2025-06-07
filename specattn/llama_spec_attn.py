@@ -9,7 +9,8 @@ import torch.nn.functional as F
 import json
 
 from llama import LlamaForCausalLM, LlamaRotaryEmbedding, LlamaRMSNorm, LlamaMLP, apply_rotary_pos_emb
-from specattn.triton_kernels.triton_tree_attn import attention as tree_attention
+from llama_draft import LlamaDraftForCausalLM
+from triton_kernels.triton_tree_attn import attention as tree_attention
 from transformers import AutoModelForCausalLM, AutoTokenizer, OPTForCausalLM
 from torch.nn.utils.rnn import pad_sequence
 

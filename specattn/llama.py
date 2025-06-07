@@ -43,7 +43,7 @@ from transformers.models.llama.modeling_llama import (
 )
 
 from flash_attn import flash_attn_func, flash_attn_with_kvcache
-from specattn.triton_kernels.sorting_free_nucleus import top_p_triton
+from triton_kernels.sorting_free_nucleus import top_p_triton
 
 if is_flash_attn_2_available():
     from transformers.modeling_flash_attention_utils import _flash_attention_forward

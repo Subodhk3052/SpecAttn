@@ -42,7 +42,7 @@ from transformers.models.llama.modeling_llama import (
     apply_rotary_pos_emb,
     repeat_kv,
 )
-from sorting_free_nucleus import top_p_triton
+from triton_kernels.sorting_free_nucleus import top_p_triton
 
 from flash_attn import flash_attn_func, flash_attn_with_kvcache
 from flashinfer import BlockSparseAttentionWrapper
