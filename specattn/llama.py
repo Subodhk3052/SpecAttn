@@ -113,6 +113,8 @@ class LlamaAttention(nn.Module):
     ):
         
         kv_cache = None
+        # if exec_type == "specattn_decoding":
+        #     import ipdb; ipdb.set_trace()
         if exec_type == "prefill":
             y = self.prefill(hidden_states, position_embeddings)
         elif exec_type == "decoding":
@@ -328,10 +330,82 @@ class LlamaAttention(nn.Module):
 
         cos, sin = position_embeddings
         query_states, key_states = apply_rotary_pos_emb(query_states, key_states, cos, sin, unsqueeze_dim=2)
-
-        attn_output = flash_attn_with_kvcache(query_states, self.K_Cache, self.V_Cache, key_states, value_states, 
-                                             causal=True, cache_seqlens=cache_lens)
         
+        # #################################
+        # torch.manual_seed(42)
+        # B, L_q, L_k, H, D = 1, 5, 712, 32, 128  # batch, query len, kv len, heads, head dim
+        # device = "cuda" if torch.cuda.is_available() else "cpu"
+        # query_states = torch.randn(B, L_q, H, D, dtype=torch.float16, device=device)
+        # key_states = torch.randn(B, L_q, H, D, dtype=torch.float16, device=device)
+        # value_states = torch.randn(B, L_q, H, D, dtype=torch.float16, device=device)
+        # K_Cache = torch.randn(B, L_k, H, D, dtype=torch.float16, device=device)
+        # V_Cache = torch.randn(B, L_k, H, D, dtype=torch.float16, device=device)
+        # cache_seqlens = torch.tensor([L_k - L_q], device=device, dtype=torch.int32)  # simulate cache already filled up to L_k - L_q
+        # attn_output = flash_attn_with_kvcache(query_states, K_Cache, V_Cache, key_states, value_states,
+        #                                      causal=True, cache_seqlens=cache_seqlens)
+
+        # #################################
+
+        # Save K_Cache and V_Cache to pickle file
+        # import pickle
+        # k_cache_cpu = self.K_Cache.cpu().numpy()
+        # v_cache_cpu = self.V_Cache.cpu().numpy()
+        # key_states_cpu = key_states.cpu().numpy()
+        # value_states_cpu = value_states.cpu().numpy()
+        # with open('kv_cache_flashattn.pkl', 'wb') as f:
+        #     pickle.dump({'K_Cache': k_cache_cpu, 'V_Cache': v_cache_cpu, 'key_states': key_states_cpu, 'value_states': value_states_cpu}, f)
+        attn_output = flash_attn_with_kvcache(query_states, self.K_Cache, self.V_Cache, key_states, value_states,
+                                             causal=True, cache_seqlens=cache_lens)
+        # Log input shapes and values to file
+        # with open('flash_attn_inputs.txt', 'w') as f:
+        #     f.write('\n--- Flash Attention Input Shapes and Values ---\n')
+        #     f.write(f'query_states: shape={query_states.shape} dtype={query_states.dtype}\n')
+        #     f.write(f'query_states values:\n{query_states}\n\n')
+            
+        #     f.write(f'K_Cache: shape={self.K_Cache.shape} dtype={self.K_Cache.dtype}\n')
+        #     f.write(f'K_Cache values:\n{self.K_Cache}\n\n')
+            
+        #     f.write(f'V_Cache: shape={self.V_Cache.shape} dtype={self.V_Cache.dtype}\n') 
+        #     f.write(f'V_Cache values:\n{self.V_Cache}\n\n')
+            
+        #     f.write(f'key_states: shape={key_states.shape} dtype={key_states.dtype}\n')
+        #     f.write(f'key_states values:\n{key_states}\n\n')
+            
+        #     f.write(f'value_states: shape={value_states.shape} dtype={value_states.dtype}\n')
+        #     f.write(f'value_states values:\n{value_states}\n\n')
+            
+        #     f.write(f'cache_lens: shape={cache_lens.shape} dtype={cache_lens.dtype}\n')
+        #     f.write(f'cache_lens values:\n{cache_lens}\n\n')
+            
+        #     f.write('causal: True\n')
+        #     f.write('---\n')
+
+        #     f.write('\n--- Additional Variable Values ---\n')
+        #     f.write(f'hidden_states: shape={hidden_states.shape} dtype={hidden_states.dtype}\n')
+        #     f.write(f'hidden_states values:\n{hidden_states}\n\n')
+            
+        #     q_proj_out = self.q_proj(hidden_states)
+        #     f.write(f'q_proj output: shape={q_proj_out.shape} dtype={q_proj_out.dtype}\n')
+        #     f.write(f'q_proj output values:\n{q_proj_out}\n\n')
+            
+        #     k_proj_out = self.k_proj(hidden_states)
+        #     f.write(f'k_proj output: shape={k_proj_out.shape} dtype={k_proj_out.dtype}\n')
+        #     f.write(f'k_proj output values:\n{k_proj_out}\n\n')
+            
+        #     v_proj_out = self.v_proj(hidden_states)
+        #     f.write(f'v_proj output: shape={v_proj_out.shape} dtype={v_proj_out.dtype}\n')
+        #     f.write(f'v_proj output values:\n{v_proj_out}\n\n')
+            
+        #     f.write(f'cos: shape={cos.shape} dtype={cos.dtype}\n')
+        #     f.write(f'cos values:\n{cos}\n\n')
+            
+        #     f.write(f'sin: shape={sin.shape} dtype={sin.dtype}\n')
+        #     f.write(f'sin values:\n{sin}\n\n')
+            
+        #     f.write(f'Attn output : {attn_output}')
+        #     f.write('---\n')
+            
+
         attn_output = attn_output.view(bsz, q_len, self.hidden_size)
         attn_output = self.o_proj(attn_output)
 
@@ -347,7 +421,8 @@ class LlamaAttention(nn.Module):
             bsr_planner
             ):
 
-        
+        if kv_mask is not None and bsr_planner is not None:
+            print("Warning : kv_mask and bsr_planner are both not None, using bsr_planner")
         bsz, q_len, _ = hidden_states.size()
 
         query_states = self.q_proj(hidden_states)
@@ -360,15 +435,83 @@ class LlamaAttention(nn.Module):
 
         cos, sin = position_embeddings
         query_states, key_states = apply_rotary_pos_emb(query_states, key_states, cos, sin, unsqueeze_dim=2)
-        
         if bsr_planner is not None:
             attn_output = self.flashinfer_attention_from_planner_impl(query_states, self.K_Cache, self.V_Cache, key_states, value_states, cache_seqlens=cache_lens,bsr=bsr_planner)
-
         
         else:
+            # Save K_Cache and V_Cache to pickle file
+            # import pickle
+            # k_cache_cpu = self.K_Cache.cpu().numpy()
+            # v_cache_cpu = self.V_Cache.cpu().numpy()
+            # key_states_cpu = key_states.cpu().numpy()
+            # value_states_cpu = value_states.cpu().numpy()
+            # with open('kv_cache_flashinfer.pkl', 'wb') as f:
+            #     pickle.dump({'K_Cache': k_cache_cpu, 'V_Cache': v_cache_cpu, 'key_states': key_states_cpu, 'value_states': value_states_cpu}, f)
+
             attn_output = self.flashinfer_attention_impl(query_states, self.K_Cache, self.V_Cache, key_states, value_states, 
                                              causal=True, cache_seqlens=cache_lens, attention_mask=kv_mask)
+            # #################################
+        # torch.manual_seed(42)
+        # B, L_q, L_k, H, D = 1, 5, 712, 32, 128  # batch, query len, kv len, heads, head dim
+        # device = "cuda" if torch.cuda.is_available() else "cpu"
+        # query_states = torch.randn(B, L_q, H, D, dtype=torch.float16, device=device)
+        # key_states = torch.randn(B, L_q, H, D, dtype=torch.float16, device=device)
+        # value_states = torch.randn(B, L_q, H, D, dtype=torch.float16, device=device)
+        # K_Cache = torch.randn(B, L_k, H, D, dtype=torch.float16, device=device)
+        # V_Cache = torch.randn(B, L_k, H, D, dtype=torch.float16, device=device)
+        # cache_seqlens = torch.tensor([L_k - L_q], device=device, dtype=torch.int32)  # simulate cache already filled up to L_k - L_q
+        # attn_output = self.flashinfer_attention_impl(query_states, K_Cache, V_Cache, key_states, value_states, 
+        #                                     causal=True, cache_seqlens=cache_seqlens, attention_mask=kv_mask) 
+        # #################################
         
+        # with open('flashinfer_inputs.txt', 'w') as f:
+        #     f.write(f'hidden_states: shape={hidden_states.shape} dtype={hidden_states.dtype}\n')
+        #     f.write(f'hidden_states values:\n{hidden_states}\n\n')
+            
+        #     q_proj_out = self.q_proj(hidden_states)
+        #     f.write(f'q_proj output: shape={q_proj_out.shape} dtype={q_proj_out.dtype}\n')
+        #     f.write(f'q_proj output values:\n{q_proj_out}\n\n')
+            
+        #     k_proj_out = self.k_proj(hidden_states)
+        #     f.write(f'k_proj output: shape={k_proj_out.shape} dtype={k_proj_out.dtype}\n')
+        #     f.write(f'k_proj output values:\n{k_proj_out}\n\n')
+            
+        #     v_proj_out = self.v_proj(hidden_states)
+        #     f.write(f'v_proj output: shape={v_proj_out.shape} dtype={v_proj_out.dtype}\n')
+        #     f.write(f'v_proj output values:\n{v_proj_out}\n\n')
+
+        #     f.write(f'query_states: shape={query_states.shape} dtype={query_states.dtype}\n')
+        #     f.write(f'query_states values:\n{query_states}\n\n')
+            
+        #     f.write(f'K_Cache: shape={self.K_Cache.shape} dtype={self.K_Cache.dtype}\n')
+        #     f.write(f'K_Cache values:\n{self.K_Cache}\n\n')
+            
+        #     f.write(f'V_Cache: shape={self.V_Cache.shape} dtype={self.V_Cache.dtype}\n')
+        #     f.write(f'V_Cache values:\n{self.V_Cache}\n\n')
+            
+        #     f.write(f'key_states: shape={key_states.shape} dtype={key_states.dtype}\n')
+        #     f.write(f'key_states values:\n{key_states}\n\n')
+            
+        #     f.write(f'value_states: shape={value_states.shape} dtype={value_states.dtype}\n')
+        #     f.write(f'value_states values:\n{value_states}\n\n')
+            
+        #     f.write(f'cos: shape={cos.shape} dtype={cos.dtype}\n')
+        #     f.write(f'cos values:\n{cos}\n\n')
+            
+        #     f.write(f'sin: shape={sin.shape} dtype={sin.dtype}\n')
+        #     f.write(f'sin values:\n{sin}\n\n')
+            
+        #     f.write(f'cache_lens: shape={cache_lens.shape} dtype={cache_lens.dtype}\n')
+        #     f.write(f'cache_lens values:\n{cache_lens}\n\n')
+            
+        #     f.write(f'kv_mask: shape={kv_mask.shape if kv_mask is not None else None} dtype={kv_mask.dtype if kv_mask is not None else None}\n')
+        #     f.write(f'kv_mask values:\n{kv_mask}\n\n')
+            
+        #     f.write(f'bsr_planner: {type(bsr_planner)}\n')
+            
+        #     f.write(f'attn_output : {attn_output}')
+        #     f.write('---\n')
+
         attn_output = attn_output.view(bsz, q_len, self.hidden_size)
         attn_output = self.o_proj(attn_output)
 
@@ -637,40 +780,42 @@ class LlamaAttention(nn.Module):
             L_k = k_full.size(0)
             
             # Token-level mask (causal + optional attention)
-            idx_j = torch.arange(L_k, device=device).unsqueeze(0)  # [1, L_k]
-            pos_i = torch.arange(L_q, device=device).unsqueeze(1)  # [L_q, 1]
+            # idx_j = torch.arange(L_k, device=device).unsqueeze(0)  # [1, L_k]
+            # pos_i = torch.arange(L_q, device=device).unsqueeze(1)  # [L_q, 1]
             
             # Apply causal masking
-            if causal:
-                allow_causal = idx_j <= (off + pos_i)  # [L_q, L_k]
-            else:
-                allow_causal = torch.ones((L_q, L_k), dtype=torch.bool, device=device)
+            # if causal:
+            #     allow_causal = idx_j <= (off + pos_i)  # [L_q, L_k]
+            # else:
+            #     allow_causal = torch.ones((L_q, L_k), dtype=torch.bool, device=device)
             
-            # Apply custom attention mask if provided
-            if attention_mask is not None:
-                # Handle different mask formats as in original implementation
-                if attention_mask.dim() == 2:
-                    # Create attention for the last token
-                    custom_mask = attention_mask.to(torch.bool)
-                else:
-                    # Reshape mask for proper broadcasting if needed
-                    custom_mask = attention_mask.squeeze(0).squeeze(0).to(torch.bool)
-                
-                allow = allow_causal & custom_mask
-            else:
-                allow = allow_causal
+            # # Apply custom attention mask if provided
+            # if attention_mask is not None:
+            #     # Handle different mask formats as in original implementation
+            #     if attention_mask.dim() == 2:
+            #         # Create attention for the last token
+            #         custom_mask = attention_mask.to(torch.bool)
+            #     else:
+            #         # Reshape mask for proper broadcasting if needed
+            #         custom_mask = attention_mask.squeeze(0).squeeze(0).to(torch.bool)
+            #     breakpoint()
+            #     allow = allow_causal & custom_mask
+            # else:
+            #     allow = allow_causal
             
             # CSR-style indices for block size 1×1
-            indptr = [0]
-            indices = []
-            for i in range(L_q):
-                cols = torch.nonzero(allow[i], as_tuple=True)[0].tolist()
-                indices.extend(cols)
-                indptr.append(len(indices))
+            # indptr = [0]
+            # indices = []
+            # for i in range(L_q):
+            #     cols = torch.nonzero(allow[i], as_tuple=True)[0].tolist()
+            #     indices.extend(cols)
+            #     indptr.append(len(indices))
             
-            indptr_tensor = torch.tensor(indptr, dtype=torch.int32, device=device)
-            indices_tensor = torch.tensor(indices, dtype=torch.int32, device=device)
-            
+            # indptr_tensor = torch.tensor(indptr, dtype=torch.int32, device=device)
+            # indices_tensor = torch.tensor(indices, dtype=torch.int32, device=device)
+            torch_csr = attention_mask.to_sparse_csr()
+            indptr_tensor = torch_csr.crow_indices().to(torch.int32)
+            indices_tensor = torch_csr.col_indices().to(torch.int32)
             # Create workspace and BlockSparseAttentionWrapper
             workspace = torch.empty(workspace_size, dtype=torch.uint8, device=device)
             bsr = BlockSparseAttentionWrapper(workspace)
@@ -687,9 +832,8 @@ class LlamaAttention(nn.Module):
                 num_kv_heads=H,
                 head_dim=D
             )
-            
             # Run attention operation
-            out_run = bsr.run(query_states[b], k_full, v_full)  # [L_q, H, D]
+            out_run = bsr.run(query_states[b], k_full.clone(), v_full.clone())  # [L_q, H, D]
 
             outputs.append(out_run)
         
@@ -732,10 +876,10 @@ class LlamaAttention(nn.Module):
             K_Cache[b, off:off+L_q] = key_states[b]
             V_Cache[b, off:off+L_q] = value_states[b]
             
-            k_full = K_Cache[b, :off+L_q]  # [L_k, H, D]
-            v_full = V_Cache[b, :off+L_q]  # [L_k, H, D]
+            k_full = torch.cat([K_Cache[b, :off], key_states[b]], dim=0)  # [L_k, H, D]
+            v_full = torch.cat([V_Cache[b, :off], value_states[b]], dim=0)  # [L_k, H, D]
             # Run attention operation
-            out_run = bsr.run(query_states[b], k_full, v_full)  # [L_q, H, D]
+            out_run = bsr.run(query_states[b].clone(), k_full.clone(), v_full.clone())  # [L_q, H, D]
 
             outputs.append(out_run)
         
@@ -861,36 +1005,35 @@ class LlamaModel(LlamaPreTrainedModel):
     def set_input_embeddings(self, value):
         self.embed_tokens = value
 
-    def plan_from_mask(self, attention_mask: torch.BoolTensor, cache_lens: torch.Tensor):
+    def plan_from_mask(self, attention_mask: torch.BoolTensor):
         """
         Build and plan a BlockSparseAttentionWrapper once from a boolean mask of shape
           [num_q, total_seq_len], using the first cache_len for causal.
         """
         num_q, total_seq_len = attention_mask.shape
         H, D = self.config.num_attention_heads, self.config.head_dim
-        off = int(cache_lens[0])
-        # causal mask
-        idx_j = torch.arange(total_seq_len, device=attention_mask.device).unsqueeze(0)
-        pos_i = torch.arange(num_q, device=attention_mask.device).unsqueeze(1)
-        causal = idx_j <= (off + pos_i)
-        if attention_mask is not None:
-            # Handle different mask formats as in original implementation
-            if attention_mask.dim() == 2:
-                # Create attention for the last token
-                custom_mask = attention_mask
-            else:
-                # Reshape mask for proper broadcasting if needed
-                custom_mask = attention_mask.squeeze(0).squeeze(0).to(torch.bool)
-            allow = causal & custom_mask
-        else:
-            allow = causal
-
+        # off = int(cache_lens[0])
+        # # causal mask
+        # idx_j = torch.arange(total_seq_len, device=attention_mask.device).unsqueeze(0)
+        # pos_i = torch.arange(num_q, device=attention_mask.device).unsqueeze(1)
+        # causal = idx_j <= (off + pos_i)
+        # if attention_mask is not None:
+        #     # Handle different mask formats as in original implementation
+        #     if attention_mask.dim() == 2:
+        #         # Create attention for the last token
+        #         custom_mask = attention_mask
+        #     else:
+        #         # Reshape mask for proper broadcasting if needed
+        #         custom_mask = attention_mask.squeeze(0).squeeze(0).to(torch.bool)
+        #     allow = causal & custom_mask
+        # else:
+        #     allow = causal
+        assert attention_mask.dim() == 2, "attention_mask must be a 2D tensor"
         # build CSR index arrays
-        torch_csr = allow.to_sparse_csr()
+        torch_csr = attention_mask.to_sparse_csr()
         indptr_t = torch_csr.crow_indices().to(torch.int32)
         indices_t = torch_csr.col_indices().to(torch.int32)
-        # plan wrapper
-        ws = self.workspace
+        ws = torch.empty(1024*1024*128, dtype=torch.uint8, device=attention_mask.device)
         bsr_planner = BlockSparseAttentionWrapper(ws)
         bsr_planner.plan(
             indptr_t, indices_t,
@@ -994,10 +1137,7 @@ class LlamaModel(LlamaPreTrainedModel):
         exec_type=None,
         tree_mask=None,
         induction_head=False,
-        generation_step=None,
-        bsr_planner_worker=None,
-        top_p=0.9,
-        return_kv_reduction=False,
+        draft_attention_masks=None,
     ) -> Union[Tuple, BaseModelOutputWithPast]:
         if position_ids is None:
             if tree_mask is None:
@@ -1010,23 +1150,16 @@ class LlamaModel(LlamaPreTrainedModel):
             inputs_embeds = self.embed_tokens(input_ids)
 
         hidden_states = inputs_embeds
-        num_kv_done = 0
-        max_num_kv = 0
         # create position embeddings to be shared across the decoder layers
         if position_embeddings is None:
             position_embeddings = self.rotary_emb(hidden_states, position_ids)
-        for idx, decoder_layer in enumerate(self.layers):
+        for layer_idx, decoder_layer in enumerate(self.layers):
             kv_mask = None
-            if generation_step is not None and exec_type == "specattn_decoding":
-                if self.layer_mapping[idx] not in self.bsr_planner:
-                    self.bsr_planner[self.layer_mapping[idx]] = bsr_planner_worker.get_bsr_planner_from_id(f"gen_{generation_step}_layer_{self.layer_mapping[idx]}")
+            if exec_type == "specattn_decoding":
+                if self.layer_mapping[layer_idx] not in self.bsr_planner:
+                    self.bsr_planner[self.layer_mapping[layer_idx]] = self.plan_from_mask(draft_attention_masks[self.layer_mapping[layer_idx]])
                 kv_mask = None # no need for kv_mask when we have bsr planner generator
-            if return_kv_reduction:
-                # num_q, num_k = kv_mask.shape
-                # num_kv_done += kv_mask.sum()
-                # max_num_kv += num_q * num_k - (num_q * (num_q - 1) // 2) # in a causal mask
-                pass 
-            if exec_type == "specattn_decoding" and idx < 2:
+            if exec_type == "specattn_decoding" and layer_idx < 2:
                 tmp_exec_type = "decoding"
             else:
                 tmp_exec_type = exec_type
@@ -1038,8 +1171,8 @@ class LlamaModel(LlamaPreTrainedModel):
                 tmp_exec_type,
                 tree_mask,
                 induction_head,
-                kv_mask=None if exec_type != "specattn_decoding" else kv_mask, ## RED FLAG : CHANGE THIS TO KV_MASK
-                bsr_planner=None if exec_type != "specattn_decoding" else self.bsr_planner[self.layer_mapping[idx]],
+                kv_mask=None if tmp_exec_type != "specattn_decoding" else draft_attention_masks[self.layer_mapping[layer_idx]], ## RED FLAG : CHANGE THIS TO KV_MASK if not done already
+                bsr_planner=None if tmp_exec_type != "specattn_decoding" else None#self.bsr_planner[self.layer_mapping[layer_idx]],
             )
 
             hidden_states = layer_outputs[0]
@@ -1052,13 +1185,6 @@ class LlamaModel(LlamaPreTrainedModel):
             kv_cache = None
         self.custom_masks.clear()
         self.bsr_planner.clear()
-        if return_kv_reduction:
-            return BaseModelOutputWithPast(
-                last_hidden_state=hidden_states,
-                past_key_values=kv_cache,
-                hidden_states=None,
-                attentions=None,
-            ), num_kv_done, max_num_kv
         
         return BaseModelOutputWithPast(
             last_hidden_state=hidden_states,
@@ -1141,3 +1267,65 @@ class LlamaForCausalLM(LlamaPreTrainedModel, GenerationMixin):
             hidden_states=None,
             attentions=None,
         )
+
+if __name__ == "__main__":
+    import torch
+    from flashinfer import BlockSparseAttentionWrapper
+    import numpy as np
+
+    torch.manual_seed(42)
+    B, L_q, L_k, H, D = 1, 5, 712, 32, 128  # batch, query len, kv len, heads, head dim
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+
+    # Random inputs
+    query_states = torch.randn(B, L_q, H, D, dtype=torch.float16, device=device)
+    key_states = torch.ones(B, L_q, H, D, dtype=torch.float16, device=device)
+    value_states = torch.ones(B, L_q, H, D, dtype=torch.float16, device=device)
+    K_Cache = torch.ones(B, L_k, H, D, dtype=torch.float16, device=device)
+    V_Cache = torch.ones(B, L_k, H, D, dtype=torch.float16, device=device)
+    cache_seqlens = torch.tensor([L_k - L_q], device=device, dtype=torch.int32)  # simulate cache already filled up to L_k - L_q
+
+    # Causal mask logic (as in plan_from_mask)
+    num_q, total_seq_len = L_q, L_k
+    idx_j = torch.arange(total_seq_len, device=device).unsqueeze(0)
+    pos_i = torch.arange(num_q, device=device).unsqueeze(1)
+    causal_mask = idx_j <= (cache_seqlens[0] + pos_i)
+    # plan_from_mask logic
+    torch_csr = causal_mask.to_sparse_csr()
+    indptr_t = torch_csr.crow_indices().to(torch.int32)
+    indices_t = torch_csr.col_indices().to(torch.int32)
+    workspace = torch.empty(128*1024*1024, dtype=torch.uint8, device=device)
+    bsr_planner = BlockSparseAttentionWrapper(workspace)
+    bsr_planner.plan(
+        indptr_t, indices_t,
+        M=num_q, N=total_seq_len,
+        R=1, C=1,
+        num_qo_heads=H, num_kv_heads=H,
+        head_dim=D
+    )
+
+    # Use both implementations
+    attn_mod = LlamaAttention(LlamaConfig(hidden_size=H*D, num_attention_heads=H, num_key_value_heads=H, max_position_embeddings=1024, rope_theta=10000, attention_dropout=0.0, attention_bias=False, num_hidden_layers=1), 1)
+    attn_mod = attn_mod.to(device).half()
+    # Set caches
+    attn_mod.K_Cache = K_Cache.clone()
+    attn_mod.V_Cache = V_Cache.clone()
+
+    # flashinfer_attention_from_planner_impl
+    out_planner = attn_mod.flashinfer_attention_from_planner_impl(
+        query_states, K_Cache.clone(), V_Cache.clone(), key_states, value_states, cache_seqlens, bsr_planner
+    )
+    # flash_attn_with_kvcache (should be equivalent for causal mask)
+    from flash_attn import flash_attn_with_kvcache
+
+    out_flashattn = flash_attn_with_kvcache(
+        query_states, K_Cache.clone(), V_Cache.clone(),
+        key_states, value_states,
+        causal=True, cache_seqlens=cache_seqlens
+    )
+
+    # Compare outputs
+    diff = (out_planner - out_flashattn).abs().max().item()
+    print(f"Max absolute difference between planner and flash_attn_with_kvcache: {diff}")
+    print("Shape of output:", out_planner.shape)
+    print("Test passed!" if diff < 1e-2 else "Test failed!")

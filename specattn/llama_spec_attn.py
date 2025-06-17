@@ -21,15 +21,66 @@ from transformers import LlamaConfig
 from transformers.utils import ModelOutput
 from transformers.modeling_utils import PreTrainedModel
 from uuid import uuid4
+from triton_kernels.sorting_free_nucleus import top_p_triton
+
 
 @dataclass
 class CausalLMOutputWithPast(ModelOutput):
     llm_loss: Optional[torch.FloatTensor] = None
     loss: Optional[torch.FloatTensor] = None
 
-        
+def create_attention_mask(attention_weights: torch.Tensor, top_p=0.9):
+    attn_shape = attention_weights.shape
+    output_mask = attention_weights.new_zeros((attn_shape[0]+1, attn_shape[1] + 1))
+    
+    output_mask = (top_p_triton(attention_weights, top_p, output_mask=output_mask)).to(attention_weights.device, torch.bool)
+    output_mask[-1] = output_mask[-2]
+    output_mask[-1, -1] = 1
+    # output_mask[range(-1, -attn_shape[0]-1, -1), range(-1, -attn_shape[0]-1, -1)] = 1
+    return output_mask
+
+def create_attention_mask_torch(attention_weights: torch.Tensor, top_p=0.9):
+    if not attention_weights.is_cuda:
+        attention_weights = attention_weights.cuda()
+    num_q, total_seq_len = attention_weights.shape
+    if top_p == 1:
+        mask = torch.tril(torch.ones((num_q + 1, total_seq_len + 1), dtype=torch.bool, device=attention_weights.device), diagonal=total_seq_len-num_q)       
+        return mask
+    
+    
+    # Initialize mask with all False (all masked out initially)
+    mask = attention_weights.new_zeros((num_q + 1, total_seq_len + 1), dtype=torch.bool, device=attention_weights.device)
+    
+    # Sort the probabilities in descending order for all queries at once
+    sorted_probs, indices = torch.sort(attention_weights, dim=1, descending=True)
+    
+    # Compute cumulative probabilities
+    cumulative_probs = torch.cumsum(sorted_probs, dim=1)
+    
+    # Create a mask where cumulative probability is less than or equal to top_p
+    nucleus_mask = cumulative_probs <= top_p
+    
+    # Handle edge case: ensure at least one token is selected per query
+    empty_rows = ~torch.any(nucleus_mask, dim=1)
+    if torch.any(empty_rows):
+        nucleus_mask[empty_rows, 0] = True
+    # Use advanced indexing to set True values in the mask
+    for i in range(num_q):
+        row_indices = indices[i][nucleus_mask[i]]
+        mask[i, row_indices] = True
+    mask[-1] = mask[-2]
+    mask[-1, -1] = 1
+    # Include last few tokens in the mask
+    # apply causal mask
+    last_k = 5  # Number of last tokens to include
+    filter1 = torch.tril(torch.ones_like(mask), diagonal=total_seq_len-num_q).bool()
+    filter2 = ~torch.tril(torch.ones_like(mask), diagonal=total_seq_len-num_q - last_k).bool()
+    mask = mask | (filter1 & filter2)
+    
+    return mask
+
 class LlamaSpecAttn(LlamaForCausalLM):
-    def __init__(self, config, target_model_path, draft_model_path, mapping_path, top_p=0.9):
+    def __init__(self, config, target_model_path, draft_model_path, mapping_path, top_p=0.8):
         super().__init__(config)
         model = LlamaForCausalLM.from_pretrained(target_model_path, torch_dtype=torch.float16, device_map="auto")
         self.draft_model = LlamaDraftForCausalLM.from_pretrained(
@@ -186,9 +237,6 @@ class LlamaSpecAttn(LlamaForCausalLM):
         spec_mask = input_ids.new_zeros((bsz, max_gen_len + gamma))
         
         self.set_max_gen_len(max_gen_len + 128)
-        ## setting max_gen_len in draft model
-        # for layer in self.draft_model.model.layers:
-        #     layer.self_attn.max_len = max_gen_len + 128
         
         cache_lens = input_ids.new_zeros((bsz)).int()
         hidden_states = self.model.forward(input_ids, exec_type="prefill")["last_hidden_state"]
@@ -225,7 +273,6 @@ class LlamaSpecAttn(LlamaForCausalLM):
                 # we should use draft_cache_lens for indexing hidden_states and output_ids, even position_ids.
                 # spec_steps is only used for checking different conditions.
                 # to avoid any confusion.
-
                 # cache lens is exactly the length of kv cache, so, it will also be the first one of position_ids.
                 
                 if double_flag and (spec_steps == 0):
@@ -248,19 +295,16 @@ class LlamaSpecAttn(LlamaForCausalLM):
                     spec_buffer[:, spec_steps + 1] = current_logp.argmax(dim=-1).view(-1,)
                     spec_logits[:, spec_steps + 1, :] = current_logp
             bsz, num_heads, q_len, k_len = draft_attention_arr[-1][-1].shape # last layer of last step
-            draft_attention_cat = [] # would have len = num_layers
+            draft_attention_masks = [] # would have len = num_layers
+            print("Spec attention generate spec buffer :", spec_buffer)
+            # breakpoint()
             ## merge the attention of all steps into one
-            generation_id = str(uuid4())
             for layer_idx in range(len(draft_attention_arr[-1])):
                 # -1:0 because we want to have only the second attention even when there is double flag since the token before it is already verified
-                draft_attention_cat.append(pad_sequence([draft_attention_arr[0][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0))
-                self.draft_model.model.bsr_planner_worker.add_task(task_id=f"gen_{generation_id}_layer_{layer_idx}", mask=draft_attention_cat[layer_idx], num_heads=self.model.config.num_attention_heads, head_dim=self.model.config.head_dim)
-            
-            
-            temp_hidden_states, temp_num_kv_done, temp_max_num_kv = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", generation_step=generation_id, bsr_planner_worker=self.draft_model.model.bsr_planner_worker, top_p=top_p, return_kv_reduction=True)
+                draft_attention_masks.append(create_attention_mask_torch(pad_sequence([draft_attention_arr[idx][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0), top_p=1))
+                # self.draft_model.model.bsr_planner_worker.add_task(task_id=f"gen_{generation_id}_layer_{layer_idx}", mask=draft_attention_cat[layer_idx], num_heads=self.model.config.num_attention_heads, head_dim=self.model.config.head_dim)
+            temp_hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attention_masks=draft_attention_masks)
             hidden_states = temp_hidden_states.last_hidden_state
-            num_kv_done += temp_num_kv_done
-            max_num_kv += temp_max_num_kv
             
             llm_verify_logits = self.lm_head(hidden_states[:, -gamma - 1:, :])
             llm_verify_output = llm_verify_logits.argmax(dim=-1)
@@ -324,6 +368,11 @@ class LlamaSpecAttn(LlamaForCausalLM):
         torch.cuda.synchronize()
         end_time = time.time()
         elapsed_time = end_time - start_time
+        import pickle 
+        k_cache = self.model.layers[-1].self_attn.K_Cache.cpu().numpy()
+        with open("k_cache_spec_attn_generate.pkl", "wb") as f:
+            pickle.dump(k_cache, f)
+            
         return output_ids, count, num, elapsed_time, spec_mask, 0 #(1-num_kv_done/max_num_kv).item()
 
     def spec_generate(self, input_ids, prompt_length, gamma=4, max_gen_len=64, eos_id=151645, temperature=0.0):  
@@ -382,7 +431,7 @@ class LlamaSpecAttn(LlamaForCausalLM):
                     current_logp = F.log_softmax(draft_logits[:, -1, :], dim=-1)
                     spec_buffer[:, spec_steps + 1] = current_logp.argmax(dim=-1).view(-1,)
                     spec_logits[:, spec_steps + 1, :] = current_logp
-            
+            print("Spec generate spec buffer :", spec_buffer)
             temp_hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="decoding")
             hidden_states = temp_hidden_states.last_hidden_state
             
@@ -448,4 +497,8 @@ class LlamaSpecAttn(LlamaForCausalLM):
         torch.cuda.synchronize()
         end_time = time.time()
         elapsed_time = end_time - start_time
+        import pickle 
+        k_cache = self.model.layers[-1].self_attn.K_Cache.cpu().numpy()
+        with open("k_cache_spec_generate.pkl", "wb") as f:
+            pickle.dump(k_cache, f)
         return output_ids, count, num, elapsed_time, spec_mask

@@ -1,10 +1,10 @@
-**/results
-**/logs
+**/results/**
+**/logs/**
 **/bench_results*
 **/attention_viz*
 **/attention_efficient*
 **/attention_jaccard*
-**/data/
+**/data/**
 **/__pycache__/**
 *.txt
 *.jsonl
@@ -85,3 +85,7 @@ __pycache__/
 **_pycache__/*
 
 specattn/logs
+
+*.pkl
+analysis/kv_cache_results/
+*.pyc

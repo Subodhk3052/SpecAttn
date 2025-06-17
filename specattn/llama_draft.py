@@ -179,7 +179,7 @@ class LlamaAttention(nn.Module):
         self.prefix_lens = None
         self.layer_idx = layer_idx
         self.last_layer = (config.num_hidden_layers == self.layer_idx + 1)
-        self.softmax_scale = 1 / (128 ** 0.5)
+        self.softmax_scale = 1 / (self.head_dim ** 0.5)
         self.range_indices = None
 
     def forward(
@@ -195,6 +195,8 @@ class LlamaAttention(nn.Module):
     ):
         
         kv_cache = None
+        # if exec_type == "decoding_torch":
+        #     breakpoint()
         if exec_type == "prefill":
             y = self.prefill(hidden_states, position_embeddings)
         elif exec_type == "decoding":
@@ -233,7 +235,7 @@ class LlamaAttention(nn.Module):
         self.V_Cache = query_states.new_zeros((bsz, self.num_key_value_heads, q_len + self.max_len, self.head_dim))
         self.K_Cache[:, :, :q_len, :] = key_states.transpose(1, 2)
         self.V_Cache[:, :, :q_len, :] = value_states.transpose(1, 2)
-        self.range_indices = torch.arange(1024, device=self.K_Cache.device)
+        # self.range_indices = torch.arange(1024, device=self.K_Cache.device)
         attn_output = self.o_proj(attn_output.view(bsz, q_len, -1))
 
         return attn_output
@@ -274,7 +276,7 @@ class LlamaAttention(nn.Module):
         attn_output = attn_output.view(bsz, q_len, self.hidden_size)
         attn_output = self.o_proj(attn_output)
 
-        return attn_output, attn_weights if output_attentions else attn_output
+        return attn_output, attn_weights if output_attentions else None
 
     def prefill(
             self,
@@ -463,7 +465,7 @@ class LlamaModel(LlamaPreTrainedModel):
         self.bsr_planner_worker = BSRPlannerWorker()
         # Initialize weights and apply final processing
         self.post_init()
-        self.bsr_planner_worker.run()
+        # self.bsr_planner_worker.run()
 
     def get_input_embeddings(self):
         return self.embed_tokens
@@ -614,8 +616,18 @@ class LlamaDraftForCausalLM(LlamaPreTrainedModel, GenerationMixin):
         
 
 if __name__ == "__main__":
-    model_name = "JackFram/llama160m"
+    model_name = "JackFram/llama-160m"
     model = LlamaDraftForCausalLM.from_pretrained(model_name, torch_dtype=torch.float16)
     model.eval()
     model.to("cuda")
-    model.forward(input_ids=torch.randint(0, 100, (1, 10)), exec_type="decoding_torch", cache_lens=None, output_attentions=True)
+    input1 = torch.randint(0, 100, (1, 10), device="cuda")
+    input2 = torch.randint(0, 100, (1, 1), device="cuda")
+    ## normal prefill 
+    output_prefill = model.forward(input_ids=input1, exec_type="prefill", cache_lens=None, output_attentions=False)
+    ## decoding
+    output_decoding = model.forward(input_ids=input2, exec_type="decoding", cache_lens=torch.tensor([10], device="cuda", dtype=torch.int32), output_attentions=False)
+    
+    # torch prefill
+    output_prefill_torch = model.forward(input_ids=input1, exec_type="prefill_torch", cache_lens=None, output_attentions=False)
+    ## decoding torch
+    output_decoding_torch = model.forward(input_ids=input2, exec_type="decoding_torch", cache_lens=torch.tensor([10], device="cuda", dtype=torch.int32), output_attentions=True)

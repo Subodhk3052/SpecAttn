@@ -98,12 +98,6 @@ if __name__ == "__main__":
     prompt_format = dataset2prompt[args.task]
 
     context_length = {
-        "longchat7b": 32768,
-        "longchat13b": 16384,
-        "vicuna7b": 16384,
-        "vicuna13b": 16384,
-        "llama8b": 262000,
-        "opt": 38000,
         "llamaspec": 38000
     }
     context_length = context_length[args.model_name] - 2000

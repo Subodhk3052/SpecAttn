@@ -275,6 +275,7 @@ def full_flashinfer_attention_impl(query_states, K_Cache, V_Cache, key_states, v
         torch_csr = allow.to_sparse_csr()
         indptr_tensor = torch_csr.crow_indices().to(torch.int32)
         indices_tensor = torch_csr.col_indices().to(torch.int32)
+        breakpoint()
         
         # Create workspace and BlockSparseAttentionWrapper
         workspace = torch.empty(workspace_size, dtype=torch.uint8, device=device)
@@ -513,17 +514,14 @@ def flex_attention_impl(query, key, value, mask, device="cuda", block_mask=None)
     """
     if not _HAS_FLEX_ATTENTION:
         raise RuntimeError("FlexAttention is not available. Please use PyTorch 2.5+ and a compatible CUDA version.")
-    B, L_q, H, D = query.shape
-    _, L_k, _, _ = key.shape
+    B, H, L_q, D = query.shape
+    _, H, L_k, _ = key.shape
     # FlexAttention expects [B, H, L, D]
-    q_flex = query.permute(0, 2, 1, 3).contiguous()
-    k_flex = key.permute(0, 2, 1, 3).contiguous()
-    v_flex = value.permute(0, 2, 1, 3).contiguous()
     if block_mask is None:
         def mask_mod(b, h, q_idx, kv_idx):
             return mask[q_idx, kv_idx]
         block_mask = create_block_mask(mask_mod, B=None, H=None, Q_LEN=L_q, KV_LEN=L_k, device=device)
-    out = flex_attention(q_flex, k_flex, v_flex, block_mask=block_mask)
+    out = flex_attention(query, key, value, block_mask=block_mask)
     # Return to [B, L, H, D]
     return out.permute(0, 2, 1, 3).contiguous()
 
@@ -694,6 +692,9 @@ def benchmark_attention_implementations(
         flex_query = query
         flex_key = k_full_expanded
         flex_value = v_full_expanded
+        flex_query = flex_query.permute(0, 2, 1, 3).contiguous()
+        flex_key = flex_key.permute(0, 2, 1, 3).contiguous()
+        flex_value = flex_value.permute(0, 2, 1, 3).contiguous()
         # Warm-up run (with block mask creation)
         _ = flex_attention_impl(flex_query, flex_key, flex_value, attention_mask, device=device)
         torch.cuda.synchronize()
@@ -707,7 +708,7 @@ def benchmark_attention_implementations(
         # Precompute block mask for no-blockmask-overhead timing
         def mask_mod(b, h, q_idx, kv_idx):
             return attention_mask[q_idx, kv_idx]
-        block_mask = create_block_mask(mask_mod, B=None, H=None, Q_LEN=flex_query.shape[1], KV_LEN=flex_key.shape[1], device=device)
+        block_mask = create_block_mask(mask_mod, B=None, H=None, Q_LEN=flex_query.shape[2], KV_LEN=flex_key.shape[2], device=device)
         # Warm-up run (no block mask creation)
         _ = flex_attention_impl(flex_query, flex_key, flex_value, attention_mask, device=device, block_mask=block_mask)
         torch.cuda.synchronize()
@@ -833,7 +834,7 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
             'head_dim': 64,
             'num_queries': 64,
             'cache_seq_len': 1024,
-            'sparsity': 0.7,
+            'sparsity': 0.9,
             'causal': False,
             'num_runs': 10,
             'verbose': False
