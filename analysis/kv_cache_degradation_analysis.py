@@ -425,7 +425,7 @@ class KVCacheSparsityAnalyzer:
         return sparse_mask
     
     def analysis_1_draft_guided_sparse_decoding(self, input_text: str, num_decode_steps: int = 10, 
-                                               p: float = 0.9) -> Dict:
+                                               p: float = 0.9, use_gt_tokens_for_decoding: bool = False) -> Dict:
         """
         Analysis 1: Use draft model attention to guide sparse decoding in target model.
         """
@@ -436,6 +436,17 @@ class KVCacheSparsityAnalyzer:
         input_ids = tokens['input_ids'].to(self.device)
         print(f"Input tokens device: {input_ids.device}")
         
+        # If using GT tokens for decoding, split input_ids into prefill and decode parts
+        if use_gt_tokens_for_decoding:
+            if input_ids.shape[1] <= num_decode_steps:
+                raise ValueError("Input sequence too short for the requested number of decoding steps.")
+            prefill_len = input_ids.shape[1] - num_decode_steps
+            prefill_input_ids = input_ids[:, :prefill_len]
+            decode_tokens = input_ids[:, prefill_len:]
+        else:
+            prefill_input_ids = input_ids
+            decode_tokens = None
+        
         # Reset KV caches
         self.draft_model.reset_kv_cache()
         self.target_model.reset_kv_cache()
@@ -443,7 +454,7 @@ class KVCacheSparsityAnalyzer:
         # Phase 1: Prefill both models
         print("Phase 1: Prefill")
         try:
-            draft_prefill = self.draft_model.prefill(input_ids, return_attentions=True)
+            draft_prefill = self.draft_model.prefill(prefill_input_ids, return_attentions=True)
             print(f"Draft prefill successful")
         except Exception as e:
             print(f"Draft prefill error: {e}")
@@ -460,7 +471,7 @@ class KVCacheSparsityAnalyzer:
             }
         
         try:
-            target_prefill = self.target_model.prefill(input_ids, return_attentions=False)
+            target_prefill = self.target_model.prefill(prefill_input_ids, return_attentions=False)
             print(f"Target prefill successful")
         except Exception as e:
             print(f"Target prefill error: {e}")
@@ -487,8 +498,12 @@ class KVCacheSparsityAnalyzer:
         
         # Phase 2: Decoding loop
         print("Phase 2: Decoding")
-        current_token_sparse = input_ids.clone()
-        current_token_gt = input_ids.clone()
+        if use_gt_tokens_for_decoding:
+            current_token_sparse = prefill_input_ids.clone()
+            current_token_gt = prefill_input_ids.clone()
+        else:
+            current_token_sparse = input_ids.clone()
+            current_token_gt = input_ids.clone()
         
         # Ground truth state (separate tracking)
         gt_target_state = {}
@@ -566,8 +581,13 @@ class KVCacheSparsityAnalyzer:
                 raise
             
             # Get next tokens
-            sparse_next_token = torch.argmax(target_sparse_decode['logits'][:, -1, :], dim=-1, keepdim=True)
-            gt_next_token = torch.argmax(target_gt_decode['logits'][:, -1, :], dim=-1, keepdim=True)
+            if use_gt_tokens_for_decoding:
+                # Use the next token from the original input_ids
+                sparse_next_token = decode_tokens[:, step:step+1].clone()
+                gt_next_token = decode_tokens[:, step:step+1].clone()
+            else:
+                sparse_next_token = torch.argmax(target_sparse_decode['logits'][:, -1, :], dim=-1, keepdim=True)
+                gt_next_token = torch.argmax(target_gt_decode['logits'][:, -1, :], dim=-1, keepdim=True)
             
             # Update sequences
             current_token_sparse = torch.cat([current_token_sparse, sparse_next_token], dim=1)
@@ -604,7 +624,7 @@ class KVCacheSparsityAnalyzer:
         return results
     
     def analysis_2_self_guided_sparse_decoding(self, input_text: str, num_decode_steps: int = 10, 
-                                             p: float = 0.9) -> Dict:
+                                             p: float = 0.9, use_gt_tokens_for_decoding: bool = False) -> Dict:
         """
         Analysis 2: Use target model's own attention to guide sparse attention.
         """
@@ -614,12 +634,23 @@ class KVCacheSparsityAnalyzer:
         tokens = self.tokenizer(input_text, return_tensors='pt', truncation=True, max_length=256)
         input_ids = tokens['input_ids'].to(self.device)
         
+        # If using GT tokens for decoding, split input_ids into prefill and decode parts
+        if use_gt_tokens_for_decoding:
+            if input_ids.shape[1] <= num_decode_steps:
+                raise ValueError("Input sequence too short for the requested number of decoding steps.")
+            prefill_len = input_ids.shape[1] - num_decode_steps
+            prefill_input_ids = input_ids[:, :prefill_len]
+            decode_tokens = input_ids[:, prefill_len:]
+        else:
+            prefill_input_ids = input_ids
+            decode_tokens = None
+        
         # Reset KV caches
         self.target_model.reset_kv_cache()
         
         # Phase 1: Prefill
         print("Phase 1: Prefill")
-        target_prefill = self.target_model.prefill(input_ids, return_attentions=True)
+        target_prefill = self.target_model.prefill(prefill_input_ids, return_attentions=True)
         
         # Save target state after prefill for both sparse and ground truth paths
         sparse_target_state = {}
@@ -648,8 +679,12 @@ class KVCacheSparsityAnalyzer:
         
         # Phase 2: Decoding loop
         print("Phase 2: Decoding")
-        current_token_sparse = input_ids.clone()
-        current_token_gt = input_ids.clone()
+        if use_gt_tokens_for_decoding:
+            current_token_sparse = prefill_input_ids.clone()
+            current_token_gt = prefill_input_ids.clone()
+        else:
+            current_token_sparse = input_ids.clone()
+            current_token_gt = input_ids.clone()
         
         for step in range(num_decode_steps):
             print(f"  Decode step {step + 1}/{num_decode_steps}")
@@ -737,8 +772,12 @@ class KVCacheSparsityAnalyzer:
                 raise
             
             # Get next tokens
-            sparse_next_token = torch.argmax(target_sparse_decode['logits'][:, -1, :], dim=-1, keepdim=True)
-            gt_next_token = torch.argmax(target_gt_decode['logits'][:, -1, :], dim=-1, keepdim=True)
+            if use_gt_tokens_for_decoding:
+                sparse_next_token = decode_tokens[:, step:step+1].clone()
+                gt_next_token = decode_tokens[:, step:step+1].clone()
+            else:
+                sparse_next_token = torch.argmax(target_sparse_decode['logits'][:, -1, :], dim=-1, keepdim=True)
+                gt_next_token = torch.argmax(target_gt_decode['logits'][:, -1, :], dim=-1, keepdim=True)
             
             # Update sequences
             current_token_sparse = torch.cat([current_token_sparse, sparse_next_token], dim=1)
@@ -1027,6 +1066,8 @@ def main():
                        help='Use device_map="auto" for large models (may cause issues with model copying)')
     parser.add_argument('--analysis_type', choices=['1', '2', 'both'], default='both',
                        help='Which analysis to run: 1=draft-guided, 2=self-guided, both=run both')
+    parser.add_argument('--use_gt_tokens_for_decoding', action='store_true',
+                       help='Use ground truth tokens for decoding instead of argmax (for ablation analysis)')
 
     args = parser.parse_args()
     
@@ -1047,8 +1088,7 @@ def main():
     print(f"Loading dataset from {args.data_path}")
     texts = load_dataset_texts(args.data_path, args.num_samples)
     if not texts:
-        print("No texts loaded. Using default text.")
-        texts = ["The quick brown fox jumps over the lazy dog. This is a sample text for analysis."]
+        raise ValueError("No texts loaded. Please check the data path and format.")
     
     print(f"Loaded {len(texts)} texts")
     
@@ -1081,7 +1121,7 @@ def main():
             if args.analysis_type in ['1', 'both']:
                 print("\n--- Starting Analysis 1 ---")
                 results_1 = analyzer.analysis_1_draft_guided_sparse_decoding(
-                    truncated_text, args.num_decode_steps, args.p_value
+                    truncated_text, args.num_decode_steps, args.p_value, use_gt_tokens_for_decoding=args.use_gt_tokens_for_decoding
                 )
                 all_results_1.append(results_1)
                 print("--- Analysis 1 Complete ---")
@@ -1093,7 +1133,7 @@ def main():
             if args.analysis_type in ['2', 'both']:
                 print("\n--- Starting Analysis 2 ---")
                 results_2 = analyzer.analysis_2_self_guided_sparse_decoding(
-                    truncated_text, args.num_decode_steps, args.p_value
+                    truncated_text, args.num_decode_steps, args.p_value, use_gt_tokens_for_decoding=args.use_gt_tokens_for_decoding
                 )
                 all_results_2.append(results_2)
                 print("--- Analysis 2 Complete ---")

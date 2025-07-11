@@ -88,4 +88,6 @@ specattn/logs
 
 *.pkl
 analysis/kv_cache_results/
+analysis/kv_cache_results_no_gt/
+
 *.pyc
