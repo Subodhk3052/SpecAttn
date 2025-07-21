@@ -3,7 +3,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/Harsh-Sensei/SpecAttn?style=social)](https://github.com/Harsh-Sensei/SpecAttn)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**SpecAttn** is a training-free framework for accelerating LLM inference through dynamic sparse attention using draft models.
+**SpecAttn** is a training-free framework for accelerating LLM inference through dynamic sparse attention using draft models. TO put it briefly, it is a combination of speculative decoding and sparse attention.  
 
 ## Overview
 
@@ -47,8 +47,6 @@ To ensure high performance, we implement top-p nucleus sampling using a sorting-
 
 - **Triton kernel implementation**: Our CUDA implementation processes each query in parallel, uses block processing for optimal memory access, and avoids unnecessary data transfers between CPU and GPU.
 
-- **Performance**: This implementation is > 2 times faster than sorting-based top-p indices extraction. See the "Process" section for more details. 
-
 
 
 ## Getting Started
@@ -71,7 +69,7 @@ conda activate ml_sys_project
 ### Framework Components
 
 1. **Draft-Verifier Model Pairing**: 
-   - Small draft model (e.g., GPT-2) paired with larger verifier model (e.g., LLaMA-2)
+   - Small draft model (e.g., llama-160m) paired with larger verifier model (e.g., LLaMA-2)
    - Efficient mapping between model layers using similarity analysis
 
 2. **Dynamic Sparse Attention Mask Generation**:
@@ -82,10 +80,32 @@ conda activate ml_sys_project
    - Apply generated masks to limit attention computation
    - Maintain quality while reducing computational complexity
 
-## Draft Attention Analysis
-### Sparsity Analysis
-### Perplexity Analysis
-### KV Cache pollution problem
+## Analysis
+(Unless specific otherwise, the draft model is Jackfram/llama-160m and the verifier model is llama2-7b)
+There are two important analysis for the purpose of evaluating SpecAttn framework. One is, how much performance degradation is encountered due to the approximation of sparse attention. Second is how much latency is reduced.  
+Some terminology for the following sections: 
+1. p is used for the nucleus selection to get the top-p tokens using the draft models attention.
+
+Below is a study of what fraction of tokens are selected for different sparsity values.  
+![Sparsity vs Ratio by Layer](assets/sparsity_vs_ratio_by_layer.png)
+Higher the slope towards higher p-value (the sparsity value) the better the compression. It can be observed that the slope for layer 0 (towards higher higher p) is the least among all layers. Below is the graph obtained by averaging the layers.  
+![Sparsity vs Ratio by Layer](assets/average_sparsity_vs_ratio.png)
+It can be observed that having the p-value close to 0.95, the ratio of tokens taken is 0.4, indicating an average of 60% reduction in KV cache usage during verification. More details on KV cache reduction can be found in the below sections.  
+Next important analysis is how much degradation this sparse approximation costs. During decoding, each new generated token has it only keys and values which needs to be appended to the KV cache. Since the hidden states are obtained from a approximation of attention, the keys and values deviate from the thier values without the approximation and this accumulates over each decoding step. Below is graph depicting this "pollution" is KV cache along the decoding steps. This can be studied in two different ways, one is use the actual ground truth tokens while decoding, and the other is to use the argmax of the logits for the next token. The first one is to emphasize the deviation from ideal behaviour in justkeys and values of the generated tokens, while the second analysis also emphasizes how this "pollution" effects the generation of tokens.  
+Below is graph showing the l2 distance of obtained keys and and values from the ones which had no approaximation (without using the ground truth). The comparison is also made with "self-guided", in which rather than using the draft model, the verifier model's attention is used for the sake of comparison (note that it is impractical to use verifier models's attention to get sparse attention, since we already used all the tokens to get the attention weights). It can be seen (as expected) that self-guided has lower drift in KV cache as compared to using draft attention.   
+![Draft Attention](assets/kv_distance_analysis_draft.png)  
+![Self-guided](assets/kv_distance_analysis_self_guided.png)   
+
+Below are similar graphs when using the ground truth tokens for decoding, the kv cache drift for self-guided goes upto ~120, while that for draft goes to 160.
+![Draft Attention](assets/kv_distance_analysis_draft_gt.png)  
+![Self-guided](assets/kv_distance_analysis_self_guided_gt.png)   
+
+### Perplexity analysis
+(in this section perplexity values are essentially -logp)
+The perplexity analysis done is similar to the one in [Quest](https://arxiv.org/pdf/2406.10774). PG-19 is used as dataset. ~200 tokens are used in prefill stage and 512 tokens are decoded. Ground truth tokens are fed at each decoding step and average perplexity is found for each deocding stage (average across all the texts).  
+Below graph shows the average perplexity when p=0.95. Average sparse selection ratio: 0.326842, which means ~68% reduction. 
+![Cumulative perplexity](assets/cumulative_perplexity_p_0.95.png)
+
 ### Effect of head specific masks
 
 ## Benchmarks
