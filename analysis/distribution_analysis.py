@@ -205,7 +205,7 @@ class AttentionSparsityAnalyzer:
                 
                 # Sort and apply nucleus sampling
                 sorted_scores, sorted_indices = torch.sort(scores, descending=True)
-                cumsum_scores = torch.cumsum(F.softmax(sorted_scores, dim=-1), dim=-1)
+                cumsum_scores = torch.cumsum(sorted_scores, dim=-1)
                 
                 # Find cutoff
                 cutoff_idx = torch.searchsorted(cumsum_scores, p)

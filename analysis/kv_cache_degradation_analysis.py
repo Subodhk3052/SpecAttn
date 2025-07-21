@@ -407,8 +407,7 @@ class KVCacheSparsityAnalyzer:
                 
                 # Sort and apply nucleus sampling - ensure all operations are on same device
                 sorted_scores, sorted_indices = torch.sort(scores, descending=True)
-                sorted_probs = F.softmax(sorted_scores, dim=-1)
-                cumsum_scores = torch.cumsum(sorted_probs, dim=-1)
+                cumsum_scores = torch.cumsum(sorted_scores, dim=-1)
                 
                 # Find cutoff - use a safer approach
                 p_tensor = torch.full_like(cumsum_scores[:1], p)  # Create tensor with same device/dtype
@@ -1057,7 +1056,7 @@ def main():
                        help='Path to layer mapping JSON file')
     parser.add_argument('--data_path', default="../data/longbench/gov_report.jsonl", help='Path to dataset')
     parser.add_argument('--output_dir', default='./kv_cache_results', help='Output directory for results')
-    parser.add_argument('--num_samples', type=int, default=2, help='Number of samples to analyze')
+    parser.add_argument('--num_samples', type=int, default=-1, help='Number of samples to analyze')
     parser.add_argument('--num_decode_steps', type=int, default=15, help='Number of decoding steps')
     parser.add_argument('--p_value', type=float, default=0.9, help='Nucleus sampling threshold')
     parser.add_argument('--max_gen_len', type=int, default=128, help='Maximum generation length')
