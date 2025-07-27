@@ -11,8 +11,10 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
 
-small_model_id = "JackFram/llama-160m"
+# small_model_id = "JackFram/llama-160m"
 large_model_id = "meta-llama/Llama-2-7b-hf"
+small_model_id = "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T"
+# large_model_id = "lmsys/longchat-7b-v1.5-32k"
 # small_model_id = "facebook/opt-350m"
 # large_model_id = "facebook/opt-6.7b"
 dataset_id = "wikitext"
@@ -486,7 +488,6 @@ def main():
             # Get attention from both models
             small_model_attn, small_tokens = get_model_attention(small_model, small_tokenizer, text)
             large_model_attn, large_tokens, large_full_attention = get_model_attention(large_model, large_tokenizer, text, return_full_attention=True)
-            
             assert len(small_tokens) == len(large_tokens), "Token lengths do not match!"
             if len(small_tokens) <= SEQ_LENGTH:
                 continue

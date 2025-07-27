@@ -92,7 +92,8 @@ BatchDecodeWithPagedKVCachePyTorchWrapper::Forward(torch::Tensor q,
 	int64_t head_dim = q.size(2);
 	int64_t num_kv_heads, page_size;
 	// This is the stride of the paged_kv_indices tensor
-	// actual page budget is page_budget + 1
+	// actual page budget is page_budget 
+	+ 1
 	int64_t page_budget = paged_kv_indices.size(1);
 
 	if(kv_layout_ == QKVLayout::kHND) {

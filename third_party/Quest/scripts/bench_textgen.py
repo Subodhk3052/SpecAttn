@@ -17,9 +17,9 @@ class ModelConfig:
   device: str = dataclasses.field(default="cuda:0")
 
 MODEL_CFGS = {
-    "llama2-7b":
+    "meta-llama/Llama-2-7b-hf":
         ModelConfig(
-            model_path="/mnt/storage/models/Llama-2-7b-chat-hf"
+            model_path="meta-llama/Llama-2-7b-hf"
         ),
 }
 
@@ -39,7 +39,7 @@ def load_model(model_cfg: ModelConfig):
 @torch.inference_mode()
 def benchmark_quest():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", choices=MODEL_CFGS.keys(), default="llama2-7b")
+    parser.add_argument("--model", choices=MODEL_CFGS.keys(), default="meta-llama/Llama-2-7b-hf")
     parser.add_argument("--context_len", type=int, default=2*1024)
     parser.add_argument("--decode_len", type=int, default=256)
     parser.add_argument("--page_size", type=int, default=16)

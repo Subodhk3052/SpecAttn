@@ -1,11 +1,13 @@
 # Default parameters
+# MODELPATH=${1:-"lmsys/longchat-7b-v1.5-32k"}
 MODELPATH=${1:-"meta-llama/Llama-2-7b-hf"}
+
 OUTPUT_DIR=${2:-"quest_ppl_results"}
-DEVICE=${3:-"0"}
-TOKEN_BUDGET=${4:-"1024"}
+DEVICE=${3:-"1"}
+TOKEN_BUDGET=${4:-"256"}
 CHUNK_SIZE=${5:-"16"}
 MAX_DECODE_STEPS=${6:-"1024"}
-NUM_SAMPLES=${7:-"1"}
+NUM_SAMPLES=${7:-"5"}
 
 echo "=================================="
 echo "Quest Perplexity Analysis"
@@ -19,6 +21,7 @@ echo "Max Decode Steps: $MAX_DECODE_STEPS"
 echo "Number of Samples: $NUM_SAMPLES"
 echo "=================================="
 
+cd evaluation/pg19
 # Create output directory
 mkdir -p $OUTPUT_DIR
 

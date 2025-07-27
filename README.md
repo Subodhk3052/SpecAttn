@@ -103,9 +103,69 @@ Below are similar graphs when using the ground truth tokens for decoding, the kv
 ### Perplexity analysis
 (in this section perplexity values are essentially -logp)
 The perplexity analysis done is similar to the one in [Quest](https://arxiv.org/pdf/2406.10774). PG-19 is used as dataset. ~200 tokens are used in prefill stage and 512 tokens are decoded. Ground truth tokens are fed at each decoding step and average perplexity is found for each deocding stage (average across all the texts).  
-Below graph shows the average perplexity when p=0.95. Average sparse selection ratio: 0.326842, which means ~68% reduction. 
+Below graph shows the average perplexity when p=0.95. Average sparse selection ratio: 0.317726, which means ~68% reduction.  
 ![Cumulative perplexity](assets/cumulative_perplexity_p_0.95.png)
+Difference in perplexity :  
+![Difference perplexity](assets/perplexity_difference_p_0.95.png)
+Some aggregated results for perplexity by this method is given below. 
+```bash
+Average sparse perplexity: 6.307
+Average baseline perplexity: 5.860
+Average difference: 0.447
+Average relative increase: 7.63%
+```
 
+A similar analysis for quest gives the following graph. Notice how the error keeps on accumulating as the number of decoding step increases.
+![Cumulative Perplexity](assets/quest_cumulative_perplexity.png)
+![Perplexity Difference](assets/quest_perplexity_difference.png)
+
+```bash
+  Average Quest perplexity: 6.327                        
+  Average baseline perplexity: 5.860                          
+  Average difference: 0.467                
+  Average relative increase: 7.97%  
+```
+For 1024 decoding steps and 256 token budget, we get the below numbers :
+```bash
+  Average Quest perplexity: 7.007
+  Average baseline perplexity: 6.158     
+  Average difference: 0.850         
+  Average relative increase: 13.80% 
+```
+Some chunked result for 5 samples, 
+```bash
+SpecAttn, fixed k 16, chunk_size 16
+  Average sparse perplexity: 11.859
+  Average baseline perplexity: 8.467
+  Average difference: 3.393
+  Average relative increase: 40.07%
+Average sparse selection ratio: 0.385359
+
+
+Quest, fixed k 16, chunk_size 16 
+  Average Quest perplexity: 9.798                                                               
+  Average baseline perplexity: 8.468                                                            
+  Average difference: 1.330                                                                     
+  Average relative increase: 15.70% 
+Average sparse selection ratio: 0.3559
+
+
+SpecAttn, top_p 0.95, chunk_size 16
+  Average sparse perplexity: 10.554
+  Average baseline perplexity: 8.467
+  Average difference: 2.087
+  Average relative increase: 24.65%
+Average sparse selection ratio: 0.427226
+
+
+SpecAttn, top_p 0.98, chunk_size 16
+  Average sparse perplexity: 9.295
+  Average baseline perplexity: 8.467
+  Average difference: 0.828
+  Average relative increase: 9.78%
+Average sparse selection ratio: 0.613698
+
+```
 ### Effect of head specific masks
 
 ## Benchmarks
@@ -136,12 +196,11 @@ Another thing to notice in the profiling output is that the mask generation proc
 
 ## Flashinfer's block sparse benchmarking
 From the profiling output, it can also be inferred that flashinfer's block sparse attention takes up significant time. Further, we need to check how much performance gain can be achieved by sparsifying the attention computation. It is surprising to see that using block sparse is detrimental to performance when cache length is higher. This indicates implementation of a better sparse attention kernels. 
+
 ## 
 
 ## Authors
 - Harsh Shah
-- Manan Sharma
-- Annanya Chauhan
 
 ## License
 
@@ -150,3 +209,204 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ## Acknowledgments
 
 This work was started as part of the 15-624 Machine Learning Systems course at Carnegie Mellon University.
+
+# Appendix
+
+## Pseudo Code for Speculative Sampling
+
+*Source: [https://jaykmody.com/blog/speculative-sampling/](https://jaykmody.com/blog/speculative-sampling/)*
+
+### Helper Function
+
+```python
+def max_fn(x):
+    """
+    Computes the positive part of a probability distribution and normalizes it.
+    
+    This function is used in the rejection sampling step to create a proper 
+    probability distribution from the difference between target and draft 
+    distributions (q - p). Only positive values are kept, and the result 
+    is normalized to sum to 1.
+    
+    Args:
+        x (np.array): Input probability distribution or difference vector
+        
+    Returns:
+        np.array: Normalized probability distribution with only positive values
+    """
+    # Keep only positive values, set negative values to 0
+    x_max = np.where(x > 0, x, 0)
+    
+    # Normalize to ensure the result sums to 1 (valid probability distribution)
+    return x_max / np.sum(x_max)
+```
+
+### Main Speculative Sampling Algorithm
+
+```python
+def speculative_sampling(x, draft_model, target_model, N, K):
+    """
+    Implements speculative sampling to accelerate autoregressive generation.
+    
+    The algorithm works by using a faster draft model to generate K candidate 
+    tokens, then using the target model to verify these candidates. Accepted 
+    tokens are kept, rejected tokens trigger resampling from a corrected 
+    distribution.
+    
+    Args:
+        x (np.array): Initial sequence of tokens
+        draft_model (callable): Fast draft model for generating candidates
+        target_model (callable): Target model for verification
+        N (int): Number of new tokens to generate
+        K (int): Number of draft tokens to generate per iteration
+        
+    Returns:
+        np.array: Extended sequence with N additional tokens sampled from 
+                 target distribution
+    """
+    # NOTE: The original paper uses 1-based indexing, but Python uses 0-based
+    # indexing. We account for this with -1 adjustments when using n, T, or t
+    
+    n = len(x)              # Current sequence length
+    T = len(x) + N          # Target final sequence length
+
+    # Continue until we've generated N new tokens
+    while n < T:
+        
+        # ========================================================================
+        # Step 1: Generate K draft tokens using the fast draft model
+        # ========================================================================
+        x_draft = x.copy()  # Start with current sequence
+        
+        # Autoregressively generate K candidate tokens
+        for _ in range(K):
+            # Get probability distribution from draft model
+            p = draft_model(x_draft)
+            
+            # Sample next token from draft model's distribution
+            next_token = sample(p[-1])  # p[-1] is distribution for next position
+            x_draft = np.append(x_draft, next_token)
+
+        # ========================================================================
+        # Step 2: Get target model probabilities for the draft sequence
+        # ========================================================================
+        # Run target model forward pass on the entire draft sequence
+        # This gives us the "ground truth" probabilities q for comparison
+        q = target_model(x_draft)
+
+        # ========================================================================
+        # Step 3: Accept/reject draft tokens using the acceptance criterion
+        # ========================================================================
+        all_accepted = True  # Track if all K draft tokens are accepted
+        
+        # Evaluate each of the K draft tokens
+        for _ in range(K):
+            i = n - 1                    # Index of current position (0-based)
+            j = x_draft[i + 1]          # The draft token at position i+1
+            
+            # Acceptance probability: min(1, q(x_j) / p(x_j))
+            # This ensures we don't over-sample from regions where draft 
+            # model has higher probability than target model
+            acceptance_prob = min(1, q[i][j] / p[i][j])
+            
+            if np.random.random() < acceptance_prob:
+                # Token is accepted - add it to our sequence
+                x = np.append(x, j)
+                n += 1
+            else:
+                # Token is rejected - resample from corrected distribution
+                
+                # Create corrected distribution: max(0, q - p) normalized
+                # This removes the "excess" probability that the draft model
+                # assigned compared to the target model
+                corrected_dist = max_fn(q[i] - p[i])
+                
+                # Sample replacement token from corrected distribution
+                replacement_token = sample(corrected_dist)
+                x = np.append(x, replacement_token)
+                n += 1
+                
+                # Mark that not all tokens were accepted and break the loop
+                all_accepted = False
+                break
+
+        # ========================================================================
+        # Step 4: If all draft tokens were accepted, sample one more token
+        # ========================================================================
+        if all_accepted:
+            # All K draft tokens were accepted, so we can generate one more
+            # token directly from the target model's distribution
+            final_token = sample(q[-1])  # q[-1] is distribution for next position
+            x = np.append(x, final_token)
+            n += 1
+
+        # Sanity check: sequence length should match our counter
+        assert n == len(x), f"Length mismatch: n={n}, len(x)={len(x)}"
+
+    return x
+```
+
+## Proof of Correctness
+
+### Theorem
+*The speculative sampling algorithm samples from the target distribution.*
+
+### Proof
+
+Let's prove that the above algorithm correctly samples from the target distribution **q** even though it uses a draft distribution **p** for efficiency.
+
+**Given:** A sample **x'** from the draft distribution **p**
+
+**To Prove:** The final sample **X** follows the target distribution **q**
+
+The final sample **X** can take value **x** in two mutually exclusive scenarios:
+
+1. **Direct acceptance:** **x' = x** and **x'** is accepted
+2. **Rejection and resampling:** **x'** is rejected and **x** is chosen during resampling
+
+This gives us the fundamental equation:
+
+```
+P(X = x) = P(x' = x) × P(x' is accepted | x' = x) + P(x' is rejected) × P(X = x | x' is rejected)
+```
+
+**Step 1: Identify the components**
+
+From our algorithm:
+- **P(x' = x) = p(x)** (draft distribution)
+- **P(x' is accepted | x' = x) = min(1, q(x)/p(x))** (acceptance criterion)  
+- **P(X = x | x' is rejected) = max(0, q(x) - p(x)) / Σ_z max(0, q(z) - p(z))** (resampling distribution)
+
+**Step 2: Calculate the rejection probability**
+
+The probability that any sample is rejected:
+
+```
+P(x' is rejected) = 1 - P(x' is accepted)
+                  = 1 - Σ_z P(x' is accepted | x' = z) × P(x' = z)
+                  = 1 - Σ_z min(1, q(z)/p(z)) × p(z)
+                  = 1 - Σ_z min(p(z), q(z))
+                  = Σ_z (q(z) - min(p(z), q(z)))
+                  = Σ_z max(0, q(z) - p(z))
+```
+
+This sum is exactly the normalization constant in our resampling distribution!
+
+**Step 3: Substitute and simplify**
+
+Substituting back into our fundamental equation:
+
+```
+P(X = x) = p(x) × min(1, q(x)/p(x)) + Σ_z max(0, q(z) - p(z)) × [max(0, q(x) - p(x)) / Σ_z max(0, q(z) - p(z))]
+```
+
+The normalization constants cancel:
+
+```
+P(X = x) = p(x) × min(1, q(x)/p(x)) + max(0, q(x) - p(x))
+         = min(p(x), q(x)) + max(0, q(x) - p(x))
+         = q(x)
+```
+
+**Conclusion:** The algorithm correctly samples from the target distribution **q**, regardless of the choice of draft distribution **p**. This mathematical guarantee allows us to use a faster draft model for candidate generation while maintaining the quality of the target model's distribution.
+

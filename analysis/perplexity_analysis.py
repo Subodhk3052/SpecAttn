@@ -29,13 +29,13 @@ class SimpleLlamaModelWithKVCache(nn.Module):
             self.model = LlamaForCausalLM.from_pretrained(
                 model_name, 
                 torch_dtype=torch.float16,
-                device_map="auto"
+                device_map="auto",
             )
         else:
             # For smaller models, load and move to device manually
             self.model = LlamaForCausalLM.from_pretrained(
                 model_name, 
-                torch_dtype=torch.float16
+                torch_dtype=torch.float16,
             )
             self.model = self.model.to(device)
         
@@ -352,7 +352,7 @@ class PerplexityAnalyzer:
         self.target_model = SimpleLlamaModelWithKVCache(target_model_name, max_gen_len, device, target_use_device_map)
         
         # Load tokenizer
-        self.tokenizer = AutoTokenizer.from_pretrained(target_model_name)
+        self.tokenizer = AutoTokenizer.from_pretrained(target_model_name, use_fast=False)
         if self.tokenizer.pad_token is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
         
@@ -378,8 +378,18 @@ class PerplexityAnalyzer:
         model_name_lower = model_name.lower()
         return any(indicator in model_name_lower for indicator in large_model_indicators)
     
-    def create_sparse_mask(self, attention_weights: torch.Tensor, p: float) -> torch.Tensor:
-        """Create sparse attention mask using nucleus sampling."""
+    def create_sparse_mask(self, attention_weights: torch.Tensor, p: float, chunk_size: int = 16) -> torch.Tensor:
+        """
+        Create sparse attention mask using nucleus sampling with optional chunking.
+        
+        Args:
+            attention_weights: Attention weights tensor [batch, heads, seq_len, total_seq_len]
+            p: Nucleus sampling threshold
+            chunk_size: Size of chunks for grouping attention weights (default=1)
+        
+        Returns:
+            Sparse mask tensor [batch, seq_len, total_seq_len]
+        """
         # attention_weights: [batch, heads, seq_len, total_seq_len]
         batch_size, num_heads, seq_len, total_seq_len = attention_weights.shape
         device = attention_weights.device
@@ -394,28 +404,160 @@ class PerplexityAnalyzer:
         for b in range(batch_size):
             for q in range(seq_len):
                 # Get attention scores for this query position
-                scores = avg_attention[b, q, :]
+                scores = avg_attention[b, q, :]  # Shape: [total_seq_len]
                 
                 if scores.numel() == 0:
                     continue
                 
-                # Sort and apply nucleus sampling - ensure all operations are on same device
-                sorted_scores, sorted_indices = torch.sort(scores, descending=True)
-                cumsum_scores = torch.cumsum(sorted_scores, dim=-1)
-                
-                # Find cutoff - use a safer approach
-                p_tensor = torch.full_like(cumsum_scores[:1], p)  # Create tensor with same device/dtype
-                cutoff_mask = cumsum_scores <= p_tensor
-                
-                # Ensure at least one token is selected
-                if not cutoff_mask.any():
-                    cutoff_mask[0] = True
-                
-                # Apply mask using boolean indexing on the same device
-                selected_positions = sorted_indices[cutoff_mask]
-                sparse_mask[b, q, selected_positions] = True
-        
+                if chunk_size == 1:
+                    # Original implementation: per-token selection
+                    sorted_scores, sorted_indices = torch.sort(scores, descending=True)
+                    cumsum_scores = torch.cumsum(sorted_scores, dim=-1)
+                    
+                    # Find cutoff - use a safer approach
+                    p_tensor = torch.full_like(cumsum_scores[:1], p)
+                    cutoff_mask = cumsum_scores <= p_tensor
+                    
+                    # Ensure at least one token is selected
+                    if not cutoff_mask.any():
+                        cutoff_mask[0] = True
+                    
+                    # Apply mask using boolean indexing on the same device
+                    selected_positions = sorted_indices[cutoff_mask]
+                    sparse_mask[b, q, selected_positions] = True
+                else:
+                    # Chunked implementation
+                    num_chunks = (total_seq_len + chunk_size - 1) // chunk_size  # ceil division
+                    
+                    # Create chunk indices
+                    chunk_indices = torch.arange(total_seq_len, device=device)
+                    chunk_ids = chunk_indices // chunk_size
+                    
+                    # Calculate average attention for each chunk
+                    chunk_avg_scores = torch.zeros(num_chunks, device=device)
+                    for chunk_id in range(num_chunks):
+                        chunk_mask = chunk_ids == chunk_id
+                        if chunk_mask.any():
+                            chunk_avg_scores[chunk_id] = scores[chunk_mask].mean()
+                    
+                    # Identify the last chunk (may have fewer elements)
+                    last_chunk_id = num_chunks - 1
+                    
+                    # Sort chunks by average attention (excluding last chunk from sorting)
+                    if num_chunks > 1:
+                        # Sort all chunks except the last one
+                        chunk_scores_to_sort = chunk_avg_scores
+                        sorted_chunk_scores, sorted_chunk_indices = torch.sort(chunk_scores_to_sort, descending=True)
+                        
+                        # Calculate cumulative sum for nucleus sampling
+                        cumsum_chunk_scores = torch.cumsum(sorted_chunk_scores, dim=-1)
+                        total_mass = chunk_scores_to_sort.sum()
+                        
+                        
+                        if total_mass > 0:
+                            normalized_cumsum = cumsum_chunk_scores / total_mass
+                            # Adjust p for chunk-level selection
+                            adjusted_p = p
+                            p_tensor = torch.full_like(normalized_cumsum[:1], adjusted_p)
+                            cutoff_mask = normalized_cumsum <= p_tensor
+                            
+                            # Ensure at least one chunk is selected
+                            if not cutoff_mask.any():
+                                cutoff_mask[0] = True
+                            
+                            # Get selected chunk IDs (excluding last chunk from this selection)
+                            selected_chunk_ids = sorted_chunk_indices[cutoff_mask]
+                            
+                            # Set mask for selected chunks
+                            for chunk_id in selected_chunk_ids:
+                                token_mask = chunk_ids == chunk_id
+                                sparse_mask[b, q, token_mask] = True
+                    
+                    # Always include the last chunk
+                    last_chunk_mask = chunk_ids == last_chunk_id
+                    sparse_mask[b, q, last_chunk_mask] = True
         return sparse_mask
+
+    def create_sparse_mask_topk(self, attention_weights: torch.Tensor, k: int, chunk_size: int = 16) -> torch.Tensor:
+        """
+        Create sparse attention mask using top-k selection with optional chunking.
+        
+        Args:
+            attention_weights: Attention weights tensor [batch, heads, seq_len, total_seq_len]
+            k: Number of top tokens/chunks to select
+            chunk_size: Size of chunks for grouping attention weights (default=16)
+        
+        Returns:
+            Sparse mask tensor [batch, seq_len, total_seq_len]
+        """
+        # attention_weights: [batch, heads, seq_len, total_seq_len]
+        batch_size, num_heads, seq_len, total_seq_len = attention_weights.shape
+        device = attention_weights.device
+        
+        # Average across heads
+        avg_attention = attention_weights.mean(dim=1)  # [batch, seq_len, total_seq_len]
+        
+        # Create sparse mask on the same device
+        sparse_mask = torch.zeros((batch_size, seq_len, total_seq_len), dtype=torch.bool, device=device)
+        
+        # Use vectorized operations instead of loops to avoid device issues
+        for b in range(batch_size):
+            for q in range(seq_len):
+                # Get attention scores for this query position
+                scores = avg_attention[b, q, :]  # Shape: [total_seq_len]
+                
+                if scores.numel() == 0:
+                    continue
+                
+                if chunk_size == 1:
+                    # Per-token top-k selection
+                    if k >= total_seq_len:
+                        # If k is larger than sequence length, select all tokens
+                        sparse_mask[b, q, :] = True
+                    else:
+                        # Select top-k tokens
+                        _, top_k_indices = torch.topk(scores, k=k, largest=True)
+                        sparse_mask[b, q, top_k_indices] = True
+                else:
+                    # Chunked implementation
+                    num_chunks = (total_seq_len + chunk_size - 1) // chunk_size  # ceil division
+                    
+                    # Create chunk indices
+                    chunk_indices = torch.arange(total_seq_len, device=device)
+                    chunk_ids = chunk_indices // chunk_size
+                    
+                    # Calculate average attention for each chunk
+                    chunk_avg_scores = torch.zeros(num_chunks, device=device)
+                    for chunk_id in range(num_chunks):
+                        chunk_mask = chunk_ids == chunk_id
+                        if chunk_mask.any():
+                            chunk_avg_scores[chunk_id] = scores[chunk_mask].mean()
+                    
+                    # Identify the last chunk (may have fewer elements)
+                    last_chunk_id = num_chunks - 1
+                    
+                    # Sort chunks by average attention (excluding last chunk from sorting)
+                    if num_chunks > 1:
+                        # Sort all chunks except the last one
+                        chunk_scores_to_sort = chunk_avg_scores
+                        sorted_chunk_scores, sorted_chunk_indices = torch.sort(chunk_scores_to_sort, descending=True)
+                        
+                        # Select top-k chunks (excluding the last chunk from this selection)
+                        num_chunks_to_select = min(k, num_chunks - 1)  # Don't include last chunk in top-k
+                        if num_chunks_to_select > 0:
+                            selected_chunk_ids = sorted_chunk_indices[:num_chunks_to_select]
+                            
+                            # Set mask for selected chunks
+                            for chunk_id in selected_chunk_ids:
+                                token_mask = chunk_ids == chunk_id
+                                sparse_mask[b, q, token_mask] = True
+                    
+                    # Always include the last chunk
+                    last_chunk_mask = chunk_ids == last_chunk_id
+                    sparse_mask[b, q, last_chunk_mask] = True
+                    
+        return sparse_mask
+
     
     def evaluate_perplexity(self, text: str, max_decode_steps: int = 1024, p: float = 0.9, 
                           prefill_ratio: float = 0.1, use_sparse: bool = True, print_tokens: bool = True) -> Dict:
@@ -525,10 +667,20 @@ class PerplexityAnalyzer:
                     # Create sparse masks
                     sparse_masks = {}
                     for target_layer_idx in self.layer_mapping.keys():
+                        
                         draft_layer_idx = self.layer_mapping[target_layer_idx]
+                        
                         if draft_layer_idx < len(draft_output['attentions']):
                             draft_attention = draft_output['attentions'][draft_layer_idx]
-                            tmp_mask = self.create_sparse_mask(draft_attention, p)
+                            if target_layer_idx < 2:
+                                tmp_mask = torch.ones_like(draft_attention.mean(dim=1), device=draft_attention.device, dtype=torch.bool)
+                            else:
+                                # Check if p is float for nucleus sampling vs top-k
+                                if isinstance(p, float):
+                                    tmp_mask = self.create_sparse_mask(draft_attention, p)
+                                else:
+                                    tmp_mask = self.create_sparse_mask_topk(draft_attention, p)
+                                # tmp_mask = self.create_sparse_mask(draft_attention, p)
                             sparse_masks[target_layer_idx] = tmp_mask
                             # Accumulate sparse mask stats
                             total_selected_tokens += tmp_mask.sum().item()
@@ -705,6 +857,11 @@ def plot_perplexity_results(sparse_results: Dict, baseline_results: Dict, output
 
 
 def main():
+    # JackFram/llama-160m
+    # TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T
+    # meta-llama/Llama-2-7b-hf
+    # lmsys/longchat-7b-v1.5-32k
+    # monotonic_best_mapping_tinyllama_llama7b.json
     parser = argparse.ArgumentParser(description='Perplexity analysis with sparse attention')
     parser.add_argument('--draft_model', default='JackFram/llama-160m', help='Draft model name')
     parser.add_argument('--target_model', default='meta-llama/Llama-2-7b-hf', help='Target model name')
@@ -712,13 +869,13 @@ def main():
                        help='Path to layer mapping JSON file')
     parser.add_argument('--data_path', default="emozilla/pg19-test", help='Dataset path or name')
     parser.add_argument('--output_dir', default='./ppl_results', help='Output directory for results')
-    parser.add_argument('--max_decode_steps', type=int, default=512, help='Maximum number of decoding steps')
-    parser.add_argument('--p_value', type=float, default=0.95, help='Nucleus sampling threshold')
+    parser.add_argument('--max_decode_steps', type=int, default=1024, help='Maximum number of decoding steps')
+    parser.add_argument('--p_value', default=16, help='Nucleus sampling threshold or top k threshold if integer')
     parser.add_argument('--prefill_ratio', type=float, default=0.1, help='Ratio of sequence for prefill')
     parser.add_argument('--max_gen_len', type=int, default=1024, help='Maximum generation length')
     parser.add_argument('--use_device_map', action='store_true', 
                        help='Use device_map="auto" for large models')
-    parser.add_argument('--num_samples', type=int, default=100, help='Number of text samples to evaluate')
+    parser.add_argument('--num_samples', type=int, default=5, help='Number of text samples to evaluate')
     parser.add_argument('--max_input_length', type=int, default=2048, help='Maximum input sequence length')
 
     args = parser.parse_args()

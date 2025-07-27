@@ -82,6 +82,8 @@ def forward(
     bsz, q_len, _ = hidden_states.size()
     
     if q_len > 1 or self.layer_id < 2:
+        # if self.layer_id == 0 and q_len > 1:
+        #     breakpoint()
         return self.flash_forward(
             hidden_states,
             attention_mask,
@@ -214,7 +216,6 @@ def forward(
         mask_bottom = torch.zeros_like(attn_weights_for_selection, dtype=torch.bool)
 
     mask_bottom = torch.tril(mask_bottom, diagonal=position_ids[0][0].item())
-    breakpoint()
     attn_weights[~mask_bottom] = torch.tensor(torch.finfo(attn_weights.dtype).min)
 
     # upcast attention to fp32

@@ -227,6 +227,7 @@ def decode_topk(
     # excluding the last page
     page_budet = iController.inference_page_budget - 1
     f = _kernels.topk_filtering
+    breakpoint()
     f(
         estimated_attn_score,
         iController.kv_indices_without_last,
@@ -235,6 +236,7 @@ def decode_topk(
         iController.topk_buf,
         page_budet,
     )
+    breakpoint()
 
 def decode_sparse_attn(
     q: torch.Tensor,

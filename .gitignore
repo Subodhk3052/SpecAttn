@@ -94,3 +94,4 @@ analysis/draft_sparsity_results/
 analysis/results/
 analysis/outputs.tmp
 *.pyc
+*.tmp
