@@ -92,6 +92,8 @@ analysis/kv_cache_results_no_gt/
 analysis/ppl_results/
 analysis/draft_sparsity_results/
 analysis/results/
+analysis/attention_mapping_results/
+
 analysis/outputs.tmp
 *.pyc
 *.tmp

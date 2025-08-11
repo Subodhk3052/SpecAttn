@@ -14,14 +14,23 @@ import pandas as pd
 from typing import Dict, List, Tuple, Optional
 from torch.nn import CrossEntropyLoss
 
+# Import Quest attention function
+import sys
+sys.path.append('../third_party/Quest/evaluation')
+from quest_attention import local_heavy_hitter_mask
+TOKEN_BUDGET = 256
+
 class SimpleLlamaModelWithKVCache(nn.Module):
     """Simplified Llama model with explicit KV cache management for analysis."""
     
-    def __init__(self, model_name: str, max_gen_len: int = 128, device: str = "cuda", use_device_map: bool = False):
+    def __init__(self, model_name: str, max_gen_len: int = 128, device: str = "cuda", 
+                 use_device_map: bool = False, use_quest: bool = False, chunk_size: int = 16):
         super().__init__()
         self.model_name = model_name  # Store the model name
         self.device = device
         self.use_device_map = use_device_map
+        self.use_quest = use_quest
+        self.chunk_size = chunk_size
         
         # Load model with appropriate device handling
         if use_device_map:
@@ -249,6 +258,7 @@ class SimpleLlamaModelWithKVCache(nn.Module):
     def _attention_forward_decoding(self, attention_layer, hidden_states, position_embeddings, 
                                   layer_idx, sparse_mask=None, return_attentions=False):
         """Attention forward pass for decoding phase."""
+        global TOKEN_BUDGET
         batch_size, new_seq_len, hidden_size = hidden_states.shape
         cache_len = self.kv_caches[layer_idx]['cache_len']
         device = hidden_states.device
@@ -284,9 +294,61 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         
         # Compute attention scores
         attn_weights = torch.matmul(query_states, full_keys.transpose(2, 3)) / math.sqrt(attention_layer.head_dim)
-        
+
         # Apply masks
-        if sparse_mask is not None:
+        if self.use_quest and sparse_mask is not None and layer_idx >= 2:
+            # Calculate dynamic token budget from sparse mask
+                
+            token_budget = sparse_mask.sum().item()
+            
+            # Quest attention process: create positive query and quantized weights
+            sign = (query_states > 0) + (~(query_states > 0)) * -1
+            max_key = full_keys * sign
+            positive_query = query_states * sign
+            
+            # Extend max_key to be divisible by chunk_size
+            seq_length = max_key.shape[-2]
+            padding_length = self.chunk_size - ((seq_length - 1) % self.chunk_size + 1)
+            max_key = torch.cat(
+                [
+                    max_key,
+                    torch.ones(
+                        (max_key.shape[0], max_key.shape[1], padding_length, max_key.shape[3]),
+                        device=max_key.device,
+                    )
+                    * torch.tensor(torch.finfo(max_key.dtype).min),
+                ],
+                dim=-2,
+            )
+            
+            # Chunk max_key into chunk_size tokens
+            chunk_max_key = max_key.reshape(
+                max_key.shape[0],
+                max_key.shape[1],
+                max_key.shape[2] // self.chunk_size,
+                self.chunk_size,
+                max_key.shape[3],
+            ).amax(dim=-2)
+            
+            # Duplicate chunk_max_key chunk_size times
+            chunk_max_key = chunk_max_key.unsqueeze(-2).repeat(1, 1, 1, self.chunk_size, 1)
+            # Reshape chunk_max_key to the original shape
+            chunk_max_key = chunk_max_key.reshape(
+                chunk_max_key.shape[0], chunk_max_key.shape[1], -1, chunk_max_key.shape[-1]
+            )[:, :, :seq_length, :]
+            
+            # Create quantized weights
+            quantized_weight = torch.matmul(
+                positive_query.float(),
+                chunk_max_key.transpose(2, 3),
+            )
+            
+            # Use Quest's local_heavy_hitter_mask with quantized weights
+            quest_mask = local_heavy_hitter_mask(quantized_weight, token_budget, self.chunk_size)
+            # Apply Quest mask to the original (non-quantized) attention weights
+            attn_weights = attn_weights.masked_fill(~quest_mask, float('-inf'))
+            
+        elif sparse_mask is not None and layer_idx >= 2:
             # Ensure sparse mask is on the correct device and has correct dimensions
             if sparse_mask.device != device:
                 sparse_mask = sparse_mask.to(device)
@@ -335,10 +397,13 @@ class PerplexityAnalyzer:
     """Analyzer for perplexity evaluation with sparse attention."""
     
     def __init__(self, draft_model_name: str, target_model_name: str, mapping_file: str, 
-                 max_gen_len: int = 128, device: str = "cuda", use_device_map: bool = False):
+                 max_gen_len: int = 128, device: str = "cuda", use_device_map: bool = False,
+                 use_quest: bool = False, chunk_size: int = 16):
         self.device = device
         self.max_gen_len = max_gen_len
         self.use_device_map = use_device_map
+        self.use_quest = use_quest
+        self.chunk_size = chunk_size
         
         # Determine if we should use device_map based on model size hints
         draft_use_device_map = use_device_map or self._should_use_device_map(draft_model_name)
@@ -346,10 +411,10 @@ class PerplexityAnalyzer:
         
         # Load models
         print(f"Loading draft model: {draft_model_name}")
-        self.draft_model = SimpleLlamaModelWithKVCache(draft_model_name, max_gen_len, device, draft_use_device_map)
+        self.draft_model = SimpleLlamaModelWithKVCache(draft_model_name, max_gen_len, device, draft_use_device_map, use_quest, chunk_size)
         
         print(f"Loading target model: {target_model_name}")
-        self.target_model = SimpleLlamaModelWithKVCache(target_model_name, max_gen_len, device, target_use_device_map)
+        self.target_model = SimpleLlamaModelWithKVCache(target_model_name, max_gen_len, device, target_use_device_map, use_quest, chunk_size)
         
         # Load tokenizer
         self.tokenizer = AutoTokenizer.from_pretrained(target_model_name, use_fast=False)
@@ -575,7 +640,7 @@ class PerplexityAnalyzer:
         Returns:
             Dictionary with perplexity results
         """
-        print(f"Evaluating perplexity with sparse={use_sparse}, p={p}")
+        print(f"Evaluating perplexity with sparse={use_sparse}, p={p}, quest={self.use_quest}")
         
         # Open file for token output if requested
         token_file = None
@@ -626,7 +691,9 @@ class PerplexityAnalyzer:
         # Store results
         results = {
             'use_sparse': use_sparse,
+            'use_quest': self.use_quest,
             'p_value': p,
+            'chunk_size': self.chunk_size,
             'prefill_len': prefill_len,
             'decode_steps': actual_decode_steps,
             'step_perplexities': [],
@@ -729,7 +796,7 @@ class PerplexityAnalyzer:
                 
             except Exception as e:
                 print(f"Error at step {step}: {e}")
-                break
+                raise e
         
         # Save sparse mask stats in results
         if use_sparse and total_possible_tokens > 0:
@@ -774,11 +841,18 @@ def plot_perplexity_results(sparse_results: Dict, baseline_results: Dict, output
     # Update results with clipped values
     sparse_results['cumulative_perplexities'] = sparse_ppls
     baseline_results['cumulative_perplexities'] = baseline_ppls
+    
+    # Create labels based on whether Quest is used
+    if sparse_results.get('use_quest', False):
+        sparse_label = f'Quest (p={sparse_results["p_value"]}, chunk={sparse_results.get("chunk_size", 16)})'
+    else:
+        sparse_label = f'Sparse (p={sparse_results["p_value"]})'
+    
     # Plot 1: Cumulative Perplexity Comparison
     plt.figure(figsize=(12, 8))
     
     plt.plot(steps_sparse, sparse_results['cumulative_perplexities'], 
-             'r-', label=f'Sparse (p={sparse_results["p_value"]})', linewidth=2)
+             'r-', label=sparse_label, linewidth=2)
     plt.plot(steps_baseline, baseline_results['cumulative_perplexities'], 
              'b-', label='Baseline (Full Attention)', linewidth=2)
     
@@ -795,7 +869,7 @@ def plot_perplexity_results(sparse_results: Dict, baseline_results: Dict, output
     plt.figure(figsize=(12, 8))
     
     plt.plot(steps_sparse, sparse_results['step_perplexities'], 
-             'r-', alpha=0.7, label=f'Sparse (p={sparse_results["p_value"]})')
+             'r-', alpha=0.7, label=sparse_label)
     plt.plot(steps_baseline, baseline_results['step_perplexities'], 
              'b-', alpha=0.7, label='Baseline')
     
@@ -840,7 +914,7 @@ def plot_perplexity_results(sparse_results: Dict, baseline_results: Dict, output
         sparse_smooth = rolling_average(sparse_results['step_perplexities'][:min_steps], window_size) # some valure can be inf, leading to breaks in the grapph
         baseline_smooth = rolling_average(baseline_results['step_perplexities'][:min_steps], window_size)
         plt.plot(range(window_size, min_steps + 1), sparse_smooth, 
-                'r-', label=f'Sparse (p={sparse_results["p_value"]}) - Rolling Avg', linewidth=2)
+                'r-', label=f'{sparse_label} - Rolling Avg', linewidth=2)
         plt.plot(range(window_size, min_steps + 1), baseline_smooth, 
                 'b-', label='Baseline - Rolling Avg', linewidth=2)
         
@@ -860,7 +934,6 @@ def main():
     # JackFram/llama-160m
     # TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T
     # meta-llama/Llama-2-7b-hf
-    # lmsys/longchat-7b-v1.5-32k
     # monotonic_best_mapping_tinyllama_llama7b.json
     parser = argparse.ArgumentParser(description='Perplexity analysis with sparse attention')
     parser.add_argument('--draft_model', default='JackFram/llama-160m', help='Draft model name')
@@ -870,12 +943,15 @@ def main():
     parser.add_argument('--data_path', default="emozilla/pg19-test", help='Dataset path or name')
     parser.add_argument('--output_dir', default='./ppl_results', help='Output directory for results')
     parser.add_argument('--max_decode_steps', type=int, default=1024, help='Maximum number of decoding steps')
-    parser.add_argument('--p_value', default=16, help='Nucleus sampling threshold or top k threshold if integer')
+    parser.add_argument('--p_value', default=0.95, help='Nucleus sampling threshold or top k threshold if integer')
     parser.add_argument('--prefill_ratio', type=float, default=0.1, help='Ratio of sequence for prefill')
     parser.add_argument('--max_gen_len', type=int, default=1024, help='Maximum generation length')
     parser.add_argument('--use_device_map', action='store_true', 
                        help='Use device_map="auto" for large models')
-    parser.add_argument('--num_samples', type=int, default=5, help='Number of text samples to evaluate')
+    parser.add_argument('--use_quest', action='store_true', 
+                       help='Use Quest attention for decoding')
+    parser.add_argument('--chunk_size', type=int, default=16, help='Chunk size for Quest attention')
+    parser.add_argument('--num_samples', type=int, default=100, help='Number of text samples to evaluate')
     parser.add_argument('--max_input_length', type=int, default=2048, help='Maximum input sequence length')
 
     args = parser.parse_args()
@@ -891,9 +967,10 @@ def main():
         args.mapping_file,
         args.max_gen_len,
         device="cuda",
-        use_device_map=args.use_device_map
+        use_device_map=args.use_device_map,
+        use_quest=args.use_quest,
+        chunk_size=args.chunk_size
     )
-    
     # Load dataset
     print(f"Loading dataset: {args.data_path}")
     if args.data_path == "emozilla/pg19-test":
@@ -968,7 +1045,9 @@ def main():
                     'target_model': args.target_model,
                     'p_value': args.p_value,
                     'max_decode_steps': args.max_decode_steps,
-                    'prefill_ratio': args.prefill_ratio
+                    'prefill_ratio': args.prefill_ratio,
+                    'use_quest': args.use_quest,
+                    'chunk_size': args.chunk_size
                 }
             }
             
@@ -1031,7 +1110,9 @@ def main():
                     'target_model': args.target_model,
                     'p_value': args.p_value,
                     'max_decode_steps': args.max_decode_steps,
-                    'prefill_ratio': args.prefill_ratio
+                    'prefill_ratio': args.prefill_ratio,
+                    'use_quest': args.use_quest,
+                    'chunk_size': args.chunk_size
                 }
             }
             
@@ -1061,6 +1142,8 @@ def main():
         f.write(f"P-value: {args.p_value}\n")
         f.write(f"Max decode steps: {args.max_decode_steps}\n")
         f.write(f"Prefill ratio: {args.prefill_ratio}\n")
+        f.write(f"Use Quest: {args.use_quest}\n")
+        f.write(f"Chunk size: {args.chunk_size}\n")
         f.write(f"Samples processed: {len(all_sparse_results)}\n\n")
         
         for i, (sparse, baseline) in enumerate(zip(all_sparse_results, all_baseline_results)):
@@ -1090,7 +1173,9 @@ def aggregate_perplexity_results(results_list: List[Dict]) -> Dict:
     # Initialize aggregated results
     aggregated = {
         'use_sparse': results_list[0]['use_sparse'],
+        'use_quest': results_list[0]['use_quest'],
         'p_value': results_list[0]['p_value'],
+        'chunk_size': results_list[0].get('chunk_size', 16),
         'decode_steps': min_steps,
         'step_perplexities': [],
         'step_nlls': [],
@@ -1118,7 +1203,7 @@ def aggregate_perplexity_results(results_list: List[Dict]) -> Dict:
     
     # Compute final perplexity
     if aggregated['step_nlls']:
-        aggregated['final_perplexity'] = np.exp(np.mean(aggregated['step_nlls']))
+        aggregated['final_perplexity'] = np.mean(np.exp(aggregated['step_nlls']))
     
     return aggregated
 

@@ -171,6 +171,7 @@ class QuestPerplexityAnalyzer:
                 step_nll = nll.item()
                 nlls.append(step_nll)
                 step_ppl = nll.item()
+                
                 cumulative_ppl = torch.tensor(nlls).mean().item()
                 input_token_text = self.tokenizer.decode(input_token_ids[0].item())
                 target_token_text = self.tokenizer.decode(target_token_ids[0].item())

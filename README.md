@@ -165,7 +165,10 @@ SpecAttn, top_p 0.98, chunk_size 16
   Average relative increase: 9.78%
 Average sparse selection ratio: 0.613698
 
+
 ```
+
+From the above, it is surprising to note that the if we keep the same top_k for quest and SpecAttn, SpecAttn has a worse performance, indicating the token chunks selected by SpecAttn are not good enough. So another immediate experiment that should be done is dynamic quest using.
 ### Effect of head specific masks
 
 ## Benchmarks
