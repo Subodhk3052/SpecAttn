@@ -209,10 +209,10 @@ def plot_sparsity_analysis(results, output_dir):
 def main():
     parser = argparse.ArgumentParser(description='Draft model sparsity analysis')
     parser.add_argument('--draft_model', default='JackFram/llama-160m', help='Draft model name')
-    parser.add_argument('--mapping_file', default="../specattn/monotonic_mappings/monotonic_best_mapping.json", 
+    parser.add_argument('--mapping_file', type=str, 
                        help='Path to layer mapping JSON file')
     parser.add_argument('--data_path', default="emozilla/pg19-test", help='Dataset path')
-    parser.add_argument('--output_dir', default='./draft_sparsity_results', help='Output directory')
+    parser.add_argument('--output_dir', default='../output/draft_sparsity_results', help='Output directory')
     parser.add_argument('--num_samples', type=int, default=10, help='Number of text samples')
     parser.add_argument('--max_decode_steps', type=int, default=100, help='Max decode steps per sample')
     parser.add_argument('--p_values', nargs='+', type=float, 

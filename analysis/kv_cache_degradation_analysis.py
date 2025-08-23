@@ -1055,7 +1055,7 @@ def main():
     parser.add_argument('--mapping_file', default="../specattn/monotonic_mappings/monotonic_best_mapping.json", 
                        help='Path to layer mapping JSON file')
     parser.add_argument('--data_path', default="../data/longbench/gov_report.jsonl", help='Path to dataset')
-    parser.add_argument('--output_dir', default='./kv_cache_results', help='Output directory for results')
+    parser.add_argument('--output_dir', default='../output/kv_cache_results', help='Output directory for results')
     parser.add_argument('--num_samples', type=int, default=-1, help='Number of samples to analyze')
     parser.add_argument('--num_decode_steps', type=int, default=15, help='Number of decoding steps')
     parser.add_argument('--p_value', type=float, default=0.9, help='Nucleus sampling threshold')

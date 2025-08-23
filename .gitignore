@@ -97,3 +97,5 @@ analysis/attention_mapping_results/
 analysis/outputs.tmp
 *.pyc
 *.tmp
+
+output/

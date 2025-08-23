@@ -33,20 +33,34 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         self.chunk_size = chunk_size
         
         # Load model with appropriate device handling
-        if use_device_map:
-            # For very large models, use device_map but don't move afterwards
-            self.model = LlamaForCausalLM.from_pretrained(
-                model_name, 
-                torch_dtype=torch.float16,
-                device_map="auto",
-            )
-        else:
-            # For smaller models, load and move to device manually
-            self.model = LlamaForCausalLM.from_pretrained(
-                model_name, 
-                torch_dtype=torch.float16,
-            )
-            self.model = self.model.to(device)
+        try:
+            if use_device_map:
+                # For very large models, use device_map but don't move afterwards
+                self.model = LlamaForCausalLM.from_pretrained(
+                    model_name, 
+                    torch_dtype=torch.float16,
+                    device_map="auto",
+                )
+            else:
+                # For smaller models, load and move to device manually
+                self.model = LlamaForCausalLM.from_pretrained(
+                    model_name, 
+                    torch_dtype=torch.float16,
+                )
+                self.model = self.model.to(device)
+        except RuntimeError as e:
+            if "device" in str(e).lower() and "cuda" in str(e).lower():
+                print(f"Device conflict detected: {e}")
+                print("Falling back to single device loading...")
+                # Fallback: force single device loading
+                self.model = LlamaForCausalLM.from_pretrained(
+                    model_name, 
+                    torch_dtype=torch.float16,
+                    device_map=None,
+                )
+                self.model = self.model.to(device)
+            else:
+                raise e
         
         self.config = self.model.config
         self.max_gen_len = max_gen_len
@@ -82,14 +96,30 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         # Get embeddings
         hidden_states = self.model.model.embed_tokens(input_ids)
         
+        # Ensure hidden_states is on the same device as input_ids
+        if hidden_states.device != input_ids.device:
+            hidden_states = hidden_states.to(input_ids.device)
+        
         # Create position IDs and embeddings
         position_ids = torch.arange(seq_len, device=input_ids.device).unsqueeze(0).expand(batch_size, -1)
         position_embeddings = self.model.model.rotary_emb(hidden_states, position_ids)
+        
+        # Ensure position embeddings are on the same device as hidden_states
+        if position_embeddings[0].device != hidden_states.device:
+            cos, sin = position_embeddings
+            cos = cos.to(hidden_states.device)
+            sin = sin.to(hidden_states.device)
+            position_embeddings = (cos, sin)
         
         all_attentions = []
         
         # Forward through layers
         for layer_idx, layer in enumerate(self.model.model.layers):
+            # Ensure hidden_states is on the same device as layer weights
+            layer_device = next(layer.parameters()).device
+            if hidden_states.device != layer_device:
+                hidden_states = hidden_states.to(layer_device)
+            
             # Pre-attention norm
             residual = hidden_states
             normed_hidden_states = layer.input_layernorm(hidden_states)
@@ -115,7 +145,16 @@ class SimpleLlamaModelWithKVCache(nn.Module):
             hidden_states = residual + mlp_output
         
         # Final norm and projection
+        # Ensure hidden_states is on the same device as norm weights
+        norm_device = next(self.model.model.norm.parameters()).device
+        if hidden_states.device != norm_device:
+            hidden_states = hidden_states.to(norm_device)
         hidden_states = self.model.model.norm(hidden_states)
+        
+        # Ensure hidden_states is on the same device as lm_head weights  
+        lm_head_device = next(self.model.lm_head.parameters()).device
+        if hidden_states.device != lm_head_device:
+            hidden_states = hidden_states.to(lm_head_device)
         logits = self.model.lm_head(hidden_states)
         
         result = {
@@ -129,6 +168,7 @@ class SimpleLlamaModelWithKVCache(nn.Module):
     
     def decoding(self, input_ids: torch.Tensor, sparse_masks: Optional[Dict[int, torch.Tensor]] = None, 
                 return_attentions: bool = False) -> Dict:
+        # DECODING FUNCTION - for memory cleanup
         """
         Decoding phase: Process new tokens using KV cache.
         
@@ -145,16 +185,32 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         # Get embeddings for new tokens
         hidden_states = self.model.model.embed_tokens(input_ids)
         
+        # Ensure hidden_states is on the same device as input_ids
+        if hidden_states.device != input_ids.device:
+            hidden_states = hidden_states.to(input_ids.device)
+        
         # Create position IDs for new tokens (offset by cache length)
         base_cache_len = self.kv_caches[0]['cache_len']
         position_ids = torch.arange(base_cache_len, base_cache_len + new_seq_len, 
                                   device=input_ids.device).unsqueeze(0).expand(batch_size, -1)
         position_embeddings = self.model.model.rotary_emb(hidden_states, position_ids)
         
+        # Ensure position embeddings are on the same device as hidden_states
+        if position_embeddings[0].device != hidden_states.device:
+            cos, sin = position_embeddings
+            cos = cos.to(hidden_states.device)
+            sin = sin.to(hidden_states.device)
+            position_embeddings = (cos, sin)
+        
         all_attentions = []
         
         # Forward through layers
         for layer_idx, layer in enumerate(self.model.model.layers):
+            # Ensure hidden_states is on the same device as layer weights
+            layer_device = next(layer.parameters()).device
+            if hidden_states.device != layer_device:
+                hidden_states = hidden_states.to(layer_device)
+            
             # Pre-attention norm
             residual = hidden_states
             normed_hidden_states = layer.input_layernorm(hidden_states)
@@ -184,7 +240,16 @@ class SimpleLlamaModelWithKVCache(nn.Module):
             hidden_states = residual + mlp_output
         
         # Final norm and projection
+        # Ensure hidden_states is on the same device as norm weights
+        norm_device = next(self.model.model.norm.parameters()).device
+        if hidden_states.device != norm_device:
+            hidden_states = hidden_states.to(norm_device)
         hidden_states = self.model.model.norm(hidden_states)
+        
+        # Ensure hidden_states is on the same device as lm_head weights  
+        lm_head_device = next(self.model.lm_head.parameters()).device
+        if hidden_states.device != lm_head_device:
+            hidden_states = hidden_states.to(lm_head_device)
         logits = self.model.lm_head(hidden_states)
         
         result = {
@@ -193,18 +258,62 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         }
         if return_attentions:
             result['attentions'] = all_attentions
+        
+        # Clean up intermediate tensors to prevent memory accumulation in decoding
+        if return_attentions:
+            # Keep only the attention weights, not the full attention objects
+            cleaned_attentions = []
+            for attn in all_attentions:
+                if attn is not None:
+                    # Extract just the attention weights, not the full attention object
+                    if hasattr(attn, 'attn_weights'):
+                        cleaned_attentions.append(attn.attn_weights)
+                    else:
+                        cleaned_attentions.append(attn)
+                else:
+                    cleaned_attentions.append(None)
+            result['attentions'] = cleaned_attentions
             
         return result
+    
+    def clear_kv_cache(self):
+        """Clear the KV cache to free memory but keep structure intact."""
+        for layer_idx in self.kv_caches:
+            # Set cache tensors to None to free memory
+            if 'k_cache' in self.kv_caches[layer_idx]:
+                self.kv_caches[layer_idx]['k_cache'] = None
+            if 'v_cache' in self.kv_caches[layer_idx]:
+                self.kv_caches[layer_idx]['v_cache'] = None
+            # Reset cache length but keep the structure
+            self.kv_caches[layer_idx]['cache_len'] = 0
+        
+        # Force garbage collection
+        import gc
+        gc.collect()
     
     def _attention_forward_prefill(self, attention_layer, hidden_states, position_embeddings, 
                                  layer_idx, return_attentions=False):
         """Attention forward pass for prefill phase."""
         batch_size, seq_len, hidden_size = hidden_states.shape
+        target_device = hidden_states.device
+        
+        # Ensure attention layer is on the same device as hidden_states
+        if next(attention_layer.parameters()).device != target_device:
+            attention_layer = attention_layer.to(target_device)
         
         # Project to Q, K, V
         query_states = attention_layer.q_proj(hidden_states)
         key_states = attention_layer.k_proj(hidden_states)
         value_states = attention_layer.v_proj(hidden_states)
+        
+        # Ensure all projected states are on the same device as hidden_states
+        target_device = hidden_states.device
+        if query_states.device != target_device:
+            query_states = query_states.to(target_device)
+        if key_states.device != target_device:
+            key_states = key_states.to(target_device)
+        if value_states.device != target_device:
+            value_states = value_states.to(target_device)
         
         # Reshape for multi-head attention
         query_states = query_states.view(batch_size, seq_len, attention_layer.num_heads, attention_layer.head_dim).transpose(1, 2)
@@ -219,11 +328,11 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         max_cache_len = seq_len + self.max_gen_len
         self.kv_caches[layer_idx]['k_cache'] = torch.zeros(
             (batch_size, attention_layer.num_key_value_heads, max_cache_len, attention_layer.head_dim),
-            dtype=key_states.dtype, device=key_states.device
+            dtype=key_states.dtype, device=target_device
         )
         self.kv_caches[layer_idx]['v_cache'] = torch.zeros(
             (batch_size, attention_layer.num_key_value_heads, max_cache_len, attention_layer.head_dim),
-            dtype=value_states.dtype, device=value_states.device
+            dtype=value_states.dtype, device=target_device
         )
         
         # Store current keys and values in cache
@@ -240,7 +349,7 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         attn_weights = torch.matmul(query_states, key_states.transpose(2, 3)) / math.sqrt(attention_layer.head_dim)
         
         # Apply causal mask
-        causal_mask = torch.triu(torch.ones(seq_len, seq_len, device=hidden_states.device), diagonal=1).bool()
+        causal_mask = torch.triu(torch.ones(seq_len, seq_len, device=target_device), diagonal=1).bool()
         attn_weights = attn_weights.masked_fill(causal_mask, float('-inf'))
         
         # Softmax
@@ -253,6 +362,9 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         attn_output = attn_output.transpose(1, 2).contiguous().view(batch_size, seq_len, hidden_size)
         attn_output = attention_layer.o_proj(attn_output)
         
+        # No aggressive memory cleanup to avoid CUDA errors
+        # Let Python garbage collection handle memory naturally
+        
         return attn_output, (attn_weights if return_attentions else None)
     
     def _attention_forward_decoding(self, attention_layer, hidden_states, position_embeddings, 
@@ -261,12 +373,24 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         global TOKEN_BUDGET
         batch_size, new_seq_len, hidden_size = hidden_states.shape
         cache_len = self.kv_caches[layer_idx]['cache_len']
-        device = hidden_states.device
+        target_device = hidden_states.device
+        
+        # Ensure attention layer is on the same device as hidden_states
+        if next(attention_layer.parameters()).device != target_device:
+            attention_layer = attention_layer.to(target_device)
         
         # Project to Q, K, V for new tokens
         query_states = attention_layer.q_proj(hidden_states)
         key_states = attention_layer.k_proj(hidden_states)
         value_states = attention_layer.v_proj(hidden_states)
+        
+        # Ensure all projected states are on the same device as hidden_states
+        if query_states.device != target_device:
+            query_states = query_states.to(target_device)
+        if key_states.device != target_device:
+            key_states = key_states.to(target_device)
+        if value_states.device != target_device:
+            value_states = value_states.to(target_device)
         
         # Reshape for multi-head attention
         query_states = query_states.view(batch_size, new_seq_len, attention_layer.num_heads, attention_layer.head_dim).transpose(1, 2)
@@ -277,15 +401,37 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         cos, sin = position_embeddings
         query_states, key_states = self._apply_rotary_pos_emb(query_states, key_states, cos, sin)
         
+        # Check if cache needs to be reinitialized (after clearing)
+        if self.kv_caches[layer_idx]['k_cache'] is None or self.kv_caches[layer_idx]['v_cache'] is None:
+            # Reinitialize cache after clearing
+            max_cache_len = cache_len + new_seq_len + self.max_gen_len
+            self.kv_caches[layer_idx]['k_cache'] = torch.zeros(
+                (batch_size, attention_layer.num_key_value_heads, max_cache_len, attention_layer.head_dim),
+                dtype=key_states.dtype, device=target_device
+            )
+            self.kv_caches[layer_idx]['v_cache'] = torch.zeros(
+                (batch_size, attention_layer.num_key_value_heads, max_cache_len, attention_layer.head_dim),
+                dtype=value_states.dtype, device=target_device
+            )
+            # Reset cache length since we're starting fresh
+            cache_len = 0
+            self.kv_caches[layer_idx]['cache_len'] = 0
+        
         # Update KV cache with new keys and values
         self.kv_caches[layer_idx]['k_cache'][:, :, cache_len:cache_len + new_seq_len, :] = key_states
         self.kv_caches[layer_idx]['v_cache'][:, :, cache_len:cache_len + new_seq_len, :] = value_states
         self.kv_caches[layer_idx]['cache_len'] += new_seq_len
         
         # Get full keys and values from cache
-        total_seq_len = cache_len + new_seq_len
+        total_seq_len = self.kv_caches[layer_idx]['cache_len']
         full_keys = self.kv_caches[layer_idx]['k_cache'][:, :, :total_seq_len, :]
         full_values = self.kv_caches[layer_idx]['v_cache'][:, :, :total_seq_len, :]
+        
+        # Ensure cache tensors are on the target device
+        if full_keys.device != target_device:
+            full_keys = full_keys.to(target_device)
+        if full_values.device != target_device:
+            full_values = full_values.to(target_device)
         
         # Repeat KV heads if needed (for GQA)
         if attention_layer.num_key_value_heads != attention_layer.num_heads:
@@ -350,8 +496,8 @@ class SimpleLlamaModelWithKVCache(nn.Module):
             
         elif sparse_mask is not None and layer_idx >= 2:
             # Ensure sparse mask is on the correct device and has correct dimensions
-            if sparse_mask.device != device:
-                sparse_mask = sparse_mask.to(device)
+            if sparse_mask.device != target_device:
+                sparse_mask = sparse_mask.to(target_device)
             
             # Apply sparse mask
             if sparse_mask.dim() == 2:  # [new_seq_len, total_seq_len]
@@ -366,10 +512,10 @@ class SimpleLlamaModelWithKVCache(nn.Module):
             attn_weights = attn_weights.masked_fill(~sparse_mask, float('-inf'))
         else:
             # Apply causal mask for new tokens
-            causal_mask = torch.triu(torch.ones(new_seq_len, new_seq_len, device=device), diagonal=1).bool()
+            causal_mask = torch.triu(torch.ones(new_seq_len, new_seq_len, device=target_device), diagonal=1).bool()
             # Create full mask: [new_seq_len, total_seq_len]
             full_mask = torch.cat([
-                torch.zeros(new_seq_len, cache_len, device=device, dtype=torch.bool),
+                torch.zeros(new_seq_len, cache_len, device=target_device, dtype=torch.bool),
                 causal_mask
             ], dim=1)
             attn_weights = attn_weights.masked_fill(full_mask.unsqueeze(0).unsqueeze(0), float('-inf'))
@@ -384,14 +530,44 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         attn_output = attn_output.transpose(1, 2).contiguous().view(batch_size, new_seq_len, hidden_size)
         attn_output = attention_layer.o_proj(attn_output)
         
+        # No aggressive memory cleanup to avoid CUDA errors
+        # Let Python garbage collection handle memory naturally
+        
         return attn_output, (attn_weights if return_attentions else None)
     
     def _apply_rotary_pos_emb(self, q, k, cos, sin):
         """Apply rotary position embeddings."""
         from transformers.models.llama.modeling_llama import apply_rotary_pos_emb
+        
+        # Ensure all tensors are on the same device
+        target_device = q.device
+        if k.device != target_device:
+            k = k.to(target_device)
+        if cos.device != target_device:
+            cos = cos.to(target_device)
+        if sin.device != target_device:
+            sin = sin.to(target_device)
+        
         q_embed, k_embed = apply_rotary_pos_emb(q, k, cos, sin, unsqueeze_dim=1)
         return q_embed, k_embed
 
+
+def print_gpu_memory_usage():
+    """Print current GPU memory usage for debugging."""
+    if torch.cuda.is_available():
+        for i in range(torch.cuda.device_count()):
+            allocated = torch.cuda.memory_allocated(i) / 1024**3
+            reserved = torch.cuda.memory_reserved(i) / 1024**3
+            total = torch.cuda.get_device_properties(i).total_memory / 1024**3
+            free = total - allocated
+            print(f"GPU {i}: {allocated:.2f}GB allocated, {reserved:.2f}GB reserved, {free:.2f}GB free, {total:.2f}GB total")
+
+def check_memory_threshold(device_id=0, threshold_gb=1.0):
+    """Check if available memory is below threshold."""
+    if torch.cuda.is_available():
+        available = torch.cuda.get_device_properties(device_id).total_memory - torch.cuda.memory_allocated(device_id)
+        return available < (threshold_gb * 1024**3)
+    return False
 
 class PerplexityAnalyzer:
     """Analyzer for perplexity evaluation with sparse attention."""
@@ -409,12 +585,28 @@ class PerplexityAnalyzer:
         draft_use_device_map = use_device_map or self._should_use_device_map(draft_model_name)
         target_use_device_map = use_device_map or self._should_use_device_map(target_model_name)
         
-        # Load models
-        print(f"Loading draft model: {draft_model_name}")
-        self.draft_model = SimpleLlamaModelWithKVCache(draft_model_name, max_gen_len, device, draft_use_device_map, use_quest, chunk_size)
+        # Use multi-GPU setup if available
+        if torch.cuda.device_count() > 1 and not use_device_map:
+            print(f"Multi-GPU setup detected. Using cuda:1 for draft model and cuda:0 for target model")
+            # Put the larger model (target) on GPU 0 which has more memory
+            # Put the smaller model (draft) on GPU 1 
+            draft_device = "cuda:1"
+            target_device = "cuda:0"
+        else:
+            draft_device = target_device = device
         
-        print(f"Loading target model: {target_model_name}")
-        self.target_model = SimpleLlamaModelWithKVCache(target_model_name, max_gen_len, device, target_use_device_map, use_quest, chunk_size)
+        # Load models on separate GPUs if available
+        print(f"Loading draft model: {draft_model_name} on {draft_device}")
+        with torch.no_grad():
+            self.draft_model = SimpleLlamaModelWithKVCache(draft_model_name, max_gen_len, draft_device, draft_use_device_map, use_quest, chunk_size)
+        
+        print(f"Loading target model: {target_model_name} on {target_device}")
+        with torch.no_grad():
+            self.target_model = SimpleLlamaModelWithKVCache(target_model_name, max_gen_len, target_device, target_use_device_map, use_quest, chunk_size)
+        
+        # Store device info
+        self.draft_device = draft_device
+        self.target_device = target_device
         
         # Load tokenizer
         self.tokenizer = AutoTokenizer.from_pretrained(target_model_name, use_fast=False)
@@ -642,14 +834,21 @@ class PerplexityAnalyzer:
         """
         print(f"Evaluating perplexity with sparse={use_sparse}, p={p}, quest={self.use_quest}")
         
+        # Ensure no gradients are computed during evaluation
+        # This significantly reduces memory usage by:
+        # 1. Not storing intermediate activations for backprop
+        # 2. Not computing gradients during forward pass
+        # 3. Reducing memory fragmentation from gradient accumulation
+        torch.set_grad_enabled(False)
+        
         # Open file for token output if requested
         token_file = None
         if print_tokens:
             token_file = open('outputs.tmp', 'w')
         
-        # Tokenize input
+        # Tokenize input without length restriction - let torch.no_grad() handle memory efficiency
         tokens = self.tokenizer(text, return_tensors='pt', truncation=True, max_length=2048)
-        input_ids = tokens['input_ids'].to(self.device)
+        input_ids = tokens['input_ids']  # Don't move to device yet
         seq_len = input_ids.shape[1]
         
         print(f"Sequence length: {seq_len}")
@@ -663,10 +862,12 @@ class PerplexityAnalyzer:
         
         print(f"Prefill length: {prefill_len}, Decode steps: {actual_decode_steps}")
         
-        # Split into prefill and decode sequences
+        # Split into prefill and decode sequences (keep on CPU for now)
         prefill_tokens = input_ids[:, :prefill_len]
         decode_tokens = input_ids[:, prefill_len:prefill_len + actual_decode_steps]
         target_tokens = input_ids[:, prefill_len + 1:prefill_len + actual_decode_steps + 1]
+        
+        print(f"Tokens prepared on CPU, will be moved to appropriate devices during processing")
         
         # Print prefill tokens if requested
         if print_tokens:
@@ -679,14 +880,47 @@ class PerplexityAnalyzer:
             token_file.write("="*60 + "\n")
         
         # Reset models
-        self.draft_model.reset_kv_cache()
-        self.target_model.reset_kv_cache()
+        with torch.no_grad():
+            self.draft_model.reset_kv_cache()
+            self.target_model.reset_kv_cache()
         
         # Prefill phase
         print("Prefill phase...")
+        print("Memory before prefill:")
+        print_gpu_memory_usage()
+        
         if use_sparse:
-            self.draft_model.prefill(prefill_tokens, return_attentions=False)
-        self.target_model.prefill(prefill_tokens, return_attentions=False)
+            print("  - Running draft model prefill...")
+            try:
+                draft_prefill_tokens = prefill_tokens.to(self.draft_device)
+                with torch.no_grad():
+                    self.draft_model.prefill(draft_prefill_tokens, return_attentions=False)
+                print("Memory after draft prefill:")
+                print_gpu_memory_usage()
+            except Exception as e:
+                print(f"Error in draft model prefill: {e}")
+                print("Falling back to single GPU mode...")
+                # Fallback: move both models to the same device
+                self.draft_device = self.target_device = "cuda:0"
+                draft_prefill_tokens = prefill_tokens.to(self.draft_device)
+                with torch.no_grad():
+                    self.draft_model.prefill(draft_prefill_tokens, return_attentions=False)
+            
+        print("  - Running target model prefill...")
+        try:
+            target_prefill_tokens = prefill_tokens.to(self.target_device)
+            with torch.no_grad():
+                self.target_model.prefill(target_prefill_tokens, return_attentions=False)
+            print("Memory after target prefill:")
+            print_gpu_memory_usage()
+        except Exception as e:
+            print(f"Error in target model prefill: {e}")
+            print("Falling back to single GPU mode...")
+            # Fallback: move both models to the same device
+            self.draft_device = self.target_device = "cuda:0"
+            target_prefill_tokens = prefill_tokens.to(self.target_device)
+            with torch.no_grad():
+                self.target_model.prefill(target_prefill_tokens, return_attentions=False)
         
         # Store results
         results = {
@@ -729,7 +963,9 @@ class PerplexityAnalyzer:
             try:
                 if use_sparse:
                     # Get draft model attention for sparse mask
-                    draft_output = self.draft_model.decoding(current_token, return_attentions=True)
+                    current_token_draft = current_token.to(self.draft_device)
+                    with torch.no_grad():
+                        draft_output = self.draft_model.decoding(current_token_draft, return_attentions=True)
                     
                     # Create sparse masks
                     sparse_masks = {}
@@ -754,17 +990,30 @@ class PerplexityAnalyzer:
                             total_possible_tokens += tmp_mask.numel()
                     
                     # Target model with sparse attention
-                    target_output = self.target_model.decoding(current_token, sparse_masks=sparse_masks)
+                    current_token_target = current_token.to(self.target_device)
+                    # Move sparse masks to target device
+                    sparse_masks_target = {}
+                    for layer_idx, mask in sparse_masks.items():
+                        sparse_masks_target[layer_idx] = mask.to(self.target_device)
+                    with torch.no_grad():
+                        target_output = self.target_model.decoding(current_token_target, sparse_masks=sparse_masks_target)
                 else:
                     # Target model without sparse attention
-                    target_output = self.target_model.decoding(current_token)
+                    current_token_target = current_token.to(self.target_device)
+                    with torch.no_grad():
+                        target_output = self.target_model.decoding(current_token_target)
                 
                 # Compute loss
                 logits = target_output['logits'].view(-1, self.target_model.config.vocab_size)
-                labels = target_token.view(-1)
+                labels = target_token.view(-1).to(self.target_device)  # Move labels to target device
                 
-                # Negative log likelihood
-                nll = self.loss_fn(logits, labels)
+                # Ensure logits and labels are on the same device before loss computation
+                if logits.device != labels.device:
+                    labels = labels.to(logits.device)
+                
+                # Negative log likelihood (no gradients needed for evaluation)
+                with torch.no_grad():
+                    nll = self.loss_fn(logits, labels)
                 step_nll = nll.item()
                 cumulative_nlls.append(step_nll)
                 
@@ -793,6 +1042,33 @@ class PerplexityAnalyzer:
                 
                 if step % 100 == 0:
                     print(f"Step {step}: step_ppl={step_ppl:.3f}, cum_ppl={cumulative_ppl:.3f}")
+                
+                # Memory cleanup to prevent accumulation
+                if step % 50 == 0:  # More frequent cleanup
+                    # Clean up intermediate tensors
+                    if 'draft_output' in locals():
+                        draft_output = None
+                    if 'target_output' in locals():
+                        target_output = None
+                    if 'sparse_masks' in locals():
+                        sparse_masks = None
+                    if 'sparse_masks_target' in locals():
+                        sparse_masks_target = None
+                    
+                    # Force garbage collection every 50 steps
+                    import gc
+                    gc.collect()
+                    
+                    # Print memory usage every 100 steps
+                    if step % 100 == 0:
+                        print(f"Memory at step {step}:")
+                        print_gpu_memory_usage()
+                        
+                        # Only clear cache if memory is critically low (as emergency measure)
+                        if check_memory_threshold(0, 0.5):  # If less than 0.5GB free
+                            print(f"EMERGENCY: Critical memory detected at step {step}. This will break sequence continuity!")
+                            print("Consider reducing sequence length or batch size for future runs.")
+                            raise RuntimeError("Out of memory - sequence too long for available GPU memory")
                 
             except Exception as e:
                 print(f"Error at step {step}: {e}")
@@ -936,21 +1212,20 @@ def main():
     # meta-llama/Llama-2-7b-hf
     # monotonic_best_mapping_tinyllama_llama7b.json
     parser = argparse.ArgumentParser(description='Perplexity analysis with sparse attention')
-    parser.add_argument('--draft_model', default='JackFram/llama-160m', help='Draft model name')
+    parser.add_argument('--draft_model', default='TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T', help='Draft model name')
     parser.add_argument('--target_model', default='meta-llama/Llama-2-7b-hf', help='Target model name')
-    parser.add_argument('--mapping_file', default="../specattn/monotonic_mappings/monotonic_best_mapping.json", 
-                       help='Path to layer mapping JSON file')
+    parser.add_argument('--mapping_file', type=str, help='Path to layer mapping JSON file')
     parser.add_argument('--data_path', default="emozilla/pg19-test", help='Dataset path or name')
-    parser.add_argument('--output_dir', default='./ppl_results', help='Output directory for results')
-    parser.add_argument('--max_decode_steps', type=int, default=1024, help='Maximum number of decoding steps')
+    parser.add_argument('--output_dir', default='../output/ppl_results', help='Output directory for results')
+    parser.add_argument('--max_decode_steps', type=int, default=2048, help='Maximum number of decoding steps')
     parser.add_argument('--p_value', default=0.95, help='Nucleus sampling threshold or top k threshold if integer')
     parser.add_argument('--prefill_ratio', type=float, default=0.1, help='Ratio of sequence for prefill')
-    parser.add_argument('--max_gen_len', type=int, default=1024, help='Maximum generation length')
+    parser.add_argument('--max_gen_len', type=int, default=2048, help='Maximum generation length')
     parser.add_argument('--use_device_map', action='store_true', 
                        help='Use device_map="auto" for large models')
     parser.add_argument('--use_quest', action='store_true', 
                        help='Use Quest attention for decoding')
-    parser.add_argument('--chunk_size', type=int, default=16, help='Chunk size for Quest attention')
+    parser.add_argument('--chunk_size', type=int, default=1, help='Chunk size for Quest attention')
     parser.add_argument('--num_samples', type=int, default=100, help='Number of text samples to evaluate')
     parser.add_argument('--max_input_length', type=int, default=2048, help='Maximum input sequence length')
 
@@ -959,14 +1234,44 @@ def main():
     # Create output directory
     os.makedirs(args.output_dir, exist_ok=True)
     
+    # Save command line arguments to JSON file for reproducibility
+    args_dict = vars(args)
+    args_file_path = os.path.join(args.output_dir, 'command_line_args.json')
+    with open(args_file_path, 'w') as f:
+        json.dump(args_dict, f, indent=2, default=str)
+    print(f"Command line arguments saved to: {args_file_path}")
+    
     # Initialize analyzer
     print("Initializing perplexity analyzer...")
+    
+    # Set device consistently
+    if torch.cuda.is_available():
+        device = "cuda"
+        # Check for multiple GPUs
+        if torch.cuda.device_count() > 1:
+            print(f"Multiple GPUs detected ({torch.cuda.device_count()}). Will distribute models across GPUs.")
+            
+            # Warn about device_map with multiple GPUs
+            if args.use_device_map:
+                print("WARNING: Using device_map='auto' with multiple GPUs may cause device conflicts.")
+                print("Consider disabling --use_device_map if you encounter device mismatch errors.")
+        else:
+            print(f"Single GPU detected. Using {device}.")
+    else:
+        device = "cpu"
+    
+    print(f"Using device: {device}")
+    
+    # Print initial GPU memory status
+    print("Initial GPU memory status:")
+    print_gpu_memory_usage()
+    
     analyzer = PerplexityAnalyzer(
         args.draft_model, 
         args.target_model, 
         args.mapping_file,
         args.max_gen_len,
-        device="cuda",
+        device=device,
         use_device_map=args.use_device_map,
         use_quest=args.use_quest,
         chunk_size=args.chunk_size

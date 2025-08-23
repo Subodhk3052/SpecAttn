@@ -37,6 +37,8 @@ SpecAttn uses a small draft model to speculate which tokens are important for th
 
 3. **Theoretical Guarantee**: This approach provides an error bound of (1-p)·‖V‖, allowing control over the accuracy-efficiency trade-off.
 
+
+
 ## Implementation Details
 
 ### Efficient Top-p Nucleus Sampling

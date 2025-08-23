@@ -888,7 +888,7 @@ def main():
     parser.add_argument('--target_model', default='meta-llama/Llama-2-7b-hf', help='Target model name')
     parser.add_argument('--mapping_file', default="../specattn/monotonic_mappings/monotonic_best_mapping.json", help='Path to layer mapping JSON file')
     parser.add_argument('--data_path', default="../data/longbench/gov_report.jsonl", help='Path to dataset')
-    parser.add_argument('--output_dir', default='./results', help='Output directory for results')
+    parser.add_argument('--output_dir', default='../output/results', help='Output directory for results')
     parser.add_argument('--num_samples', type=int, default=0, help='Number of samples to analyze')
     parser.add_argument('--p_values', nargs='+', type=float, default=[0.5, 0.7, 0.9, 0.95], 
                        help='List of p values for nucleus sampling')
