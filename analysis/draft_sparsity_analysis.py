@@ -54,7 +54,7 @@ def create_sparse_mask(attention_weights, p):
     
     return sparse_mask
 
-def analyze_draft_sparsity(draft_model_name, mapping_file, data_path, p_values, num_samples=10, max_decode_steps=100):
+def analyze_draft_sparsity(draft_model_name, mapping_file, data_path, p_values, num_samples=10, max_decode_steps=100, prefill_ratio=0.1):
     """Analyze sparsity patterns of draft model."""
     
     # Load draft model
@@ -81,18 +81,20 @@ def analyze_draft_sparsity(draft_model_name, mapping_file, data_path, p_values, 
         
         for i, text in enumerate(tqdm(texts, desc=f"Processing texts (p={p})")):
             # Tokenize
-            tokens = tokenizer(text, return_tensors='pt', truncation=True, max_length=1024)
+            tokens = tokenizer(text, return_tensors='pt', truncation=True, max_length=2048)
             input_ids = tokens['input_ids'].cuda()
             
             if input_ids.shape[1] < 20:
                 continue
             
-            # Take first part for prefill, rest for decoding
-            prefill_len = max(10, input_ids.shape[1] // 4)
+            # Determine prefill length using prefill_ratio like in perplexity_analysis.py
+            prefill_len = max(1, int(input_ids.shape[1] * prefill_ratio))
             decode_steps = min(max_decode_steps, input_ids.shape[1] - prefill_len - 1)
             
             if decode_steps <= 0:
                 continue
+            
+            print(f"Text {i+1}: prefill_len={prefill_len}, decode_steps={decode_steps}")
             
             # Reset model state
             draft_model.eval()
@@ -131,8 +133,11 @@ def analyze_draft_sparsity(draft_model_name, mapping_file, data_path, p_values, 
                         selected = sparse_mask.sum().item()
                         total = sparse_mask.numel()
                         
-                        layer_selected[draft_layer_idx] += selected
-                        layer_total[draft_layer_idx] += total
+                        # Multiply by the number of target layers this draft layer maps to
+                        # This gives us the correct sparsity measurement for the target model
+                        num_target_layers = len(draft_to_target_mapping[str(draft_layer_idx)])
+                        layer_selected[draft_layer_idx] += selected * num_target_layers
+                        layer_total[draft_layer_idx] += total * num_target_layers
             
             # Calculate ratios for this text
             for layer_idx in layer_selected.keys():
@@ -164,7 +169,7 @@ def plot_sparsity_analysis(results, output_dir):
     all_layers = sorted(all_layers)
     
     # Plot 1: Sparsity vs Selection Ratio by Layer
-    plt.figure(figsize=(12, 8))
+    plt.figure(figsize=(14, 10))
     
     for layer_idx in all_layers:
         ratios = []
@@ -175,19 +180,30 @@ def plot_sparsity_analysis(results, output_dir):
                 p_vals.append(p)
         
         if ratios:
-            plt.plot(p_vals, ratios, marker='o', label=f'Layer {layer_idx}', linewidth=2)
+            line = plt.plot(p_vals, ratios, marker='o', label=f'Layer {layer_idx}', linewidth=2, markersize=8)
+            # Add point labels
+            for i, (p, ratio) in enumerate(zip(p_vals, ratios)):
+                plt.annotate(f'{ratio:.3f}', 
+                           (p, ratio), 
+                           textcoords="offset points", 
+                           xytext=(0,10), 
+                           ha='center',
+                           fontsize=8,
+                           bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.7))
     
-    plt.xlabel('P-value (Nucleus Sampling Threshold)')
-    plt.ylabel('Selection Ratio (Selected / Total)')
-    plt.title('Draft Model: Sparsity vs Token Selection Ratio by Layer')
-    plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+    plt.xlabel('P-value (Nucleus Sampling Threshold)', fontsize=12)
+    plt.ylabel('Selection Ratio (Selected / Total)', fontsize=12)
+    plt.title('Draft Model: Sparsity vs Token Selection Ratio by Layer', fontsize=14)
+    plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left', fontsize=10)
     plt.grid(True, alpha=0.3)
+    # Set x-ticks to show all p-values
+    plt.xticks(p_values, rotation=45, ha='right')
     plt.tight_layout()
     plt.savefig(f'{output_dir}/sparsity_vs_ratio_by_layer.png', dpi=300, bbox_inches='tight')
     plt.close()
     
     # Plot 2: Average across all layers
-    plt.figure(figsize=(10, 6))
+    plt.figure(figsize=(12, 8))
     
     avg_ratios = []
     for p in p_values:
@@ -195,11 +211,24 @@ def plot_sparsity_analysis(results, output_dir):
             avg_ratio = np.mean(list(results[p].values()))
             avg_ratios.append(avg_ratio)
     
-    plt.plot(p_values, avg_ratios, 'bo-', linewidth=2, markersize=8)
-    plt.xlabel('P-value (Nucleus Sampling Threshold)')
-    plt.ylabel('Average Selection Ratio')
-    plt.title('Draft Model: Average Token Selection Ratio vs Sparsity')
+    line = plt.plot(p_values, avg_ratios, 'bo-', linewidth=2, markersize=10)
+    
+    # Add point labels for average plot
+    for i, (p, ratio) in enumerate(zip(p_values, avg_ratios)):
+        plt.annotate(f'{ratio:.3f}', 
+                   (p, ratio), 
+                   textcoords="offset points", 
+                   xytext=(0,15), 
+                   ha='center',
+                   fontsize=10,
+                   bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
+    
+    plt.xlabel('P-value (Nucleus Sampling Threshold)', fontsize=12)
+    plt.ylabel('Average Selection Ratio', fontsize=12)
+    plt.title('Draft Model: Average Token Selection Ratio vs Sparsity', fontsize=14)
     plt.grid(True, alpha=0.3)
+    # Set x-ticks to show all p-values
+    plt.xticks(p_values, rotation=45, ha='right')
     plt.tight_layout()
     plt.savefig(f'{output_dir}/average_sparsity_vs_ratio.png', dpi=300, bbox_inches='tight')
     plt.close()
@@ -208,16 +237,17 @@ def plot_sparsity_analysis(results, output_dir):
 
 def main():
     parser = argparse.ArgumentParser(description='Draft model sparsity analysis')
-    parser.add_argument('--draft_model', default='JackFram/llama-160m', help='Draft model name')
+    parser.add_argument('--draft_model', default='TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T', help='Draft model name')
     parser.add_argument('--mapping_file', type=str, 
                        help='Path to layer mapping JSON file')
     parser.add_argument('--data_path', default="emozilla/pg19-test", help='Dataset path')
     parser.add_argument('--output_dir', default='../output/draft_sparsity_results', help='Output directory')
-    parser.add_argument('--num_samples', type=int, default=10, help='Number of text samples')
-    parser.add_argument('--max_decode_steps', type=int, default=100, help='Max decode steps per sample')
+    parser.add_argument('--num_samples', type=int, default=1, help='Number of text samples')
+    parser.add_argument('--max_decode_steps', type=int, default=2048, help='Max decode steps per sample')
     parser.add_argument('--p_values', nargs='+', type=float, 
                        default=[0.1,0.2,0.3,0.4,0.5,0.6,0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.99], 
                        help='P-values to test')
+    parser.add_argument('--prefill_ratio', type=float, default=0.1, help='Ratio of input sequence to use for prefill')
     
     args = parser.parse_args()
     
@@ -228,7 +258,8 @@ def main():
         args.data_path,
         args.p_values,
         args.num_samples,
-        args.max_decode_steps
+        args.max_decode_steps,
+        args.prefill_ratio
     )
     
     # Save results

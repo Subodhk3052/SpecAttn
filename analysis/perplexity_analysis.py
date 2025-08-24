@@ -981,6 +981,7 @@ class PerplexityAnalyzer:
                                 # Check if p is float for nucleus sampling vs top-k
                                 if isinstance(p, float):
                                     tmp_mask = self.create_sparse_mask(draft_attention, p)
+                                    
                                 else:
                                     tmp_mask = self.create_sparse_mask_topk(draft_attention, p)
                                 # tmp_mask = self.create_sparse_mask(draft_attention, p)
@@ -1218,7 +1219,7 @@ def main():
     parser.add_argument('--data_path', default="emozilla/pg19-test", help='Dataset path or name')
     parser.add_argument('--output_dir', default='../output/ppl_results', help='Output directory for results')
     parser.add_argument('--max_decode_steps', type=int, default=2048, help='Maximum number of decoding steps')
-    parser.add_argument('--p_value', default=0.95, help='Nucleus sampling threshold or top k threshold if integer')
+    parser.add_argument('--p_value', default=0.97, help='Nucleus sampling threshold or top k threshold if integer')
     parser.add_argument('--prefill_ratio', type=float, default=0.1, help='Ratio of sequence for prefill')
     parser.add_argument('--max_gen_len', type=int, default=2048, help='Maximum generation length')
     parser.add_argument('--use_device_map', action='store_true', 
@@ -1307,12 +1308,23 @@ def main():
         print(f"Preview: {truncated_text[:200]}...")
         
         try:
+            # Convert p_value to int or float if it's a string
+            if isinstance(args.p_value, str):
+                try:
+                    # Try to convert to int first (if it's a whole number)
+                    p_value = int(args.p_value)
+                except ValueError:
+                    # If it's not an integer, convert to float
+                    p_value = float(args.p_value)
+            else:
+                p_value = args.p_value
+            
             # Evaluate with sparse attention
             print("\nEvaluating with sparse attention...")
             sparse_results = analyzer.evaluate_perplexity(
                 truncated_text, 
                 args.max_decode_steps, 
-                args.p_value, 
+                p_value, 
                 args.prefill_ratio,
                 use_sparse=True
             )
@@ -1326,7 +1338,7 @@ def main():
             baseline_results = analyzer.evaluate_perplexity(
                 truncated_text, 
                 args.max_decode_steps, 
-                args.p_value, 
+                p_value, 
                 args.prefill_ratio,
                 use_sparse=False
             )
@@ -1348,7 +1360,7 @@ def main():
                 'parameters': {
                     'draft_model': args.draft_model,
                     'target_model': args.target_model,
-                    'p_value': args.p_value,
+                    'p_value': p_value,
                     'max_decode_steps': args.max_decode_steps,
                     'prefill_ratio': args.prefill_ratio,
                     'use_quest': args.use_quest,
@@ -1508,7 +1520,9 @@ def aggregate_perplexity_results(results_list: List[Dict]) -> Dict:
     
     # Compute final perplexity
     if aggregated['step_nlls']:
-        aggregated['final_perplexity'] = np.mean(np.exp(aggregated['step_nlls']))
+        # Correct way: average the NLLs first, then exponentiate
+        # This matches how individual samples compute their final perplexity
+        aggregated['final_perplexity'] = np.exp(np.mean(aggregated['step_nlls']))
     
     return aggregated
 

@@ -6,8 +6,8 @@ OUTPUT_DIR=${2:-"quest_ppl_results"}
 DEVICE=${3:-"1"}
 TOKEN_BUDGET=${4:-"256"}
 CHUNK_SIZE=${5:-"16"}
-MAX_DECODE_STEPS=${6:-"1024"}
-NUM_SAMPLES=${7:-"1"}
+MAX_DECODE_STEPS=${6:-"2048"}
+NUM_SAMPLES=${7:-"100"}
 
 echo "=================================="
 echo "Quest Perplexity Analysis"
