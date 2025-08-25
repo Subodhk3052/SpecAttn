@@ -46,7 +46,8 @@ dataset2prompt = {
 
 model_names = {
     "llamaspec": {
-        "draft": "JackFram/llama-160m",
+        # "draft": "JackFram/llama-160m",
+        "draft": "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T",
         "target": "meta-llama/Llama-2-7b-hf"
     },
 }
@@ -75,6 +76,8 @@ def get_args():
     parser.add_argument("--gamma", default=4, type=int, help='sequence length')
     parser.add_argument("--mapping_file", default="mapping.json", type=str, help='sequence length')
     parser.add_argument("--test_no_spec", action="store_true", help='test no spec')
+    parser.add_argument("--output_dir", default="results", type=str, help='output directory')
+    parser.add_argument("--full_attention", action="store_true", help='full attention')
     args = parser.parse_args()
     return args
 
@@ -82,12 +85,16 @@ def get_args():
 if __name__ == "__main__":
     args = get_args()
 
+    # Disable gradients globally for evaluation to improve memory efficiency
+    torch.set_grad_enabled(False)
+    print("Gradients disabled for evaluation")
+
     # Create directory structure based on models and parameters
     draft_model_short = model_names[args.model_name]["draft"].split('/')[-1]
     target_model_short = model_names[args.model_name]["target"].split('/')[-1]
     
     # Base results directory
-    results_base = os.path.join("results", f"results_{target_model_short}_{draft_model_short}")
+    results_base = os.path.join(args.output_dir, f"results_{target_model_short}_{draft_model_short}")
     
     # Parameter-specific subdirectory
     param_subdir = f"top_p_{args.top_p}_prompt_len_{args.prompt_len}" + ("no_spec" if args.test_no_spec else "")
@@ -119,16 +126,12 @@ if __name__ == "__main__":
     data_task = [json.loads(line) for line in open(data_path).readlines()]
     for raw_data in data_task:
         prompt = prompt_format.format(**raw_data)
-        words = prompt.split()
-
-        # Take only the first N words (if there are that many)
-        trimmed_prompt = ' '.join(words[:args.prompt_len])
         # Add the prompt to the list
-        a = tokenizer(trimmed_prompt, return_tensors="pt", padding=True, padding_side="right")
+        a = tokenizer(prompt, return_tensors="pt", padding=True, padding_side="right", max_length=args.prompt_len, truncation=True)
         a_cuda = a['input_ids'].cuda()
         len_cuda = a['attention_mask'].sum(dim=-1).cuda()
         meta_prompts.append({
-            "prompt": trimmed_prompt,
+            "prompt": prompt,
             "length": a['attention_mask'].sum(dim=-1).cuda(),
             "input_ids": a_cuda,
             "task": args.task,
@@ -171,11 +174,15 @@ if __name__ == "__main__":
             prompt_results = {"prompt_id": i}
             
             # Run vanilla first to get reference output
-            vanilla_output_ids, vanilla_num, vanilla_time = llama_spec.vanilla_torch_generate(
-                meta_prompt["input_ids"], 
-                prompt_length=meta_prompt["length"], 
-                max_gen_len=args.max_gen_len
-            )
+            with torch.no_grad():
+                vanilla_output_ids, vanilla_num, vanilla_time = llama_spec.vanilla_torch_generate(
+                    meta_prompt["input_ids"], 
+                    prompt_length=meta_prompt["length"], 
+                    max_gen_len=args.max_gen_len
+                )
+            # Clear CUDA cache to free memory
+            torch.cuda.empty_cache()
+            
             # Compute actual non-zero tokens in output
             vanilla_non_zero = (vanilla_output_ids[0] != 0).sum().item()
             vanilla_tokens_per_sec = vanilla_non_zero / vanilla_time
@@ -197,11 +204,15 @@ if __name__ == "__main__":
             ])
             
             # Run vanilla_torch (may be redundant but keeping for completeness)
-            vanilla_torch_output_ids, vanilla_torch_num, vanilla_torch_time = llama_spec.vanilla_torch_generate(
-                meta_prompt["input_ids"], 
-                prompt_length=meta_prompt["length"], 
-                max_gen_len=args.max_gen_len
-            )
+            with torch.no_grad():
+                vanilla_torch_output_ids, vanilla_torch_num, vanilla_torch_time = llama_spec.vanilla_torch_generate(
+                    meta_prompt["input_ids"], 
+                    prompt_length=meta_prompt["length"], 
+                    max_gen_len=args.max_gen_len
+                )
+            # Clear CUDA cache to free memory
+            torch.cuda.empty_cache()
+            
             # Compute actual non-zero tokens in output
             vanilla_torch_non_zero = (vanilla_torch_output_ids[0] != 0).sum().item()
             vanilla_torch_tokens_per_sec = vanilla_torch_non_zero / vanilla_torch_time
@@ -218,7 +229,7 @@ if __name__ == "__main__":
                 "tokens_per_sec": vanilla_torch_tokens_per_sec,
                 "accuracy": vanilla_torch_accuracy,
                 "number_of_accepted_ids" : 0,
-                "kv_reduction": 0  # No reduction for vanilla_torch
+                "kv_reduction": 0.0  # No reduction for vanilla_torch
             }
             
             # Add to prompt table
@@ -227,26 +238,39 @@ if __name__ == "__main__":
                 f"{vanilla_torch_tokens_per_sec:.2f}", f"{vanilla_torch_accuracy:.4f}", "0", "1.0000"
             ])
             
-            # Need to add metrics of spec-decoding as well 
-            def profile_spec_decoding():
-                llama_spec.spec_generate(
-                    meta_prompt["input_ids"], 
-                    prompt_length=meta_prompt["length"], 
-                    max_gen_len=args.max_gen_len,
-                    gamma=args.gamma,
-                    temperature=args.temperature,
-                )
-                return 
+            # def profile_spec_decoding():
+            #     llama_spec.spec_generate(
+            #         meta_prompt["input_ids"], 
+            #         prompt_length=meta_prompt["length"], 
+            #         max_gen_len=args.max_gen_len,
+            #         gamma=args.gamma,
+            #         temperature=args.temperature,
+            #     )
+            #     return 
             # cProfile.run('profile_spec_decoding()', sort='time')
+            if args.full_attention:
+                with torch.no_grad():
+                    spec_decode_output_ids, spec_decode_count, spec_decode_num, spec_decode_time, spec_decode_mask, _ = llama_spec.spec_attn_generate(
+                            meta_prompt["input_ids"], 
+                            prompt_length=meta_prompt["length"], 
+                            max_gen_len=args.max_gen_len, 
+                            gamma=args.gamma,
+                            temperature=args.temperature,
+                            top_p=args.top_p,
+                            full_attention=True
+                        )
+            else:
+                with torch.no_grad():
+                    spec_decode_output_ids, spec_decode_count, spec_decode_num, spec_decode_time, spec_decode_mask= llama_spec.spec_generate(
+                        meta_prompt["input_ids"], 
+                        prompt_length=meta_prompt["length"], 
+                        max_gen_len=args.max_gen_len,
+                        gamma=args.gamma,
+                        temperature=args.temperature,
+                    )
+            # Clear CUDA cache to free memory
+            torch.cuda.empty_cache()
             
-            spec_decode_output_ids, spec_decode_count, spec_decode_num, spec_decode_time, spec_decode_mask = llama_spec.spec_generate(
-                meta_prompt["input_ids"], 
-                prompt_length=meta_prompt["length"], 
-                max_gen_len=args.max_gen_len,
-                gamma=args.gamma,
-                temperature=args.temperature,
-            )
-
             # Compute actual non-zero tokens in output
             spec_decode_non_zero = (spec_decode_output_ids[0] != 0).sum().item()
             spec_decode_tokens_per_sec = spec_decode_non_zero / spec_decode_time
@@ -275,26 +299,28 @@ if __name__ == "__main__":
             ])
             
             # Run specattn
-            # try:
-                # Try to unpack kv_reduction if it's returned
-            def profile_spec_generate():
-                return llama_spec.spec_attn_generate(
-                    meta_prompt["input_ids"], 
-                    prompt_length=meta_prompt["length"], 
-                    max_gen_len=args.max_gen_len, 
-                    gamma=args.gamma,
-                    temperature=args.temperature,
-                    top_p=args.top_p,
-                )
+
+            # def profile_spec_generate():
+            #     return llama_spec.spec_attn_generate(
+            #         meta_prompt["input_ids"], 
+            #         prompt_length=meta_prompt["length"], 
+            #         max_gen_len=args.max_gen_len, 
+            #         gamma=args.gamma,
+            #         temperature=args.temperature,
+            #         top_p=args.top_p,
+            #     )
             # cProfile.run('profile_spec_generate()', sort='time')
-            spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_attn_generate(
-                    meta_prompt["input_ids"], 
-                    prompt_length=meta_prompt["length"], 
-                    max_gen_len=args.max_gen_len, 
-                    gamma=args.gamma,
-                    temperature=args.temperature,
-                    top_p=args.top_p,
-                )
+            with torch.no_grad():
+                spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_attn_generate(
+                        meta_prompt["input_ids"], 
+                        prompt_length=meta_prompt["length"], 
+                        max_gen_len=args.max_gen_len, 
+                        gamma=args.gamma,
+                        temperature=args.temperature,
+                        top_p=args.top_p,
+                    )
+            # Clear CUDA cache to free memory
+            torch.cuda.empty_cache()
 
             # Compute actual non-zero tokens in output
             spec_non_zero = (spec_output_ids[0] != 0).sum().item()

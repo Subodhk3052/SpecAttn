@@ -100,13 +100,36 @@ This leads to the following results:
   Average relative increase: 21.58%
 ```
 
+StreamingLLM (without chunking) performs bad on PG-19 dataset. For the following config :
+```
+{
+  "model_name_or_path": "meta-llama/Llama-2-7b-hf",
+  "data_path": "emozilla/pg19-test",
+  "output_dir": "output/streamingllm_ppl_results",
+  "max_decode_steps": 2048,
+  "prefill_ratio": 0.1,
+  "start_size": 4,
+  "recent_size": 256,
+  "use_device_map": false,
+  "num_samples": 100,
+  "max_input_length": 2048
+}
+```
+the results are : 
+```
+  Average StreamingLLM perplexity: 186.242
+  Average full attention perplexity: 6.435
+  Average difference: 179.807
+  Average relative increase: 2794.32%
+```
 Tabular summarization of results : 
 
 ## Performance Comparison Table
-
+First 2 layers are full attention for all the methods.
 | Method | Perplexity | Perplexity Difference | Relative Increase | KV Cache Reduction |
 |--------|------------|----------------------|-------------------|-------------------|
 | **Baseline** | 6.435 | 0.000 | 0.000% | 0% |
+| **StreamingLLM** | 186.242 | +179.807 | +2794.32% | 77.4% |
 | **Quest** | 7.823 | +1.389 | +21.58% | 77.4% |
 | **SpecAttn (p=0.95)** | 7.506 | +1.071 | +16.643% | 81.1% |
 | **SpecAttn (p=0.97)** | 6.799 | +0.364 | +5.657% | 71.7% |

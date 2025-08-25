@@ -230,7 +230,7 @@ class LlamaSpecAttn(LlamaForCausalLM):
 
         return output_ids, num, elapsed_time
 
-    def spec_attn_generate(self, input_ids, prompt_length, gamma=4, max_gen_len=64, eos_id=151645, temperature=0.0, top_p=0.9):  
+    def spec_attn_generate(self, input_ids, prompt_length, gamma=4, max_gen_len=64, eos_id=151645, temperature=0.0, top_p=0.9, full_attention=False):  
         assert input_ids != None, "please give the input"
         bsz = input_ids.size(0)
         output_ids = input_ids.new_zeros((bsz, max_gen_len + gamma))
@@ -301,8 +301,14 @@ class LlamaSpecAttn(LlamaForCausalLM):
             ## merge the attention of all steps into one
             for layer_idx in range(len(draft_attention_arr[-1])):
                 # -1:0 because we want to have only the second attention even when there is double flag since the token before it is already verified
-                draft_attention_masks.append(create_attention_mask_torch(pad_sequence([draft_attention_arr[idx][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0), top_p=1))
-                # self.draft_model.model.bsr_planner_worker.add_task(task_id=f"gen_{generation_id}_layer_{layer_idx}", mask=draft_attention_cat[layer_idx], num_heads=self.model.config.num_attention_heads, head_dim=self.model.config.head_dim)
+                if full_attention:
+                    mask = create_attention_mask_torch(pad_sequence([draft_attention_arr[idx][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0), top_p=1)
+                else:
+                    mask = create_attention_mask_torch(pad_sequence([draft_attention_arr[idx][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0), top_p=top_p)
+                draft_attention_masks.append(mask)
+                num_kv_done += mask.sum()
+                num_q, num_kv = mask.shape[-2:]
+                max_num_kv += num_q * num_kv - num_q * (num_q-1) / 2
             temp_hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attention_masks=draft_attention_masks)
             hidden_states = temp_hidden_states.last_hidden_state
             
@@ -368,12 +374,8 @@ class LlamaSpecAttn(LlamaForCausalLM):
         torch.cuda.synchronize()
         end_time = time.time()
         elapsed_time = end_time - start_time
-        import pickle 
-        k_cache = self.model.layers[-1].self_attn.K_Cache.cpu().numpy()
-        with open("k_cache_spec_attn_generate.pkl", "wb") as f:
-            pickle.dump(k_cache, f)
             
-        return output_ids, count, num, elapsed_time, spec_mask, 0 #(1-num_kv_done/max_num_kv).item()
+        return output_ids, count, num, elapsed_time, spec_mask, (1-num_kv_done/max_num_kv).item()
 
     def spec_generate(self, input_ids, prompt_length, gamma=4, max_gen_len=64, eos_id=151645, temperature=0.0):  
         assert input_ids != None, "please give the input"
@@ -497,8 +499,4 @@ class LlamaSpecAttn(LlamaForCausalLM):
         torch.cuda.synchronize()
         end_time = time.time()
         elapsed_time = end_time - start_time
-        import pickle 
-        k_cache = self.model.layers[-1].self_attn.K_Cache.cpu().numpy()
-        with open("k_cache_spec_generate.pkl", "wb") as f:
-            pickle.dump(k_cache, f)
         return output_ids, count, num, elapsed_time, spec_mask

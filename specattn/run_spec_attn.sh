@@ -7,21 +7,21 @@ LONG_BENCH_PATH=../data/longbench/
 # PROMPT_LENGTHS=(10 100 1000)
 # TOP_P_VALUES=(0.9 0.95 0.98)
 # PROMPT_LENGTHS=(128 256 512 1024 2048)
-TOP_P_VALUES=(0.9)
-PROMPT_LENGTHS=(512)
-NUM_DATAPOINTS=1
-MAX_GEN_LEN=32
+TOP_P_VALUES=(0.97)
+PROMPT_LENGTHS=(2048)
+NUM_DATAPOINTS=2
+MAX_GEN_LEN=256
 # TOP_P_VALUES=(1.0)
 # Path to the mapping file
 # MAPPING_FILE="/zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-68m_Llama-2-7b-hf/monotonic_best_mapping.json"
-MAPPING_FILE="monotonic_mappings/monotonic_best_mapping.json"
+MAPPING_FILE="../output/attention_efficient_mapping_wikitext_TinyLlama-1.1B-intermediate-step-1431k-3T_Llama-2-7b-hf_argmax_kl_divergence/argmax_best_mapping.json"
 # Task name
 TASK="gov_report"
 
 
 # Create a results directory with timestamp
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
-RESULTS_DIR="logs/grid_search_results_${TIMESTAMP}"
+RESULTS_DIR="../output/specattn_latency_results"
 mkdir -p $RESULTS_DIR
 
 # Log file for the grid search
@@ -57,6 +57,8 @@ for PROMPT_LENGTH in "${PROMPT_LENGTHS[@]}"; do
                 --temperature 0 \
                 --mapping_file $MAPPING_FILE \
                 --top_p $TOP_P\
+                --output_dir $RESULTS_DIR \
+                --full_attention
                 # --test_no_spec
         } > >(tee -a $OUTPUT_FILE) 2> >(tee -a "${OUTPUT_FILE}.err" >&2)
 
