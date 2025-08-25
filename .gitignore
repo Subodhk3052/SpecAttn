@@ -98,4 +98,5 @@ analysis/outputs.tmp
 *.pyc
 *.tmp
 
-output/
+**/output/
+**/outputs/

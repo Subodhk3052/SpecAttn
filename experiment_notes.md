@@ -51,7 +51,7 @@ For the below configuration
   "max_gen_len": 2048,
   "use_device_map": false,
   "use_quest": false,
-  "chunk_size": 1,
+  "chunk_size": 16,
   "num_samples": 100,
   "max_input_length": 2048
 }
@@ -68,6 +68,25 @@ This leads to the following results:
   Average relative increase: 5.657%
 ```
 
+If the top_p is chosen to be 0.99, we get the following results,  
+Average sparse selection ratio: 0.545323 (so reduction of ~46%)
+```                                                                           
+  Average sparse perplexity: 6.493                                                                     
+  Average baseline perplexity: 6.435                                                                    
+  Average difference: 0.058                                                                             
+  Average relative increase: 0.901%
+```
+
+If the top_p is chosen to be 0.95, we get the following results,  
+Average sparse selection ratio: 0.189373
+```
+             
+  Average sparse perplexity: 7.506                                                                     
+  Average baseline perplexity: 6.435                                                  
+  Average difference: 1.071                                                           
+  Average relative increase: 16.643%
+```
+
 For a similar configuration (WITH CHUNK SIZE=16) the quest results are as follows:
 KV cache usage : 22.6  
 The cumulative perplexity graphs:
@@ -80,3 +99,17 @@ This leads to the following results:
   Average difference: 1.389                      
   Average relative increase: 21.58%
 ```
+
+Tabular summarization of results : 
+
+## Performance Comparison Table
+
+| Method | Perplexity | Perplexity Difference | Relative Increase | KV Cache Reduction |
+|--------|------------|----------------------|-------------------|-------------------|
+| **Baseline** | 6.435 | 0.000 | 0.000% | 0% |
+| **Quest** | 7.823 | +1.389 | +21.58% | 77.4% |
+| **SpecAttn (p=0.95)** | 7.506 | +1.071 | +16.643% | 81.1% |
+| **SpecAttn (p=0.97)** | 6.799 | +0.364 | +5.657% | 71.7% |
+| **SpecAttn (p=0.99)** | 6.493 | +0.058 | +0.901% | 45.5% |
+
+

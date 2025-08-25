@@ -19,6 +19,7 @@ import sys
 sys.path.append('../third_party/Quest/evaluation')
 from quest_attention import local_heavy_hitter_mask
 TOKEN_BUDGET = 256
+NUM_LAYERS_TO_SKIP = 2 
 
 class SimpleLlamaModelWithKVCache(nn.Module):
     """Simplified Llama model with explicit KV cache management for analysis."""
@@ -442,7 +443,7 @@ class SimpleLlamaModelWithKVCache(nn.Module):
         attn_weights = torch.matmul(query_states, full_keys.transpose(2, 3)) / math.sqrt(attention_layer.head_dim)
 
         # Apply masks
-        if self.use_quest and sparse_mask is not None and layer_idx >= 2:
+        if self.use_quest and sparse_mask is not None and layer_idx >= NUM_LAYERS_TO_SKIP:
             # Calculate dynamic token budget from sparse mask
                 
             token_budget = sparse_mask.sum().item()
@@ -494,7 +495,7 @@ class SimpleLlamaModelWithKVCache(nn.Module):
             # Apply Quest mask to the original (non-quantized) attention weights
             attn_weights = attn_weights.masked_fill(~quest_mask, float('-inf'))
             
-        elif sparse_mask is not None and layer_idx >= 2:
+        elif sparse_mask is not None and layer_idx >= NUM_LAYERS_TO_SKIP:
             # Ensure sparse mask is on the correct device and has correct dimensions
             if sparse_mask.device != target_device:
                 sparse_mask = sparse_mask.to(target_device)
@@ -980,10 +981,10 @@ class PerplexityAnalyzer:
                             else:
                                 # Check if p is float for nucleus sampling vs top-k
                                 if isinstance(p, float):
-                                    tmp_mask = self.create_sparse_mask(draft_attention, p)
+                                    tmp_mask = self.create_sparse_mask(draft_attention, p, self.chunk_size)
                                     
                                 else:
-                                    tmp_mask = self.create_sparse_mask_topk(draft_attention, p)
+                                    tmp_mask = self.create_sparse_mask_topk(draft_attention, p, self.chunk_size)
                                 # tmp_mask = self.create_sparse_mask(draft_attention, p)
                             sparse_masks[target_layer_idx] = tmp_mask
                             # Accumulate sparse mask stats
@@ -1018,12 +1019,12 @@ class PerplexityAnalyzer:
                 step_nll = nll.item()
                 cumulative_nlls.append(step_nll)
                 
-                # Step perplexity
-                step_ppl = nll.item()
+                # Step perplexity - should be exponentiated
+                step_ppl = torch.exp(nll).item()
                 # if len(cumulative_nlls) == 1:
                 #     breakpoint()
-                # Cumulative perplexity
-                cumulative_ppl = torch.tensor(cumulative_nlls).mean().item()
+                # Cumulative perplexity - should be exponentiated mean of NLLs
+                cumulative_ppl = torch.exp(torch.tensor(cumulative_nlls).mean()).item()
                 
                 # Decode tokens for printing
                 input_token_text = self.tokenizer.decode(current_token[0].item())
@@ -1086,9 +1087,9 @@ class PerplexityAnalyzer:
         if token_file:
             token_file.close()
         
-        # Final perplexity
+        # Final perplexity - should be exponentiated mean of NLLs
         if cumulative_nlls:
-            final_ppl = torch.tensor(cumulative_nlls).mean().item()
+            final_ppl = torch.exp(torch.tensor(cumulative_nlls).mean()).item()
             results['final_perplexity'] = final_ppl
             print(f"Final perplexity ({'sparse' if use_sparse else 'baseline'}): {final_ppl:.3f}")
         
@@ -1227,7 +1228,7 @@ def main():
     parser.add_argument('--use_quest', action='store_true', 
                        help='Use Quest attention for decoding')
     parser.add_argument('--chunk_size', type=int, default=1, help='Chunk size for Quest attention')
-    parser.add_argument('--num_samples', type=int, default=100, help='Number of text samples to evaluate')
+    parser.add_argument('--num_samples', type=int, default=1, help='Number of text samples to evaluate')
     parser.add_argument('--max_input_length', type=int, default=2048, help='Maximum input sequence length')
 
     args = parser.parse_args()
@@ -1520,8 +1521,7 @@ def aggregate_perplexity_results(results_list: List[Dict]) -> Dict:
     
     # Compute final perplexity
     if aggregated['step_nlls']:
-        # Correct way: average the NLLs first, then exponentiate
-        # This matches how individual samples compute their final perplexity
+        # Since step_nlls are raw NLLs, we exponentiate their mean
         aggregated['final_perplexity'] = np.exp(np.mean(aggregated['step_nlls']))
     
     return aggregated
