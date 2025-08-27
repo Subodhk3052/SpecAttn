@@ -43,7 +43,7 @@ from transformers.models.llama.modeling_llama import (
 )
 
 from flash_attn import flash_attn_func, flash_attn_with_kvcache
-from triton_kernels.sorting_free_nucleus import top_p_triton
+from triton_kernels.sorting_free_nucleus import top_p_triton_optimized
 
 if is_flash_attn_2_available():
     from transformers.modeling_flash_attention_utils import _flash_attention_forward
@@ -1062,7 +1062,7 @@ class LlamaModel(LlamaPreTrainedModel):
         attn_shape = draft_attn.shape
         output_mask = draft_attn.new_zeros((attn_shape[0]+1, attn_shape[1] + 1))
         output_mask[-1] = 1
-        output_mask = top_p_triton(draft_attn, top_p, output_mask=output_mask)
+        output_mask = top_p_triton_optimized(draft_attn, top_p, output_mask=output_mask)
         return output_mask
 
     def get_custom_mask(self, draft_attn, top_p=0.95, strategy="none"):

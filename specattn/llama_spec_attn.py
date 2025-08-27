@@ -21,7 +21,7 @@ from transformers import LlamaConfig
 from transformers.utils import ModelOutput
 from transformers.modeling_utils import PreTrainedModel
 from uuid import uuid4
-from triton_kernels.sorting_free_nucleus import top_p_triton
+from triton_kernels.sorting_free_nucleus import top_p_triton_optimized
 
 
 @dataclass
@@ -33,7 +33,7 @@ def create_attention_mask(attention_weights: torch.Tensor, top_p=0.9):
     attn_shape = attention_weights.shape
     output_mask = attention_weights.new_zeros((attn_shape[0]+1, attn_shape[1] + 1))
     
-    output_mask = (top_p_triton(attention_weights, top_p, output_mask=output_mask)).to(attention_weights.device, torch.bool)
+    output_mask = (top_p_triton_optimized(attention_weights, top_p, output_mask=output_mask)).to(attention_weights.device, torch.bool)
     output_mask[-1] = output_mask[-2]
     output_mask[-1, -1] = 1
     # output_mask[range(-1, -attn_shape[0]-1, -1), range(-1, -attn_shape[0]-1, -1)] = 1
@@ -61,9 +61,9 @@ def create_attention_mask_torch(attention_weights: torch.Tensor, top_p=0.9):
     nucleus_mask = cumulative_probs <= top_p
     
     # Handle edge case: ensure at least one token is selected per query
-    empty_rows = ~torch.any(nucleus_mask, dim=1)
-    if torch.any(empty_rows):
-        nucleus_mask[empty_rows, 0] = True
+    # empty_rows = ~torch.any(nucleus_mask, dim=1)
+    # if torch.any(empty_rows):
+    #     nucleus_mask[empty_rows, 0] = True
     # Use advanced indexing to set True values in the mask
     for i in range(num_q):
         row_indices = indices[i][nucleus_mask[i]]
@@ -72,10 +72,10 @@ def create_attention_mask_torch(attention_weights: torch.Tensor, top_p=0.9):
     mask[-1, -1] = 1
     # Include last few tokens in the mask
     # apply causal mask
-    last_k = 5  # Number of last tokens to include
-    filter1 = torch.tril(torch.ones_like(mask), diagonal=total_seq_len-num_q).bool()
-    filter2 = ~torch.tril(torch.ones_like(mask), diagonal=total_seq_len-num_q - last_k).bool()
-    mask = mask | (filter1 & filter2)
+    # last_k = 5  # Number of last tokens to include
+    # filter1 = torch.tril(torch.ones_like(mask), diagonal=total_seq_len-num_q).bool()
+    # filter2 = ~torch.tril(torch.ones_like(mask), diagonal=total_seq_len-num_q - last_k).bool()
+    # mask = mask | (filter1 & filter2)
     
     return mask
 
@@ -296,15 +296,21 @@ class LlamaSpecAttn(LlamaForCausalLM):
                     spec_logits[:, spec_steps + 1, :] = current_logp
             bsz, num_heads, q_len, k_len = draft_attention_arr[-1][-1].shape # last layer of last step
             draft_attention_masks = [] # would have len = num_layers
-            print("Spec attention generate spec buffer :", spec_buffer)
             # breakpoint()
             ## merge the attention of all steps into one
             for layer_idx in range(len(draft_attention_arr[-1])):
                 # -1:0 because we want to have only the second attention even when there is double flag since the token before it is already verified
                 if full_attention:
-                    mask = create_attention_mask_torch(pad_sequence([draft_attention_arr[idx][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0), top_p=1)
+                    num_q = gamma
+                    total_seq_len = draft_attention_arr[gamma-1][layer_idx].shape[-1]
+                    mask = torch.tril(torch.ones((num_q + 1, total_seq_len + 1), dtype=torch.bool, device=draft_attention_arr[0][layer_idx].device), diagonal=total_seq_len-num_q)
                 else:
-                    mask = create_attention_mask_torch(pad_sequence([draft_attention_arr[idx][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0), top_p=top_p)
+                    num_q = gamma
+                    total_seq_len = draft_attention_arr[gamma-1][layer_idx].shape[-1]
+                    mask = create_attention_mask(pad_sequence([draft_attention_arr[idx][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0), top_p=top_p)
+                    # dummy_weights = torch.tril(torch.ones((num_q, total_seq_len), dtype=torch.bool, device=draft_attention_arr[0][layer_idx].device), diagonal=total_seq_len-num_q)/10000
+                    # mask = torch.tril(torch.ones((num_q + 1, total_seq_len + 1), dtype=torch.bool, device=draft_attention_arr[0][layer_idx].device), diagonal=total_seq_len-num_q)
+                    # mask = create_attention_mask(dummy_weights, top_p=top_p)
                 draft_attention_masks.append(mask)
                 num_kv_done += mask.sum()
                 num_q, num_kv = mask.shape[-2:]
@@ -359,7 +365,7 @@ class LlamaSpecAttn(LlamaForCausalLM):
             else:
                 next_spec_start_token[:, 0] = bonus_token
             spec_buffer[:, 0] = bonus_token
-            
+
             count += (correct_len - 1).sum()
             num += bsz
             correct_len = correct_len.clamp(max=gamma)
@@ -367,9 +373,9 @@ class LlamaSpecAttn(LlamaForCausalLM):
 
             if (cache_lens - input_len).max() + gamma + 2 > output_ids.size(1):
                 break
-            if (output_ids.eq(self.config.eos_token_id)).any():
-                # print("double buffer spec end")
-                break
+            # if (output_ids.eq(self.config.eos_token_id)).any():
+            #     # print("double buffer spec end")
+            #     break
 
         torch.cuda.synchronize()
         end_time = time.time()

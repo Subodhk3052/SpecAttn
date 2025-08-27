@@ -42,7 +42,7 @@ from transformers.models.llama.modeling_llama import (
     apply_rotary_pos_emb,
     repeat_kv,
 )
-from triton_kernels.sorting_free_nucleus import top_p_triton
+from triton_kernels.sorting_free_nucleus import top_p_triton_optimized
 
 from flash_attn import flash_attn_func, flash_attn_with_kvcache
 from flashinfer import BlockSparseAttentionWrapper
@@ -132,7 +132,7 @@ class BSRPlannerWorker:
         attn_shape = draft_attn.shape
         output_mask = draft_attn.new_zeros((attn_shape[0]+1, attn_shape[1] + 1))
         output_mask[-1] = 1
-        output_mask = top_p_triton(draft_attn, top_p, output_mask=output_mask)
+        output_mask = top_p_triton_optimized(draft_attn, top_p, output_mask=output_mask)
         return output_mask
     
     
@@ -174,7 +174,7 @@ class LlamaAttention(nn.Module):
         self.V_Cache = None
         self.answer_K_Cache = None
         self.answer_V_Cache = None
-        self.max_len = 512
+        self.max_len = 2048+8
         self.log_ratio = math.log(0.7)
         self.prefix_lens = None
         self.layer_idx = layer_idx

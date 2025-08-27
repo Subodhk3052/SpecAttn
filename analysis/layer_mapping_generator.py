@@ -37,9 +37,9 @@ def parse_arguments():
     parser.add_argument('--mapping_method', type=str, choices=['monotonic', 'argmax'], 
                        default='argmax',
                        help='Method for layer mapping: monotonic DTW or argmax along axis 0')
-    parser.add_argument('--cost_method', type=str, choices=['default', 'kl_divergence'],
+    parser.add_argument('--cost_method', type=str, choices=['default', 'kl_divergence', 'lcs'],
                        default='kl_divergence',
-                       help='Cost method: default (fraction - compute_weight) or KL divergence')
+                       help='Cost method: default (fraction - compute_weight), KL divergence, or LCS (layer compatibility score)')
     parser.add_argument('--compute_weight', type=float, default=1.0,
                        help='Weight for compute cost in default cost method')
     
@@ -50,6 +50,12 @@ def parse_arguments():
     parser.add_argument('--nucleus_thresholds', type=float, nargs='+',
                        default=[0.85, 0.9],
                        help='Nucleus thresholds for large model attention sampling')
+    
+    # LCS configuration (only for LCS cost method)
+    parser.add_argument('--lcs_top_p', type=float, default=0.95,
+                       help='Top-p value for nucleus sampling in LCS calculation (default: 0.95)')
+    parser.add_argument('--lcs_alpha', type=float, default=0.5,
+                       help='Alpha parameter for LCS numerator calculation (default: 2.0)')
     
     # Output configuration
     parser.add_argument('--output_dir', type=str, default="../output",
@@ -163,7 +169,11 @@ def create_output_directory(args):
     mapping_method = args.mapping_method
     cost_method = args.cost_method
     
-    base_dir = os.path.join(args.output_dir, f"attention_efficient_mapping_{args.dataset_id}_{small_model_name}_{large_model_name}_{mapping_method}_{cost_method}")
+    # Add LCS-specific parameters to directory name if using LCS method
+    if cost_method == 'lcs':
+        base_dir = os.path.join(args.output_dir, f"attention_efficient_mapping_{args.dataset_id}_{small_model_name}_{large_model_name}_{mapping_method}_{cost_method}_top{args.lcs_top_p}_alpha{args.lcs_alpha}")
+    else:
+        base_dir = os.path.join(args.output_dir, f"attention_efficient_mapping_{args.dataset_id}_{small_model_name}_{large_model_name}_{mapping_method}_{cost_method}")
     
     os.makedirs(base_dir, exist_ok=True)
     return base_dir
@@ -254,15 +264,17 @@ def load_model_and_tokenizer(model_id):
     return model, tokenizer
 
 
-def monotonic_dtw_mapping(score_array, visualize=False, save_path=None):
+def monotonic_dtw_mapping(score_array, visualize=False, save_path=None, maximize=True):
     """
     Perform dynamic time warping with monotonicity constraint and visualize the optimal path.
+    This version allows skipping draft layers (rows) for more flexible mapping.
     
     Args:
         score_array: 2D numpy array where score_array[i,j] is the score of matching
                    row i to column j
         visualize: Boolean flag to enable visualization
         save_path: Path to save the visualization if needed
+        maximize: Boolean flag - if True, maximize score; if False, minimize score
     
     Returns:
         Tuple containing:
@@ -275,10 +287,15 @@ def monotonic_dtw_mapping(score_array, visualize=False, save_path=None):
     if rows < 1 or cols < 1:
         raise ValueError("Score array must have at least one row and one column")
     
-    # We want to maximize score, but traditional DTW minimizes distance
-    # So we'll negate the scores to convert to a minimization problem
-    # (We'll negate the final result to get back to the correct score)
-    distance_array = -score_array
+    # Handle maximize vs minimize logic
+    if maximize:
+        # We want to maximize score, but traditional DTW minimizes distance
+        # So we'll negate the scores to convert to a minimization problem
+        # (We'll negate the final result to get back to the correct score)
+        distance_array = -score_array
+    else:
+        # We want to minimize score, so DTW will work directly
+        distance_array = score_array
     
     # Initialize the dynamic programming table
     # dp[i,j] = minimum total distance for aligning sequences up to i,j
@@ -286,7 +303,7 @@ def monotonic_dtw_mapping(score_array, visualize=False, save_path=None):
     dp[0, 0] = 0  # Base case: empty sequences
     
     # Initialize backtracking table
-    # For each cell (i,j), store which previous cell was used (0: diagonal, 1: left)
+    # For each cell (i,j), store which previous cell was used (0: diagonal, 1: left, 2: from any row above)
     backtrack = np.zeros((rows + 1, cols + 1), dtype=int)
     
     # Fill the dp table
@@ -294,25 +311,47 @@ def monotonic_dtw_mapping(score_array, visualize=False, save_path=None):
         for j in range(1, cols + 1):
             cost = distance_array[i-1, j-1]
             
-            # Consider two options:
+            # Consider three options:
             # 1. Coming from diagonal (i-1, j-1) -> means we match row i-1 to col j-1
             diag = dp[i-1, j-1] + cost
             
             # 2. Coming from left (i, j-1) -> means we match row i to col j-1
             left = dp[i, j-1] + cost
             
-            # Choose the minimum
-            if diag <= left:
+            # 3. Coming from any row above in the previous column -> means we can skip rows
+            # Find the minimum among all rows in the previous column
+            min_from_above = np.inf
+            best_row_above = -1
+            for k in range(1, rows + 1):
+                if dp[k, j-1] < min_from_above:
+                    min_from_above = dp[k, j-1]
+                    best_row_above = k
+            
+            above = min_from_above + cost
+            
+            # Choose the minimum among all three options
+            if diag <= left and diag <= above:
                 dp[i, j] = diag
                 backtrack[i, j] = 0  # Diagonal
-            else:
+            elif left <= above:
                 dp[i, j] = left
                 backtrack[i, j] = 1  # Left
+            else:
+                dp[i, j] = above
+                backtrack[i, j] = 2  # From row above (with best_row_above stored)
+                # Store the best row above in the backtrack table for later use
+                # We'll use negative values to indicate this is a "from above" move
+                backtrack[i, j] = -(best_row_above + 1)  # +1 to avoid 0, then negate
                 
-    # Find minimum cost in the last column
+    # Find minimum cost in the last column (allowing to start from any row)
     min_idx = np.argmin(dp[1:, cols]) + 1
     total_distance = dp[min_idx, cols]
-    total_score = -total_distance  # Convert back to score
+    
+    # Convert back to score based on maximize flag
+    if maximize:
+        total_score = -total_distance  # Convert back to score
+    else:
+        total_score = total_distance  # Keep as is for minimization
     
     # Backtrack to find the mapping
     col_to_row = {}
@@ -327,10 +366,16 @@ def monotonic_dtw_mapping(score_array, visualize=False, save_path=None):
         path_coordinates.append((curr_row - 1, curr_col - 1))
         
         col_to_row[curr_col - 1] = curr_row - 1
+        
         if backtrack[curr_row, curr_col] == 0:  # Diagonal
             curr_row -= 1
             curr_col -= 1
-        else:  # Left
+        elif backtrack[curr_row, curr_col] == 1:  # Left
+            curr_col -= 1
+        else:  # From above (negative value indicates this)
+            # Extract the row we came from
+            best_row_above = -backtrack[curr_row, curr_col] - 1
+            curr_row = best_row_above
             curr_col -= 1
     
     # Convert from column-to-row to row-to-columns mapping
@@ -479,7 +524,6 @@ def get_model_attention(model, tokenizer, text, return_full_attention=False):
         return avg_attention_per_layer, tokens, attention_matrices
     return avg_attention_per_layer, tokens
 
-# Function to calculate Jaccard similarity between thresholded attention maps
 # Function to calculate Jaccard similarity using top-p sampling for the second model
 def calculate_jaccard_similarity(small_model_attn, large_model_attn, p_value1, p_value2, return_jacard_metadata=False, return_intersection=False, return_prob=False):
     """
@@ -573,7 +617,7 @@ def calculate_jaccard_similarity(small_model_attn, large_model_attn, p_value1, p
             return jaccard_matrix, num_small_layers, num_large_layers, num_small, num_large, intersection_arr
         elif return_prob:
             return jaccard_matrix, num_small_layers, num_large_layers, num_small, num_large, prob_arr
-        return jaccard_matrix, num_small_layers, num_large_layers, num_small, num_large
+        return jaccard_matrix, num_small_layers, num_large_layers
     
     if return_intersection and return_prob:
         return jaccard_matrix, num_small_layers, num_large_layers, intersection_arr, prob_arr
@@ -583,6 +627,83 @@ def calculate_jaccard_similarity(small_model_attn, large_model_attn, p_value1, p
         return jaccard_matrix, num_small_layers, num_large_layers, prob_arr
     
     return jaccard_matrix, num_small_layers, num_large_layers
+
+
+def calculate_lcs(small_model_attn, large_model_attn, top_p=0.95, alpha=2.0):
+    """
+    Calculate Layer Compatibility Score (LCS) between attention distributions of two models.
+    
+    The LCS is calculated as follows:
+    1. Take tokens that form top_p nucleus in small_model_attn
+    2. Use those tokens to sum up attention weights in large_model_attn
+    3. Raise the sum to power 1/alpha (numerator)
+    4. Denominator is number of tokens selected by small model divided by total number of tokens
+    
+    Args:
+        small_model_attn: List of attention matrices for each layer of the small model
+        large_model_attn: List of attention matrices for each layer of the large model
+        top_p: Top-p value (0-1) for nucleus sampling from small model attention (default: 0.95)
+        alpha: Power parameter for the numerator calculation (default: 2.0)
+        
+    Returns:
+        lcs_matrix: Matrix of LCS scores between layers
+        num_small_layers: Number of layers in the small model
+        num_large_layers: Number of layers in the large model
+    """
+    num_small_layers = len(small_model_attn)
+    num_large_layers = len(large_model_attn)
+    
+    # Initialize LCS matrix
+    lcs_matrix = np.zeros((num_small_layers, num_large_layers))
+    
+    # For each pair of layers, calculate LCS
+    for i, small_layer_attn in enumerate(small_model_attn):
+        # Get attention distribution for the last token
+        small_layer_attn = small_layer_attn[SEQ_LENGTH].squeeze()
+        small_dist = small_layer_attn.flatten()
+        
+        # Normalize to create probability distribution
+        small_dist = small_dist / np.sum(small_dist)
+        
+        # Sort values in descending order for top-p sampling
+        sorted_indices = np.argsort(-small_dist)
+        sorted_attn = small_dist[sorted_indices]
+        
+        # Calculate cumulative probability
+        cumulative_prob = np.cumsum(sorted_attn)
+        
+        # Find the cutoff index where cumulative probability exceeds top_p
+        cutoff_idx = np.searchsorted(cumulative_prob, top_p)
+        
+        # Get the selected indices (nucleus tokens)
+        selected_indices = sorted_indices[:cutoff_idx + 1]
+        num_selected_tokens = len(selected_indices)
+        total_tokens = len(small_dist)
+        
+        for j, large_layer_attn in enumerate(large_model_attn):
+            large_layer_attn = large_layer_attn[SEQ_LENGTH].squeeze()
+            large_dist = large_layer_attn.flatten()
+            
+            # Normalize to create probability distribution
+            large_dist = large_dist / np.sum(large_dist)
+            
+            # Sum up attention weights in large model using the selected tokens from small model
+            attention_sum = np.sum(large_dist[selected_indices])
+            
+            # Calculate numerator: (attention_sum)^(1/alpha)
+            numerator = attention_sum ** (1.0 / alpha)
+            
+            # Calculate denominator: num_selected_tokens / total_tokens
+            denominator = num_selected_tokens / total_tokens
+            
+            # Calculate LCS score
+            if denominator > 0:
+                lcs_matrix[i, j] = numerator / denominator
+            else:
+                lcs_matrix[i, j] = 0.0
+    
+    return lcs_matrix, num_small_layers, num_large_layers
+
 
 # Function to visualize Jaccard similarity matrix
 def visualize_jaccard_similarity(jaccard_matrix, num_small_layers, num_large_layers, text, 
@@ -663,6 +784,33 @@ def visualize_kl_divergence(kl_matrix, num_small_layers, num_large_layers, text,
     )
     
     plt.title(f"KL Divergence Matrix for:\n\"{text}\"")
+    plt.xlabel("Large Model Layers")
+    plt.ylabel("Small Model Layers")
+    plt.tight_layout()
+    
+    if save_path:
+        plt.savefig(save_path)
+        
+    return plt.gcf()
+
+
+def visualize_lcs_matrix(lcs_matrix, num_small_layers, num_large_layers, text, top_p, alpha, save_path=None):
+    """
+    Visualize LCS matrix between layers of two models.
+    """
+    plt.figure(figsize=(12, 10))
+    
+    # Create heatmap
+    sns.heatmap(
+        lcs_matrix,
+        annot=True,
+        fmt=".4f",
+        cmap="viridis",
+        xticklabels=[f"Layer {j}" for j in range(num_large_layers)],
+        yticklabels=[f"Layer {i}" for i in range(num_small_layers)]
+    )
+    
+    plt.title(f"Layer Compatibility Score (LCS) Matrix for:\n\"{text}\"\n(top_p={top_p}, α={alpha})")
     plt.xlabel("Large Model Layers")
     plt.ylabel("Small Model Layers")
     plt.tight_layout()
@@ -770,6 +918,9 @@ def main():
         f.write("============================\n\n")
         f.write(f"Mapping Method: {args.mapping_method}\n")
         f.write(f"Cost Method: {args.cost_method}\n")
+        if args.cost_method == 'lcs':
+            f.write(f"LCS Top-p: {args.lcs_top_p}\n")
+            f.write(f"LCS Alpha: {args.lcs_alpha}\n")
         f.write(f"Small Model: {args.small_model_id}\n")
         f.write(f"Large Model: {args.large_model_id}\n")
         f.write(f"Dataset: {args.dataset_id}\n")
@@ -844,7 +995,7 @@ def main():
                 for layer_i in range(num_small_layers):
                     f.write(f"Small Layer {layer_i}: ")
                     for j in range(num_large_layers):
-                        f.write(f"{kl_matrix[layer_i, j]:.6f} ")
+                        f.write(f"{kl_matrix[layer_i, j]:.4f} ")
                     f.write("\n")
                 f.write("\n")
                 
@@ -857,10 +1008,40 @@ def main():
                     save_path=f"{SAVE_DIR}/kl_divergence_{text_idx}.png"
                 )
                 plt.close(kl_viz)
+            elif args.cost_method == 'lcs':  # LCS method
+                # Calculate LCS matrix
+                lcs_matrix, num_small_layers, num_large_layers = calculate_lcs(
+                    small_model_attn, large_model_attn, args.lcs_top_p, args.lcs_alpha
+                )
+                
+                # For LCS, we want to maximize (higher is better)
+                # So we'll use the LCS directly as our score
+                score_arr.append(lcs_matrix)
+                
+                # Write LCS matrix to file
+                f.write(f"Layer Compatibility Score (LCS) Matrix (top_p={args.lcs_top_p}, α={args.lcs_alpha}):\n")
+                for layer_i in range(num_small_layers):
+                    f.write(f"Small Layer {layer_i}: ")
+                    for j in range(num_large_layers):
+                        f.write(f"{lcs_matrix[layer_i, j]:.4f} ")
+                    f.write("\n")
+                f.write("\n")
+                
+                # Visualize LCS matrix
+                lcs_viz = visualize_lcs_matrix(
+                    lcs_matrix,
+                    num_small_layers,
+                    num_large_layers,
+                    text,
+                    args.lcs_top_p,
+                    args.lcs_alpha,
+                    save_path=f"{SAVE_DIR}/lcs_matrix_{text_idx}.png"
+                )
+                plt.close(lcs_viz)
             else:
                 raise ValueError(f"Invalid cost method: {args.cost_method}")
 
-            # Additional analysis: find layers with highest similarity/lowest KL
+            # Additional analysis: find layers with highest similarity/lowest KL/highest LCS
             if args.cost_method == 'default':
                 max_similarity = np.nanmax(jaccard_matrix)
                 max_indices = np.where(jaccard_matrix == max_similarity)
@@ -869,13 +1050,21 @@ def main():
                 
                 f.write(f"Highest Jaccard similarity: {max_similarity:.4f}\n")
                 f.write(f"Between Small Layer {small_layer_idx} and Large Layer {large_layer_idx}\n\n")
-            else:
+            elif args.cost_method == 'kl_divergence':
                 min_kl = np.nanmin(kl_matrix)
                 min_indices = np.where(kl_matrix == min_kl)
                 small_layer_idx = min_indices[0][0]
                 large_layer_idx = min_indices[1][0]
                 
                 f.write(f"Lowest KL divergence: {min_kl:.6f}\n")
+                f.write(f"Between Small Layer {small_layer_idx} and Large Layer {large_layer_idx}\n\n")
+            elif args.cost_method == 'lcs':
+                max_lcs = np.nanmax(lcs_matrix)
+                max_indices = np.where(lcs_matrix == max_lcs)
+                small_layer_idx = max_indices[0][0]
+                large_layer_idx = max_indices[1][0]
+                
+                f.write(f"Highest LCS score: {max_lcs:.4f}\n")
                 f.write(f"Between Small Layer {small_layer_idx} and Large Layer {large_layer_idx}\n\n")
             
             f.write("=" * 80 + "\n\n")
@@ -885,14 +1074,15 @@ def main():
     
     # Find the best layer mapping based on method
     if args.mapping_method == 'monotonic':
+        # For KL divergence, we want to minimize; for default and LCS, we want to maximize
+        maximize = (args.cost_method != 'kl_divergence')  # True for default and LCS, False for KL divergence
         best_mapping, best_score, fig = monotonic_dtw_mapping(
-            score_arr, visualize=True, 
-            save_path=f"{SAVE_DIR}/monotonic_dtw_path.png"
+            score_arr, visualize=True, save_path=f"{SAVE_DIR}/monotonic_dtw_path.png", maximize=maximize
         )
         mapping_name = "monotonic_dtw"
     elif args.mapping_method == 'argmax':  # argmax
-        # For KL divergence, we want to minimize; for default, we want to maximize
-        maximize = (args.cost_method != 'kl_divergence')  # True for default, False for KL divergence
+        # For KL divergence, we want to minimize; for default and LCS, we want to maximize
+        maximize = (args.cost_method != 'kl_divergence')  # True for default and LCS, False for KL divergence
         best_mapping, best_score = argmax_mapping(score_arr, maximize=maximize)
         mapping_name = "argmax"
     else:
@@ -911,12 +1101,19 @@ def main():
     with open(f"{SAVE_DIR}/{mapping_name}_best_mapping.json", "w") as json_file:
         json.dump(best_mapping_json, json_file, indent=4)
     
-    # Create aggregated KL divergence visualization with mapping if using KL divergence method
+    # Create aggregated visualization with mapping for KL divergence and LCS methods
     if args.cost_method == 'kl_divergence':
         # Create aggregated visualization showing the mapping
         agg_viz = visualize_aggregated_kl_divergence_with_mapping(
             score_arr, best_mapping,
             save_path=f"{SAVE_DIR}/aggregated_kl_divergence_with_mapping.png"
+        )
+        plt.close(agg_viz)
+    elif args.cost_method == 'lcs':
+        # Create aggregated visualization showing the mapping for LCS
+        agg_viz = visualize_aggregated_kl_divergence_with_mapping(
+            score_arr, best_mapping,
+            save_path=f"{SAVE_DIR}/aggregated_lcs_with_mapping.png"
         )
         plt.close(agg_viz)
     
@@ -983,7 +1180,7 @@ def main():
     print("\nLayer mapping analysis complete.")
     
     # Print mapping coverage information
-    if args.cost_method == 'kl_divergence':
+    if args.cost_method in ['kl_divergence', 'lcs']:
         all_mapped_layers = set()
         for key, val in best_mapping.items():
             py_key = int(key.item()) if hasattr(key, 'item') else int(key)
@@ -1003,7 +1200,7 @@ def main():
         print(f"\nReverse Mapping (Large Model Layers -> Small Model Layers):")
         for large_layer, small_layers in reverse_mapping.items():
             if small_layers:
-                print(f"  Large Layer {large_layer}: Mapped from Small Layers {small_layers}")
+                print(f"  Large Layer {large_layer}: Mapped from Small Model Layers {small_layers}")
             else:
                 print(f"  Large Layer {large_layer}: UNMAPPED")
     
