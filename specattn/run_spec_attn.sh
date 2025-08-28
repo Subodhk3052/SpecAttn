@@ -7,11 +7,11 @@ LONG_BENCH_PATH=../data/longbench/
 # PROMPT_LENGTHS=(10 100 1000)
 # TOP_P_VALUES=(0.9 0.95 0.98)
 # PROMPT_LENGTHS=(128 256 512 1024 2048)
-TOP_P_VALUES=(0.97)
+TOP_P_VALUES=(0.95)
 PROMPT_LENGTHS=(204)
-NUM_DATAPOINTS=2
+NUM_DATAPOINTS=3
 # MAX_GEN_LEN=1843
-MAX_GEN_LEN=1843
+MAX_GEN_LEN=2
 # TOP_P_VALUES=(1.0)
 # Path to the mapping file
 # MAPPING_FILE="/zfsauton2/home/hshah2/mini_projects/attention_analysis/attention_jaccard_wikitext_llama-68m_Llama-2-7b-hf/monotonic_best_mapping.json"
@@ -55,7 +55,7 @@ for PROMPT_LENGTH in "${PROMPT_LENGTHS[@]}"; do
                 --prompt_len $PROMPT_LENGTH \
                 --test_length $NUM_DATAPOINTS \
                 --max_gen_len $MAX_GEN_LEN \
-                --temperature 0 \
+                --temperature 2.0 \
                 --mapping_file $MAPPING_FILE \
                 --top_p $TOP_P\
                 --output_dir $RESULTS_DIR \

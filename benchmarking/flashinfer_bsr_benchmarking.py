@@ -275,7 +275,6 @@ def full_flashinfer_attention_impl(query_states, K_Cache, V_Cache, key_states, v
         torch_csr = allow.to_sparse_csr()
         indptr_tensor = torch_csr.crow_indices().to(torch.int32)
         indices_tensor = torch_csr.col_indices().to(torch.int32)
-        breakpoint()
         
         # Create workspace and BlockSparseAttentionWrapper
         workspace = torch.empty(workspace_size, dtype=torch.uint8, device=device)
@@ -547,7 +546,6 @@ def benchmark_attention_implementations(
     6. FlexAttention (no block mask creation)
     """
     assert batch_size == 1, "Batch size must be 1 for this benchmark"
-    
     # Create random inputs
     torch.manual_seed(42)
     query = torch.randn(batch_size, num_queries, num_heads, head_dim, dtype=torch.float16, device=device)
@@ -832,7 +830,7 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
             'batch_size': 1,
             'num_heads': 16,
             'head_dim': 64,
-            'num_queries': 64,
+            'num_queries': 4,
             'cache_seq_len': 1024,
             'sparsity': 0.9,
             'causal': False,
@@ -1000,7 +998,7 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
         plot_benchmarks(sparsity_levels, naive_times_s, full_times_s, bsr_times_s, triton_times_s, flex_times_s, flex_noblockmask_times_s, 'sparsity')
         
         # 4. Vary number of heads
-        head_counts = [8, 16, 32, 64]
+        head_counts = [64]
         naive_times_h = []
         full_times_h = []
         bsr_times_h = []
@@ -1047,7 +1045,7 @@ def run_benchmarks_and_save_results(output_file="enhanced_flashinfer_benchmark_r
         plot_benchmarks(head_counts, naive_times_h, full_times_h, bsr_times_h, triton_times_h, flex_times_h, flex_noblockmask_times_h, 'num_heads')
         
         # 5. Vary head dimension
-        dim_sizes = [32, 64, 128]
+        dim_sizes = [64, 128]
         naive_times_d = []
         full_times_d = []
         bsr_times_d = []
@@ -1376,10 +1374,10 @@ if __name__ == "__main__":
     print("Starting enhanced benchmarks with Triton sparse attention...")
     
     # Run all benchmarks and save results to file
-    run_benchmarks_and_save_results("enhanced_flashinfer_benchmark_results.txt")
+    run_benchmarks_and_save_results("../output/enhanced_flashinfer_benchmark_results.txt")
     
     # Run detailed Triton vs FlashInfer analysis
-    analyze_triton_vs_flashinfer("triton_vs_flashinfer_analysis.txt")
+    analyze_triton_vs_flashinfer("../output/triton_vs_flashinfer_analysis.txt")
     
     print("All enhanced benchmarks completed successfully!")
     print("\nGenerated files:")

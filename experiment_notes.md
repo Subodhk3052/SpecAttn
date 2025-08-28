@@ -132,10 +132,14 @@ First 2 layers are full attention for all the methods.
 | **StreamingLLM** | 186.242 | +179.807 | +2794.32% | 77.4% |
 | **Quest** | 7.823 | +1.389 | +21.58% | 77.4% |
 | **SpecAttn (p=0.95)** | 7.506 | +1.071 | +16.643% | 81.1% |
+| **SpecAttn (p=0.95, monotonic)** | 7.419 | +0.984 | +15.291% | 78.4% |
 | **SpecAttn (p=0.97)** | 6.799 | +0.364 | +5.657% | 71.7% |
+| **SpecAttn (p=0.97, monotonic)** | 6.720 | +0.285 | +4.428% | 68.8% |
 | **SpecAttn (p=0.99)** | 6.493 | +0.058 | +0.901% | 45.5% |
+| **SpecAttn (p=0.99, monotonic)** | 6.471 | +0.036 | +0.559% | 44.26% |
 
 
+6.471
 # Latency experiments 
 +---------------+--------------+----------------+------------+---------------------+--------------+------------------------+                     
 |     Method    | Total Tokens | Total Time (s) | Tokens/sec | Accuracy vs Vanilla | KV Reduction | Number of accpeted ids |                     

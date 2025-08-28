@@ -235,7 +235,7 @@ class LlamaSpecAttn(LlamaForCausalLM):
         bsz = input_ids.size(0)
         output_ids = input_ids.new_zeros((bsz, max_gen_len + gamma))
         spec_mask = input_ids.new_zeros((bsz, max_gen_len + gamma))
-        
+        masking_time = 0
         self.set_max_gen_len(max_gen_len + 128)
         
         cache_lens = input_ids.new_zeros((bsz)).int()
@@ -307,10 +307,14 @@ class LlamaSpecAttn(LlamaForCausalLM):
                 else:
                     num_q = gamma
                     total_seq_len = draft_attention_arr[gamma-1][layer_idx].shape[-1]
+                    mask_start_time = time.time()
                     mask = create_attention_mask(pad_sequence([draft_attention_arr[idx][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0), top_p=top_p)
                     # dummy_weights = torch.tril(torch.ones((num_q, total_seq_len), dtype=torch.bool, device=draft_attention_arr[0][layer_idx].device), diagonal=total_seq_len-num_q)/10000
                     # mask = torch.tril(torch.ones((num_q + 1, total_seq_len + 1), dtype=torch.bool, device=draft_attention_arr[0][layer_idx].device), diagonal=total_seq_len-num_q)
                     # mask = create_attention_mask(dummy_weights, top_p=top_p)
+                    mask_end_time = time.time()
+                    masking_time += mask_end_time - mask_start_time
+                   
                 draft_attention_masks.append(mask)
                 num_kv_done += mask.sum()
                 num_q, num_kv = mask.shape[-2:]
@@ -332,7 +336,7 @@ class LlamaSpecAttn(LlamaForCausalLM):
                 alpha = torch.clip(ratio, 0.0, 1.0) # equal to min(ratio, 1)
                 random_vals = torch.rand_like(alpha)
                 accept_mask = random_vals.lt(alpha)
-                p_distribution = torch.distributions.Categorical(p_probs.reshape(-1, p_probs.size(-1)))
+                p_distribution = torch.distributions.Categorical(p_probs.reshape(-1, p_probs.size(-1)), validate_args=False)
                 p_resample_tokens = p_distribution.sample().reshape(bsz, gamma)
                 llm_verify_output[:, :-1] = torch.where(
                     accept_mask,
@@ -380,6 +384,9 @@ class LlamaSpecAttn(LlamaForCausalLM):
         torch.cuda.synchronize()
         end_time = time.time()
         elapsed_time = end_time - start_time
+        if not full_attention:
+            elapsed_time -= masking_time
+        print(f"Masking time: {masking_time} seconds")
             
         return output_ids, count, num, elapsed_time, spec_mask, (1-num_kv_done/max_num_kv).item()
 

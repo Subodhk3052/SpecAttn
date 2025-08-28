@@ -436,8 +436,10 @@ class LlamaAttention(nn.Module):
         cos, sin = position_embeddings
         query_states, key_states = apply_rotary_pos_emb(query_states, key_states, cos, sin, unsqueeze_dim=2)
         if bsr_planner is not None:
+            start_time = time.time()
             attn_output = self.flashinfer_attention_from_planner_impl(query_states, self.K_Cache, self.V_Cache, key_states, value_states, cache_seqlens=cache_lens,bsr=bsr_planner)
-        
+            end_time = time.time()
+            print(f"Time taken by bsr planner: {end_time - start_time} seconds")
         else:
             # Save K_Cache and V_Cache to pickle file
             # import pickle
@@ -905,7 +907,8 @@ class LlamaDecoderLayer(nn.Module):
         self.mlp = LlamaMLP(config)
         self.input_layernorm = LlamaRMSNorm(config.hidden_size, eps=config.rms_norm_eps)
         self.post_attention_layernorm = LlamaRMSNorm(config.hidden_size, eps=config.rms_norm_eps)
-
+        self.ws = torch.empty(1024*1024*128, dtype=torch.uint8, device=self.self_attn.q_proj.weight.device)
+        
     def forward(
         self,
         hidden_states,
@@ -999,6 +1002,7 @@ class LlamaModel(LlamaPreTrainedModel):
         # Initialize weights and apply final processing
         self.post_init()
 
+
     def get_input_embeddings(self):
         return self.embed_tokens
 
@@ -1033,8 +1037,10 @@ class LlamaModel(LlamaPreTrainedModel):
         torch_csr = attention_mask.to_sparse_csr()
         indptr_t = torch_csr.crow_indices().to(torch.int32)
         indices_t = torch_csr.col_indices().to(torch.int32)
-        ws = torch.empty(1024*1024*128, dtype=torch.uint8, device=attention_mask.device)
-        bsr_planner = BlockSparseAttentionWrapper(ws)
+        if not hasattr(self, "ws"):
+            self.ws = torch.empty(1024*1024*128, dtype=torch.uint8, device=attention_mask.device)
+        bsr_planner = BlockSparseAttentionWrapper(self.ws)
+        
         bsr_planner.plan(
             indptr_t, indices_t,
             M=num_q, N=total_seq_len,
@@ -1171,8 +1177,8 @@ class LlamaModel(LlamaPreTrainedModel):
                 tmp_exec_type,
                 tree_mask,
                 induction_head,
-                kv_mask=None if tmp_exec_type != "specattn_decoding" else draft_attention_masks[self.layer_mapping[layer_idx]], ## RED FLAG : CHANGE THIS TO KV_MASK if not done already
-                bsr_planner=None if tmp_exec_type != "specattn_decoding" else None#self.bsr_planner[self.layer_mapping[layer_idx]],
+                kv_mask=None if tmp_exec_type != "specattn_decoding" else kv_mask, ## RED FLAG : CHANGE THIS TO KV_MASK if not done already
+                bsr_planner=None if tmp_exec_type != "specattn_decoding" else self.bsr_planner[self.layer_mapping[layer_idx]],
             )
 
             hidden_states = layer_outputs[0]
