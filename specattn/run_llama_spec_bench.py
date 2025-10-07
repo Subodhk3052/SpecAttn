@@ -78,6 +78,7 @@ def get_args():
     parser.add_argument("--test_no_spec", action="store_true", help='test no spec')
     parser.add_argument("--output_dir", default="results", type=str, help='output directory')
     parser.add_argument("--full_attention", action="store_true", help='full attention')
+    parser.add_argument("--profile_tb", action="store_true", help='profile first prompt and write Chrome trace')
     args = parser.parse_args()
     return args
 
@@ -297,6 +298,30 @@ if __name__ == "__main__":
                 f"{spec_decode_tokens_per_sec:.2f}", f"{spec_decode_accuracy:.4f}", 
                 spec_decode_count, "N/A"  # KV reduction not tracked for specdecode
             ])
+
+            # Log per-stage timings for SpecDecode, if available
+            t_sd = getattr(llama_spec, 'last_timings', None)
+            if t_sd is not None:
+                timing_sd_str = (
+                    f"=== SpecDecode Stage Timings (prompt {i}) ===\n"
+                    f"SpecDecode Timings (s): target_prefill={t_sd.get('target_prefill', 0.0):.4f}, "
+                    f"draft_prefill={t_sd.get('draft_prefill', 0.0):.4f}, "
+                    f"draft_decode={t_sd.get('draft_decode', 0.0):.4f}, "
+                    f"mask={t_sd.get('mask', 0.0):.4f}, "
+                    f"target_verify={t_sd.get('target_verify', 0.0):.4f}, "
+                    f"lm_head={t_sd.get('lm_head', 0.0):.4f}\n"
+                )
+                print(timing_sd_str)
+                f_detail.write(timing_sd_str)
+                # store for aggregate stage averages
+                prompt_results["specdecode_stage_times"] = {
+                    'target_prefill': float(t_sd.get('target_prefill', 0.0)),
+                    'draft_prefill': float(t_sd.get('draft_prefill', 0.0)),
+                    'draft_decode': float(t_sd.get('draft_decode', 0.0)),
+                    'mask': float(t_sd.get('mask', 0.0)),
+                    'target_verify': float(t_sd.get('target_verify', 0.0)),
+                    'lm_head': float(t_sd.get('lm_head', 0.0)),
+                }
             
             # Run specattn
 
@@ -311,14 +336,46 @@ if __name__ == "__main__":
             #     )
             # cProfile.run('profile_spec_generate()', sort='time')
             with torch.no_grad():
-                spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_attn_generate(
-                        meta_prompt["input_ids"], 
-                        prompt_length=meta_prompt["length"], 
-                        max_gen_len=args.max_gen_len, 
-                        gamma=args.gamma,
-                        temperature=args.temperature,
-                        top_p=args.top_p,
-                    )
+                if args.profile_tb and i == 0:
+                    try:
+                        from torch.profiler import profile, ProfilerActivity
+                        trace_path = os.path.join(results_dir, "tb_trace.json")
+                        with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
+                                     record_shapes=True, profile_memory=True) as prof:
+                            spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_attn_generate(
+                                    meta_prompt["input_ids"], 
+                                    prompt_length=meta_prompt["length"], 
+                                    max_gen_len=args.max_gen_len, 
+                                    gamma=args.gamma,
+                                    temperature=args.temperature,
+                                    top_p=args.top_p,
+                                )
+                        # Export a Chrome trace for offline inspection
+                        prof.export_chrome_trace(trace_path)
+                        print(f"Chrome trace saved to {trace_path}")
+                        try:
+                            print(prof.key_averages().table(sort_by="self_cuda_time_total", row_limit=30))
+                        except Exception:
+                            pass
+                    except Exception as e:
+                        print(f"Profiler failed: {e}. Proceeding without profiler.")
+                        spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_attn_generate(
+                                meta_prompt["input_ids"], 
+                                prompt_length=meta_prompt["length"], 
+                                max_gen_len=args.max_gen_len, 
+                                gamma=args.gamma,
+                                temperature=args.temperature,
+                                top_p=args.top_p,
+                            )
+                else:
+                    spec_output_ids, spec_count, spec_num, spec_time, spec_mask, kv_reduction = llama_spec.spec_attn_generate(
+                            meta_prompt["input_ids"], 
+                            prompt_length=meta_prompt["length"], 
+                            max_gen_len=args.max_gen_len, 
+                            gamma=args.gamma,
+                            temperature=args.temperature,
+                            top_p=args.top_p,
+                        )
             # Clear CUDA cache to free memory
             torch.cuda.empty_cache()
 
@@ -373,6 +430,30 @@ if __name__ == "__main__":
             print(f"Accuracy vs Vanilla: {spec_accuracy:.4f}")
             f_detail.write(f"Accuracy vs Vanilla: {spec_accuracy:.4f}\n")
 
+            # Log per-stage timings, if available
+            t = getattr(llama_spec, 'last_timings', None)
+            if t is not None:
+                timing_str = (
+                    f"=== SpecAttn Stage Timings (prompt {i}) ===\n"
+                    f"SpecAttn Timings (s): target_prefill={t.get('target_prefill', 0.0):.4f}, "
+                    f"draft_prefill={t.get('draft_prefill', 0.0):.4f}, "
+                    f"draft_decode={t.get('draft_decode', 0.0):.4f}, "
+                    f"mask={t.get('mask', 0.0):.4f}, "
+                    f"target_verify={t.get('target_verify', 0.0):.4f}, "
+                    f"lm_head={t.get('lm_head', 0.0):.4f}\n"
+                )
+                print(timing_str)
+                f_detail.write(timing_str)
+                # store for aggregate stage averages
+                prompt_results["specattn_stage_times"] = {
+                    'target_prefill': float(t.get('target_prefill', 0.0)),
+                    'draft_prefill': float(t.get('draft_prefill', 0.0)),
+                    'draft_decode': float(t.get('draft_decode', 0.0)),
+                    'mask': float(t.get('mask', 0.0)),
+                    'target_verify': float(t.get('target_verify', 0.0)),
+                    'lm_head': float(t.get('lm_head', 0.0)),
+                }
+
             
             if kv_reduction:
                 print(f"KV Reduction: {kv_reduction:.4f}")
@@ -416,11 +497,36 @@ if __name__ == "__main__":
                 f"{avg_kv_reduction:.4f}", f"{avg_number_of_accepted_ids:.4f}"
             ])
         
+        # Compute average stage timings (per prompt) for SpecDecode and SpecAttn
+        stage_keys = ["target_prefill", "draft_prefill", "draft_decode", "mask", "target_verify", "lm_head"]
+        stage_totals = {"specdecode": {k: 0.0 for k in stage_keys},
+                        "specattn": {k: 0.0 for k in stage_keys}}
+        stage_counts = {"specdecode": 0, "specattn": 0}
+        for pr in results:
+            if "specdecode_stage_times" in pr:
+                for k in stage_keys:
+                    stage_totals["specdecode"][k] += float(pr["specdecode_stage_times"].get(k, 0.0))
+                stage_counts["specdecode"] += 1
+            if "specattn_stage_times" in pr:
+                for k in stage_keys:
+                    stage_totals["specattn"][k] += float(pr["specattn_stage_times"].get(k, 0.0))
+                stage_counts["specattn"] += 1
+        # Build a PrettyTable for stage timings (averages)
+        stage_table = PrettyTable()
+        stage_table.field_names = ["Method"] + [k for k in stage_keys] + ["total"]
+        for method in ["specdecode", "specattn"]:
+            if stage_counts[method] > 0:
+                avgs = {k: (stage_totals[method][k] / stage_counts[method]) for k in stage_keys}
+                total_avg = sum(avgs.values())
+                stage_table.add_row([method] + [f"{avgs[k]:.4f}" for k in stage_keys] + [f"{total_avg:.4f}"])
+
         # Print and save summary tables
         summary = "\n\nAggregate Metrics:\n"
         summary += metrics_table.get_string()
         summary += "\n\nPer-Prompt Results:\n"
         summary += prompt_table.get_string()
+        summary += "\n\nStage Timings (avg seconds per prompt):\n"
+        summary += stage_table.get_string()
         
         print(summary)
         f_detail.write(summary)

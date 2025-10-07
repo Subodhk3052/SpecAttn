@@ -7,6 +7,7 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 import json
+from torch.autograd.profiler import record_function
 
 from llama import LlamaForCausalLM, LlamaRotaryEmbedding, LlamaRMSNorm, LlamaMLP, apply_rotary_pos_emb
 from llama_draft import LlamaDraftForCausalLM
@@ -16,7 +17,6 @@ from torch.nn.utils.rnn import pad_sequence
 
 from dataclasses import dataclass
 import random
-from flash_attn import flash_attn_func, flash_attn_with_kvcache
 from transformers import LlamaConfig
 from transformers.utils import ModelOutput
 from transformers.modeling_utils import PreTrainedModel
@@ -236,13 +236,34 @@ class LlamaSpecAttn(LlamaForCausalLM):
         output_ids = input_ids.new_zeros((bsz, max_gen_len + gamma))
         spec_mask = input_ids.new_zeros((bsz, max_gen_len + gamma))
         masking_time = 0
+        # Per-stage timing accumulators (in seconds)
+        timings = {
+            'target_prefill': 0.0,
+            'draft_prefill': 0.0,
+            'draft_decode': 0.0,
+            'mask': 0.0,
+            'target_verify': 0.0,
+            'lm_head': 0.0,
+        }
         self.set_max_gen_len(max_gen_len + 128)
         
         cache_lens = input_ids.new_zeros((bsz)).int()
-        hidden_states = self.model.forward(input_ids, exec_type="prefill")["last_hidden_state"]
+        with record_function("target_prefill"):
+            start_ev = torch.cuda.Event(enable_timing=True)
+            end_ev = torch.cuda.Event(enable_timing=True)
+            torch.cuda.synchronize(); start_ev.record()
+            hidden_states = self.model.forward(input_ids, exec_type="prefill")["last_hidden_state"]
+            end_ev.record(); torch.cuda.synchronize()
+            timings['target_prefill'] += start_ev.elapsed_time(end_ev) / 1000.0
         input_len = prompt_length
-        logits = self.lm_head(hidden_states[range(bsz), input_len-1, :])
-        output_ids[:, 0] = logits.argmax(dim=-1)
+        with record_function("lm_head_first_token"):
+            start_ev = torch.cuda.Event(enable_timing=True)
+            end_ev = torch.cuda.Event(enable_timing=True)
+            torch.cuda.synchronize(); start_ev.record()
+            logits = self.lm_head(hidden_states[range(bsz), input_len-1, :])
+            output_ids[:, 0] = logits.argmax(dim=-1)
+            end_ev.record(); torch.cuda.synchronize()
+            timings['lm_head'] += start_ev.elapsed_time(end_ev) / 1000.0
         cache_lens += input_len
         draft_cache_lens = cache_lens.clone()
         spec_buffer = output_ids.new_zeros((bsz, gamma + 1))
@@ -250,7 +271,13 @@ class LlamaSpecAttn(LlamaForCausalLM):
         spec_logits = output_ids.new_zeros((bsz, gamma + 1, self.vocab_size), dtype=torch.float32)
         spec_logits[:, 0] = logits
         
-        self.draft_model(input_ids=input_ids, exec_type="prefill_torch")
+        with record_function("draft_prefill"):
+            start_ev = torch.cuda.Event(enable_timing=True)
+            end_ev = torch.cuda.Event(enable_timing=True)
+            torch.cuda.synchronize(); start_ev.record()
+            self.draft_model(input_ids=input_ids, exec_type="prefill_torch")
+            end_ev.record(); torch.cuda.synchronize()
+            timings['draft_prefill'] += start_ev.elapsed_time(end_ev) / 1000.0
 
         # spec tokens
         double_flag = False
@@ -277,7 +304,13 @@ class LlamaSpecAttn(LlamaForCausalLM):
                 
                 if double_flag and (spec_steps == 0):
                     # double batch id, if double accept, then gather the -1 token, else, gather the -2 token.
-                    draft_outputs = self.draft_model(input_ids=next_spec_start_token[:, 0:2], exec_type="decoding_torch", cache_lens=draft_cache_lens, output_attentions=True)
+                    with record_function("draft_decode"):
+                        start_ev = torch.cuda.Event(enable_timing=True)
+                        end_ev = torch.cuda.Event(enable_timing=True)
+                        torch.cuda.synchronize(); start_ev.record()
+                        draft_outputs = self.draft_model(input_ids=next_spec_start_token[:, 0:2], exec_type="decoding_torch", cache_lens=draft_cache_lens, output_attentions=True)
+                        end_ev.record(); torch.cuda.synchronize()
+                        timings['draft_decode'] += start_ev.elapsed_time(end_ev) / 1000.0
                     draft_attentions = draft_outputs.attentions
                     draft_attention_arr.append(draft_attentions)
                     draft_logits = draft_outputs.logits
@@ -286,7 +319,13 @@ class LlamaSpecAttn(LlamaForCausalLM):
                     spec_buffer[:, spec_steps + 1] = current_logp.argmax(dim=-1)[range(bsz), double_input]
                     spec_logits[:, spec_steps + 1, :] = current_logp[range(bsz), double_input, :]
                 else:
-                    draft_outputs = self.draft_model(input_ids=spec_buffer[:, spec_steps, None], exec_type="decoding_torch", cache_lens=draft_cache_lens, output_attentions=True)
+                    with record_function("draft_decode"):
+                        start_ev = torch.cuda.Event(enable_timing=True)
+                        end_ev = torch.cuda.Event(enable_timing=True)
+                        torch.cuda.synchronize(); start_ev.record()
+                        draft_outputs = self.draft_model(input_ids=spec_buffer[:, spec_steps, None], exec_type="decoding_torch", cache_lens=draft_cache_lens, output_attentions=True)
+                        end_ev.record(); torch.cuda.synchronize()
+                        timings['draft_decode'] += start_ev.elapsed_time(end_ev) / 1000.0
                     draft_attentions = draft_outputs.attentions
                     draft_logits = draft_outputs.logits
                     draft_attention_arr.append(draft_attentions)
@@ -308,18 +347,26 @@ class LlamaSpecAttn(LlamaForCausalLM):
                     num_q = gamma
                     total_seq_len = draft_attention_arr[gamma-1][layer_idx].shape[-1]
                     mask_start_time = time.time()
-                    mask = create_attention_mask(pad_sequence([draft_attention_arr[idx][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0), top_p=top_p)
+                    with record_function("mask_build"):
+                        mask = create_attention_mask(pad_sequence([draft_attention_arr[idx][layer_idx][:,:,-1:,:].mean(dim=1).squeeze() for idx in range(gamma)], batch_first=True, padding_value=0), top_p=top_p)
                     # dummy_weights = torch.tril(torch.ones((num_q, total_seq_len), dtype=torch.bool, device=draft_attention_arr[0][layer_idx].device), diagonal=total_seq_len-num_q)/10000
                     # mask = torch.tril(torch.ones((num_q + 1, total_seq_len + 1), dtype=torch.bool, device=draft_attention_arr[0][layer_idx].device), diagonal=total_seq_len-num_q)
                     # mask = create_attention_mask(dummy_weights, top_p=top_p)
                     mask_end_time = time.time()
                     masking_time += mask_end_time - mask_start_time
+                    timings['mask'] += (mask_end_time - mask_start_time)
                    
                 draft_attention_masks.append(mask)
                 num_kv_done += mask.sum()
                 num_q, num_kv = mask.shape[-2:]
                 max_num_kv += num_q * num_kv - num_q * (num_q-1) / 2
-            temp_hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attention_masks=draft_attention_masks)
+            with record_function("target_verify"):
+                start_ev = torch.cuda.Event(enable_timing=True)
+                end_ev = torch.cuda.Event(enable_timing=True)
+                torch.cuda.synchronize(); start_ev.record()
+                temp_hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="specattn_decoding", draft_attention_masks=draft_attention_masks)
+                end_ev.record(); torch.cuda.synchronize()
+                timings['target_verify'] += start_ev.elapsed_time(end_ev) / 1000.0
             hidden_states = temp_hidden_states.last_hidden_state
             
             llm_verify_logits = self.lm_head(hidden_states[:, -gamma - 1:, :])
@@ -387,6 +434,12 @@ class LlamaSpecAttn(LlamaForCausalLM):
         if not full_attention:
             elapsed_time -= masking_time
         print(f"Masking time: {masking_time} seconds")
+        # Expose per-stage timings to caller
+        try:
+            self.last_timings = {k: float(v) for k, v in timings.items()}
+            self.last_timings['mask'] = float(masking_time)
+        except Exception:
+            self.last_timings = timings
             
         return output_ids, count, num, elapsed_time, spec_mask, (1-num_kv_done/max_num_kv).item()
 
@@ -395,14 +448,35 @@ class LlamaSpecAttn(LlamaForCausalLM):
         bsz = input_ids.size(0)
         output_ids = input_ids.new_zeros((bsz, max_gen_len + gamma))
         spec_mask = input_ids.new_zeros((bsz, max_gen_len + gamma))
+        # Per-stage timing accumulators (in seconds) for specdecode baseline
+        timings = {
+            'target_prefill': 0.0,
+            'draft_prefill': 0.0,
+            'draft_decode': 0.0,
+            'mask': 0.0,
+            'target_verify': 0.0,
+            'lm_head': 0.0,
+        }
         
         self.set_max_gen_len(max_gen_len + 128)
         
         cache_lens = input_ids.new_zeros((bsz)).int()
-        hidden_states = self.model.forward(input_ids, exec_type="prefill")["last_hidden_state"]
+        with record_function("target_prefill"):
+            start_ev = torch.cuda.Event(enable_timing=True)
+            end_ev = torch.cuda.Event(enable_timing=True)
+            torch.cuda.synchronize(); start_ev.record()
+            hidden_states = self.model.forward(input_ids, exec_type="prefill")["last_hidden_state"]
+            end_ev.record(); torch.cuda.synchronize()
+            timings['target_prefill'] += start_ev.elapsed_time(end_ev) / 1000.0
         input_len = prompt_length
-        logits = self.lm_head(hidden_states[range(bsz), input_len-1, :])
-        output_ids[:, 0] = logits.argmax(dim=-1)
+        with record_function("lm_head_first_token"):
+            start_ev = torch.cuda.Event(enable_timing=True)
+            end_ev = torch.cuda.Event(enable_timing=True)
+            torch.cuda.synchronize(); start_ev.record()
+            logits = self.lm_head(hidden_states[range(bsz), input_len-1, :])
+            output_ids[:, 0] = logits.argmax(dim=-1)
+            end_ev.record(); torch.cuda.synchronize()
+            timings['lm_head'] += start_ev.elapsed_time(end_ev) / 1000.0
         cache_lens += input_len
         draft_cache_lens = cache_lens.clone()
         spec_buffer = output_ids.new_zeros((bsz, gamma + 1))
@@ -411,7 +485,13 @@ class LlamaSpecAttn(LlamaForCausalLM):
         spec_logits[:, 0] = logits
 
         # prefill draft model
-        self.draft_model(input_ids=input_ids, exec_type="prefill")
+        with record_function("draft_prefill"):
+            start_ev = torch.cuda.Event(enable_timing=True)
+            end_ev = torch.cuda.Event(enable_timing=True)
+            torch.cuda.synchronize(); start_ev.record()
+            self.draft_model(input_ids=input_ids, exec_type="prefill")
+            end_ev.record(); torch.cuda.synchronize()
+            timings['draft_prefill'] += start_ev.elapsed_time(end_ev) / 1000.0
         # spec tokens
         double_flag = False
         next_spec_start_token = output_ids.new_zeros((bsz, 2))
@@ -432,7 +512,13 @@ class LlamaSpecAttn(LlamaForCausalLM):
                 # cache lens is exactly the length of kv cache, so, it will also be the first one of position_ids.
 
                 if double_flag and (spec_steps == 0):
-                    draft_outputs = self.draft_model(input_ids=next_spec_start_token[:, 0:2], exec_type="decoding", cache_lens=draft_cache_lens)
+                    with record_function("draft_decode"):
+                        start_ev = torch.cuda.Event(enable_timing=True)
+                        end_ev = torch.cuda.Event(enable_timing=True)
+                        torch.cuda.synchronize(); start_ev.record()
+                        draft_outputs = self.draft_model(input_ids=next_spec_start_token[:, 0:2], exec_type="decoding", cache_lens=draft_cache_lens)
+                        end_ev.record(); torch.cuda.synchronize()
+                        timings['draft_decode'] += start_ev.elapsed_time(end_ev) / 1000.0
                     draft_logits = draft_outputs.logits
                     # double batch id, if double accept, then gather the -1 token, else, gather the -2 token.
                     draft_cache_lens += 1 + double_input
@@ -440,14 +526,26 @@ class LlamaSpecAttn(LlamaForCausalLM):
                     spec_buffer[:, spec_steps + 1] = current_logp.argmax(dim=-1)[range(bsz), double_input]
                     spec_logits[:, spec_steps + 1, :] = current_logp[range(bsz), double_input, :]
                 else:
-                    draft_outputs = self.draft_model(input_ids=spec_buffer[:, spec_steps, None], exec_type="decoding", cache_lens=draft_cache_lens)
+                    with record_function("draft_decode"):
+                        start_ev = torch.cuda.Event(enable_timing=True)
+                        end_ev = torch.cuda.Event(enable_timing=True)
+                        torch.cuda.synchronize(); start_ev.record()
+                        draft_outputs = self.draft_model(input_ids=spec_buffer[:, spec_steps, None], exec_type="decoding", cache_lens=draft_cache_lens)
+                        end_ev.record(); torch.cuda.synchronize()
+                        timings['draft_decode'] += start_ev.elapsed_time(end_ev) / 1000.0
                     draft_logits = draft_outputs.logits
                     draft_cache_lens += 1
                     current_logp = F.log_softmax(draft_logits[:, -1, :], dim=-1)
                     spec_buffer[:, spec_steps + 1] = current_logp.argmax(dim=-1).view(-1,)
                     spec_logits[:, spec_steps + 1, :] = current_logp
             print("Spec generate spec buffer :", spec_buffer)
-            temp_hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="decoding")
+            with record_function("target_verify"):
+                start_ev = torch.cuda.Event(enable_timing=True)
+                end_ev = torch.cuda.Event(enable_timing=True)
+                torch.cuda.synchronize(); start_ev.record()
+                temp_hidden_states = self.model.forward(spec_buffer, cache_lens=cache_lens.clone(), exec_type="decoding")
+                end_ev.record(); torch.cuda.synchronize()
+                timings['target_verify'] += start_ev.elapsed_time(end_ev) / 1000.0
             hidden_states = temp_hidden_states.last_hidden_state
             
             llm_verify_logits = self.lm_head(hidden_states[:, -gamma - 1:, :])
@@ -512,4 +610,8 @@ class LlamaSpecAttn(LlamaForCausalLM):
         torch.cuda.synchronize()
         end_time = time.time()
         elapsed_time = end_time - start_time
+        try:
+            self.last_timings = {k: float(v) for k, v in timings.items()}
+        except Exception:
+            self.last_timings = timings
         return output_ids, count, num, elapsed_time, spec_mask
